@@ -1,101 +1,101 @@
-# OpenCore Debugging
+# Gỡ lỗi OpenCore
 
-Needing to figure out why you're getting issues or stalling? Well, you've come to the right place:
+Bạn đang đau đầu tìm hiểu tại sao mình gặp lỗi hoặc bị khựng (stalling)? Chà, bạn đã đến đúng nơi rồi đó:
 
 [[toc]]
 
-## File Swaps
+## Tráo đổi file (File Swaps)
 
-To start, make sure you're using either the `DEBUG` or `NOOPT` versions of OpenCore. This will provide much more info than the `RELEASE` version, the specific files that need to be swapped:
+Để bắt đầu, hãy đảm bảo bạn đang sử dụng phiên bản DEBUG hoặc NOOPT của OpenCore. Những phiên bản này sẽ cung cấp nhiều thông tin gỡ lỗi hơn so với bản RELEASE. Các file cụ thể cần được tráo đổi bao gồm:
 
 * EFI/BOOT/
   * `BOOTx64.efi`
 * EFI/OC/Drivers/
   * `OpenRuntime.efi`
-  * `OpenCanopy.efi`(if you're using it)
+  * `OpenCanopy.efi`(nếu bạn có kích hoạt giao diện)
 * EFI/OC/
   * `OpenCore.efi`
 
 ![](../images/troubleshooting/debug-md/replace.png)
 
-* **Note**: Generally best to debug systems without OpenCanopy, if required make sure this file is from DEBUG else there will be virtually no debug information.
+* **Lưu ý**: Thường thường tốt nhất là bạn nên gỡ lỗi (debug) hệ thống mà không có OpenCanopy. Nếu bạn bắt buộc phải xài, hãy đảm bảo file này là của bản DEBUG, nếu không bạn sẽ không thu thập được chút thông tin gỡ lỗi (debug information) nào đâu.
 
-## Config Changes
+## Thay đổi cấu hình (Config Changes)
 
-Next, head to your config.plist and locate the `Misc` > `Debug` section, we have a couple entries we'll want to play with here:
+Tiếp theo, hãy mở file config.plist của bạn và tìm đến phần `Misc` > `Debug`. Chúng ta có một vài mục cần "vọc" ở đây:
 
 ### Misc > Debug
 
-Here we'll want to enable the following:
+Tại đây, chúng ta sẽ cần kích hoạt (enable) các mục sau:
 
 * **AppleDebug**: YES
-  * Provides much more debugging information, specifically relating to boot.efi and will also store the log to disk.
+  * Cung cấp thêm nhiều thông tin gỡ lỗi (debugging information), đặc biệt là các thông tin liên quan đến boot.efi và đồng thời sẽ lưu nhật ký (log) vào ổ đĩa.
 
 * **ApplePanic**: YES
-  * This will allow kernel panics to be stored to disk, highly recommend keeping `keepsyms=1` in boot-args to preserve as much info as possible.
+  * Tùy chọn này cho phép lưu lại các lỗi nghiêm trọng của nhân hệ thống (kernel panics) vào ổ đĩa. Mình cực kỳ khuyến khích bạn giữ tham số `keepsyms=1` trong boot-args để bảo toàn được nhiều thông tin nhất có thể..
 
 * **DisableWatchdog**: YES
-  * Disables the UEFI watchdog, used for when OpenCore is stalling on something non-critical.
+  * Vô hiệu hóa trình giám sát UEFI (UEFI watchdog), thường dùng khi OpenCore bị khựng (stalling) ở một tiến trình nào đó không quá quan trọng.
 
-* **Target**: `67` (or calculate one below)
-  * Used for enabling different levels of debugging
+* **Target**: `67` (hoặc bạn tự tính toán theo bảng bên dưới)
+  * Được sử dụng để kích hoạt các cấp độ gỡ lỗi (debugging levels) khác nhau.
 
-| Value | Comment |
+| Giá trị | Ghi chú |
 | :--- | :--- |
-| `0x01` | Enable Logging |
-| `0x02` | Enable Onscreen debug |
-| `0x04` | Enable logging to Data Hub. |
-| `0x08` | Enable serial port logging. |
-| `0x10` | Enable UEFI variable logging. |
-| `0x20` | Enable non-volatile UEFI variable logging. |
-| `0x40` | Enable logging to file. |
+| `0x01` | Cho phép ghi nhật ký (Enable Logging). |
+| `0x02` | Cho phép hiển thị màn hình gỡ lỗi (Enable Onscreen debug). |
+| `0x04` | Cho phép ghi nhật ký vào Data Hub (Enable logging to Data Hub). |
+| `0x08` | Cho phép ghi nhật ký qua cổng nối tiếp (Enable serial port logging). |
+| `0x10` | Cho phép ghi nhật ký biến UEFI (Enable UEFI variable logging). |
+| `0x20` | Cho phép ghi nhật ký biến UEFI không biến đổi (Enable non-volatile UEFI variable logging). |
+| `0x40` | Cho phép ghi nhật ký ra file (Enable logging to file). |
 
-To calculate the target, we can use a hex calculator and then convert it to decimal. For us we want to have our values on stored onto a .txt file for later viewing:
+Để tính toán giá trị Target, chúng ta có thể sử dụng máy tính hệ thập lục phân (hex calculator) và sau đó chuyển đổi nó sang hệ thập phân (decimal). Ở đây, chúng ta muốn các giá trị được lưu vào một file .txt để xem lại sau:
 
-* `0x01` — Enable Logging
-* `0x02` — Enable on-screen debug
-  * Note this can heavily increase boot times on firmwares with poor GOP implementations
-* `0x40` — Enable logging to file
+* `0x01` — Cho phép ghi nhật ký (Enable Logging)
+* `0x02` — Cho phép hiển thị màn hình gỡ lỗi (Enable on-screen debug)
+  * Lưu ý (Note): Nếu mở chức năng này có thể máy sẽ khởi động lâu hơn một chút trên các bản firmware (phần mềm hệ thống) có trình triển khai GOP được viết kém.
+* `0x40` — Cho phép ghi nhật ký ra file (Enable logging to file)
 
 `0x01` + `0x02` + `0x40` = `0x43`
 
-`0x43` converted to decimal becomes `67`
+`0x43` chuyển đổi sang hệ thập phân (decimal) sẽ là `67`
 
-So we can set `Misc` -> `Debug` -> `Target` -> `67`
+Vì vậy, chúng ta có thể đặt `Misc` -> `Debug` -> `Target` -> `67`
 
-* **DisplayLevel**: `2147483714` (or calculate one below)
-  * Used for setting what is logged
+* **DisplayLevel**: `2147483714` (hoặc bạn tự tính toán theo bảng bên dưới)
+  * Được sử dụng để thiết lập những gì sẽ được ghi lại trong nhật ký (logged).
 
-| Value | Comment |
+| Giá trị | Ghi chú |
 | :--- | :--- |
-| `0x00000002` | DEBUG_WARN in DEBUG, NOOPT, RELEASE. |
-| `0x00000040` | DEBUG_INFO in DEBUG, NOOPT. |
-| `0x00400000` | DEBUG_VERBOSE in custom builds. |
-| `0x80000000` | DEBUG_ERROR in DEBUG, NOOPT, RELEASE. |
+| `0x00000002` | Thông báo cảnh báo (DEBUG_WARN) trong bản dựng DEBUG, NOOPT, RELEASE. |
+| `0x00000040` | Thông báo thông tin (DEBUG_INFO) trong bản DEBUG, NOOPT. |
+| `0x00400000` | Thông báo chi tiết (DEBUG_VERBOSE) trong các bản build tùy chỉnh. |
+| `0x80000000` | Thông báo lỗi (DEBUG_ERROR) trong bản DEBUG, NOOPT, RELEASE. |
 
-  A full list can be found in [DebugLib.h](https://github.com/tianocore/edk2/blob/UDK2018/MdePkg/Include/Library/DebugLib.h).
+  Bạn có thể tìm thấy danh sách đầy đủ tại [DebugLib.h](https://github.com/tianocore/edk2/blob/UDK2018/MdePkg/Include/Library/DebugLib.h).
 
-For us we just want the following:
+Thông thường, chúng ta chỉ cần những mục sau:
 
-* `0x00000002` — DEBUG_WARN in DEBUG, NOOPT, RELEASE.
-* `0x00000040` — DEBUG_INFO in DEBUG, NOOPT.
-* `0x80000000` — DEBUG_ERROR in DEBUG, NOOPT, RELEASE.
+* `0x00000002` — DEBUG_WARN trong bản DEBUG, NOOPT, RELEASE.
+* `0x00000040` — DEBUG_INFO trong bản DEBUG, NOOPT.
+* `0x80000000` — DEBUG_ERROR trong bản DEBUG, NOOPT, RELEASE.
 
-Just like with `Target`, we use a hex calculator then convert to decimal:
+Cũng giống như `Target`, chúng ta sử dụng máy tính hệ thập lục phân (hex calculator) rồi chuyển sang hệ thập phân (decimal):
 
-`0x80000042` Converted to decimal becomes `2147483714`
+`0x80000042` chuyển đổi sang hệ thập phân (decimal) sẽ là `2147483714`
 
 `Misc` -> `Debug` -> `DisplayLevel` -> `2147483714`
 
-Once done, your config.plist should look like this:
+Sau khi hoàn tất, file config.plist của bạn trông sẽ như thế này:
 
 ![](../images/troubleshooting/debug-md/debug.png)
 
-## Disabling all logging
+## Tắt toàn bộ nhật ký (Disabling all logging)
 
-To remove all file logging, and debug messages, simply swap out all your OpenCore files for those in RELEASE like we did before in [File Swap](#file-swap) section.
+Để loại bỏ tất cả việc ghi nhật ký ra file (file logging) và các thông báo gỡ lỗi (debug messages), đơn giản là hãy tráo đổi lại tất cả các file OpenCore của bạn sang phiên bản RELEASE như chúng ta đã làm ở phần [Tráo đổi file (File Swaps)](#file-swap) trước đó.
 
-Lastly, to remove writing to disk set the following:
+Cuối cùng, để dừng việc ghi file log vào ổ đĩa (writing to disk), bạn hãy thiết lập các mục sau:
 
 * AppleDebug = `NO`
 * ApplePanic = `NO`

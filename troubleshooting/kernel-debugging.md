@@ -1,238 +1,240 @@
-# System Debugging: In-depth
+# Gỡ lỗi hệ thống: Chuyên sâu
 
-This section will go a bit deeper into the troubleshooting rabbit hole, specifically focusing on more low level debugging with proper debug output and optional serial setup.
+Phần này sẽ đi sâu hơn một chút vào "hang thỏ" gỡ lỗi, cụ thể là tập trung vào việc gỡ lỗi ở cấp độ thấp hơn (low level debugging) cùng với đầu ra dữ liệu gỡ lỗi đầy đủ nhất và có tùy chọn cho bạn thiết lập cổng nối tiếp (serial setup).
 
-**Note**: 99% of users do not need this level of debugging, this is only for the hardcore or extreme edge-cases.
+**Lưu ý**: 99% người mới chơi bộ môn này không cần gỡ lỗi chuyên sâu như vầy, cái hướng dẫn này chỉ dành cho những dân chơi "hạng nặng" (hardcore) hoặc những trường hợp lỗi cực kỳ hy hữu mà gỡ lỗi thông thường không tìm ra được nguyên nhân. <br>Bạn sẽ hay gặp những cái tình huống "củ chuối" như thế này nếu Hackintosh trên những mainboard "no name" hay đến từ thương hiệu "anh hàng xóm" vì firmware của tụi nó quá khác biệt hoặc vô hiệu hóa/rút gọn rất nhiều tính năng trong UEFI dù đối với Windows không quá cần thiết để chạy; tuy nhiên đối với Mac yêu cầu bắt buộc để chạy, do đó bạn phải gỡ lỗi cấp thấp để tìm ra chi tiết nguyên nhân gây lỗi và có thể phải chỉnh sửa rất nhiều để có thể chạy được macOS trên những hệ thống này.
 
 [[toc]]
 
-## EFI Setup
+## Thiết lập EFI
 
-For most part, there's fairly minimal changes required. Main things we recommend are DEBUG version of **OpenCore** and all your **kexts**. This can help ensure you get all the necessary data, see here for more details on OpenCore debugging: [OpenCore debugging](./debug.md)
+Phần lớn thì những cài đặt yêu cầu bạn cần chỉnh ở đây toàn là những cài đặt tối thiểu phải có đã được hướng dẫn cơ bản ở những mục trước. Cái quan trọng nhất mà mình khuyến nghị bạn là sử dụng phiên bản **OpenCore** và tất cả **kext** của bạn phiên bản DEBUG (Cho phép hiển thị thông tin gỡ lỗi). Cái này giúp bạn có được mọi thông tin lỗi cần thiết, xem thêm chi tiết về gỡ lỗi OpenCore tại đây: [Gỡ lỗi OpenCore](./debug.md)
 
-Besides just using DEBUG variants of OpenCore and kexts, these tools can also help out greatly:
+Bên cạnh việc dùng các biến thể DEBUG của OpenCore và kext cũng vậy, những công cụ sau đây cũng sẽ giúp ích trong việc gỡ lỗi cực kỳ lớn:
 
 * [DebugEnhancer.kext](https://github.com/acidanthera/DebugEnhancer/releases)
-  * Helps greatly with kernel debugging while also patching [kern.msgbuf to 10485760](https://github.com/acidanthera/DebugEnhancer/blob/4495911971011a1a7a0ffe8605d6ca4b341f67d9/DebugEnhancer/kern_dbgenhancer.cpp#L131) and allowing a much larger kernel-log.
-  * Note this kext cannot start with kernel initialization, so early logs are not patched until the kext is loaded right before PCI Configuration Stage
+  * Giúp ích rất nhiều trong việc gỡ lỗi nhân hệ thống (kernel debugging), đồng thời vá lỗi [kern.msgbuf to 10485760](https://github.com/acidanthera/DebugEnhancer/blob/4495911971011a1a7a0ffe8605d6ca4b341f67d9/DebugEnhancer/kern_dbgenhancer.cpp#L131) cho phép lưu nhật ký nhân hệ thống (kernel-log) dung lượng lớn hơn nhiều để có thêm nhiều thông tin hơn.
+  * Lưu ý: Kext này không thể chạy cùng lúc trong khi khởi tạo nhân hệ thống (kernel initialization), vì vậy nhũng nhật ký lỗi đầu tiên (early logs) sẽ không xuất hiện cho đến khi kext được nạp ngay trước Giai đoạn cấu hình PCI (PCI Configuration Stage).
   
 * [SSDT-DBG](https://gist.github.com/al3xtjames/39ebea4d615c8aed829109a9ea2cd0b5)
-  * Enables debug statements from your ACPI tables, helping for in-OS ACPI event debugging
-  * Note you will need to [compile the SSDT](https://dortania.github.io/Getting-Started-With-ACPI/Manual/compile.html)
+  * Kích hoạt các dòng thông báo gỡ lỗi từ bảng ACPI của bạn, giúp ích cho việc gỡ lỗi sự kiện ACPI ngay trong hệ điều hành (in-OS ACPI event debugging). Vì bảng ACPI của Mac và Windows không hoàn toàn giống nhau và Apple thì thích cái trò đặt tên cho những phần cứng quan trọng bằng những cái hàm tên lạ mà chỉ có macOS mới hiểu, khi khởi động trên máy Hackintosh nó không hiểu bảng ACPI của máy nên ta cần cái này để tìm hiểu nguyên nhân ở đâu.
+  * Lưu ý (Note): Bạn sẽ cần [tự biên dịch SSDT này](https://dortania.github.io/Getting-Started-With-ACPI/Manual/compile.html)
   
-## Config.plist Setup
+## Thiết lập Config.plist
 
-For serial setup, OpenCore actually makes this quite straight forward.
+Đối với thiết lập cổng nối tiếp (serial setup), OpenCore được thiết kế thực tế giúp cho việc này trở nên khá đơn giản và chi tiết.
 
-### Misc
+### Phần linh tinh trước
 
-#### Serial
+#### Phần Serial (thiết lập cổng nối tiếp)
 
 * **Init**: YES
-  * Initializes the serial port from OpenCore
-  * Needed for sending OpenCore logging to the serial port
+  * Khởi tạo cổng nối tiếp (serial port) từ OpenCore
+  * Cần thiết để gửi nhật ký của OpenCore (OpenCore logging) tới cổng nối tiếp (Serial)
 
-#### Debug
+#### Phần Debug (gỡ lỗi)
 
 * **Target**: `67`
-  * Enables debug output with OpenCore
-  * `Target` = `75` adds the additional serial output flag(`0x08`) if you [plan to use serial](#serial-setup-optional)
-  * You can calculate your own value here: [OpenCore debugging](./debug.md)
+  * Kích hoạt đầu ra gỡ lỗi (debug output) trên OpenCore.
+  * Cài đặt giá trị `Target` = `75` sẽ bổ sung thêm tùy chọn xuất log qua cổng nối tiếp (Serial) (`0x08`) nếu bạn [muốn sử dụng serial](#serial-setup-optional)
+  * Bạn có thể tự tính toán giá trị của riêng mình để nhập vào tại đây: [Gỡ lỗi OpenCore](./debug.md)
   
 ### NVRAM
 
-#### boot-args
+#### Tham số khởi động (boot-args)
 
-Here we get to set some variables that will help us with debug output, for us we'll be using the following boot-args:
+Tại đây chúng ta sẽ thiết lập một số biến cài đặt giúp ích cho đầu ra gỡ lỗi (giúp khai thác được nhiều thông tin lỗi nhất có thể), ta sẽ sử dụng các tham số khởi động (boot-args) sau:
 
 ```
 -v keepsyms=1 debug=0x12a msgbuf=1048576
 ```
 
-Now lets go over what each arg does:
+Bây giờ hãy cùng xem từng tham số có tác dụng gì nhé:
 
 * **-v**
-  * Enables verbose output
+  * Kích hoạt màn hình khởi động chi tiết (đây là cái kích hoạt cái đống chữ chạy như hack khi bạn boot máy thay thế màn hình Táo lúc khởi động để bạn dễ dàng biết được nó đang bị treo tại đâu)
 * **keepsyms=1**
-  * Ensures symbols are kept during kernel panics, which are greatly helpful for troubleshooting
+  * Bảo đảm nhãn tên của hàm (symbols) được giữ lại khi nhân hệ thống gặp lỗi nghiêm trọng (kernel panics), cái này cực kỳ hữu ích cho việc gỡ lỗi. Nếu bạn không sử dụng cái này thì khi sập hệ thống; màn hình chỉ hiện một đống mã HEX (số 0, 1, A, B...) vô hồn mà hông ai hiểu gì hết. Có keepsyms=1, nó sẽ hiện ra tên của cái hàm hay cái driver nào đang gây lỗi (ví dụ như: com.apple.iokit.IOUSBHostFamily) để mình còn biết đường mà sửa.
 * **debug=0x12a**
-  * Combination of `DB_PRT` (0x2), `DB_KPRT` (0x8), `DB_SLOG` (0x20), and `DB_LOG_PI_SCRN` (0x100)
-  * A full list of values for the latest version of XNU can be found here: [debug.h](https://github.com/apple-oss-distributions/xnu/blob/master/osfmk/kern/debug.h)
+  * Là giá trị kết hợp của `DB_PRT` (0x2), `DB_KPRT` (0x8), `DB_SLOG` (0x20) và `DB_LOG_PI_SCRN` (0x100)
+  * Bạn có thể tìm thấy danh sách đầy đủ các giá trị của phiên bản XNU mới nhất tại đây: [debug.h](https://github.com/apple-oss-distributions/xnu/blob/master/osfmk/kern/debug.h)
+  * Trong lập trình, đây còn được kêu là "Bitmask" (mặt nạ bit) – tức là mình cộng các giá trị lại để mở nhiều tính năng cùng lúc. Các tham số trên cho phép hệ thống xuất nhật ký (log) gỡ lỗi ra nhiều nơi khác nhau như màn hình hoặc cổng nối tiếp (serial). Thay vì phải nhập 4 dòng lệnh riêng lẻ, bạn chỉ cần nhập cái mã "tổng" này là macOS tự hiểu phải mở hết mấy cái lệnh gỡ lỗi đó lên. Đặc biệt cái 0x100 (DB_LOG_PI_SCRN) là cái quan trọng nhất vì nó giúp in mấy dòng chữ trắng trên nền đen lúc máy bị Panic ngay trên màn hình cho mình đọc mã lỗi.
 * **msgbuf=1048576**
-  * Sets the kernel's message buffer size, this helps with getting proper logs during boot
-  * 1048576 is 1MB(/1024^2), can be larger if required
-  * Note not required with DebugEnhancer.kext, however for early kernel logs it's still required
+  * Thiết lập kích thước vùng đệm thông báo (message buffer) của nhân hệ thống, giúp nhận được báo cáo chuẩn chỉnh trong quá trình khởi động. Đại loại nếu bạn đặt con số này ít quá thì file log chưa được ghi tới chỗ thông báo lỗi bạn cần thì nó đã hết dung lượng tối đa file đó có thể chứa rồi.
+  * 1048576 tương đương 1MB (/1024^2), bạn có thể đặt lớn hơn nếu cần.
+  * Lưu ý rằng không bắt buộc sử dụng nếu bạn đang xài DebugEnhancer.kext, tuy nhiên đối với các nhật ký nhân hệ thống giai đoạn sớm (early kernel logs) thì vẫn cần thiết. Tức là những dòng chữ đầu tiên khi khởi động á. Đôi khi bạn sẽ cần phân tích đoạn log đầu tiên vì có thể những lỗi chính gây ra tình trạng không khởi động được nằm ở đó thay vì những đoạn chữ cuối cùng được in trên màn hình.
 
-**Other helpful boot-args**:
+**Các tham số khởi động hữu ích khác (Other helpful boot-args)**:
 
-Depending on what you're debugging, you may also find these boot-args extremely helpful:
+Tùy thuộc vào việc bạn đang gỡ lỗi thành phần gì, bạn có thể thấy các tham số này cực kỳ "lợi hại":
 
 * **-liludbgall**
-  * Enables debugging on Lilu and any other plugins, though note that this requires DEBUG versions of the kexts
+  * Kích hoạt gỡ lỗi trên Lilu và bất kỳ plugin nào khác, lưu ý rằng tham số này yêu cầu các kext (Bao gồm Lilu và các Plugin) phải là phiên bản DEBUG.
 * **io=0xff**
-  * Enables IOKit debugging, with greater output. Be aware that the logging-amount of this parameter will be huge and will slow down the system. Especially while booting.
+  * Kích hoạt chế độ gỡ lỗi cho IOKit (khung quản lý các trình điều khiển thiết bị - driver) để xuất ra nhiều thông tin chi tiết hơn về quá trình nạp phần cứng. Lưu ý: Vì nó sẽ ghi lại nhật ký (log) của gần như mọi linh kiện trong máy, nên lượng dữ liệu sinh ra sẽ cực kỳ khổng lồ. Mở cái này sẽ khiến máy tính của bạn chạy chậm thấy rõ, đặc biệt là trong lúc đang khởi động. Chỉ nên mở khi bạn cần soi kỹ xem cái driver nào đang bị "kẹt" hông chạy được.
 * **igdebug=0xff**
-  * Enables iGPU related debugging, helpful when working with iGPU systems
+  * Kích hoạt gỡ lỗi liên quan đến iGPU, hữu ích khi bạn đang gỡ lỗi với các hệ thống sử dụng iGPU.
 * **serial=5**
-  * Redirects output to serial if you [plan to use serial](#serial-setup-optional)
-  * Recommended for early kernel output before PCI Configuration
+  * Chuyển hướng log khởi động tới cổng nối tiếp nếu bạn [có kế hoạch sử dụng cổng serial](#serial-setup-optional)
+  * Khuyến nghị sử dụng nếu bạn muốn thấy những nhật ký lỗi đầu tiên trong khi nhân hệ thống đang được khởi tạo, giai đoạn trước khi Cấu hình PCI (PCI Configuration).
 * **acpi_layer=0x8**
-  * Enables `ACPI_TABLES` debug, see [acoutput.h](https://github.com/acpica/acpica/blob/master/source/include/acoutput.h) for more information
-  * `0xFFFFFFFF` alternatively enables all layers
+  * Kích hoạt gỡ lỗi các bảng ACPI `ACPI_TABLES`, đọc [acoutput.h](https://github.com/acpica/acpica/blob/master/source/include/acoutput.h) để biết thêm thông tin.
+  * Ngoài ra, `0xFFFFFFFF` sẽ kích hoạt tất cả các lớp (all layers).
 * **acpi_level=0x2**
-  * Sets `ACPI_LV_DEBUG_OBJECT` debug, see [acoutput.h](https://github.com/acpica/acpica/blob/master/source/include/acoutput.h) for more information
-  * `0xFFFF5F` alternatively implies `ACPI_ALL_COMPONENTS`
+  * Thiết lập gỡ lỗi đối tượng ACPI `ACPI_LV_DEBUG_OBJECT`, đọc thêm [acoutput.h](https://github.com/acpica/acpica/blob/master/source/include/acoutput.h) để biết thêm thông tin.
+  * Ngoài ra, `0xFFFF5F`  sẽ bao hàm tất cả các thành phần (`ACPI_ALL_COMPONENTS`)
 
-## Serial Setup(Optional)
+## Thiết lập cổng nối tiếp (Serial - Tùy chọn)
 
-* [Hardware Setup](#hardware-setup)
+* [Thiết lập Phần cứng](#thiet-lap-phan-cung)
 * [EFI Setup](#efi-setup)
 * [Config.plist Setup](#config-plist-setup)
 
-While optional, serial can be super helpful in grabbing all the important info flooding your PC. It's also the only way to properly log super early kernel panics(such as things right after `[EB|#LOG:EXITBS:START]`)
+Mặc dù là tùy chọn không bắt buộc, cổng nối tiếp sẽ cực kỳ hữu ích trong việc "chụp" lấy tất cả những thông tin quan trọng đang tràn ngập trong máy tính của bạn. Đôi khi vì một lý do gì đó mà kernel sẽ không đẩy thông tin lỗi trên màn hình mà đứng lại ở cái dòng log nào đó thì trên cổng serial sẽ hiển thị hết cho bạn thấy. Đây cũng là cách duy nhất để ghi nhật ký chuẩn xác cho các lỗi sập hệ thống (kernel panics) mà xuất hiện siêu sớm (chẳng hạn như ngay sau dòng `[EB|#LOG:EXITBS:START]`)
 
-For this setup, you'll need a few things:
+Để thiết lập cái này, bạn sẽ cần một vài món:
 
-* A serial header/port on the test machine
-* A serial-to-serial or serial-to-USB cable
-* A second machine to receive the serial logging(with either Serial or USB)
-* Software to monitor the serial output
-  * For this guide, we'll use [CoolTerm](https://freeware.the-meiers.org) as it supports macOS, Linux, Windows and even Raspberry Pi's
-  * `screen` and other methods are also supported
+* Một chân cắm/cổng nối tiếp (serial header/port) trên máy tính cần test
+* Một sợi cáp serial-sang-serial hoặc serial-sang-USB
+* Một cái máy tính thứ hai để nhận nhật ký nối tiếp (nhận qua cổng Serial hoặc USB)
+* Phần mềm để giám sát đầu ra nối tiếp
+  * Trong hướng dẫn này, chúng ta sẽ sử dụng [CoolTerm](https://freeware.the-meiers.org) vì nó hỗ trợ macOS, Linux, Windows và cả Raspberry Pi nữa
+  * Các phương pháp như lệnh `screen` cũng được hỗ trợ
 
-### Hardware Setup
+### Thiết lập phần cứng
 
-For this example, we'll be using an Asus X299-E Strix board which does have a serial header. To verify whether your board comes with one, check the owners or service manual and search for the serial/COM port:
+Trong ví dụ này, chúng ta sẽ dùng bo mạch chủ Asus X299-E Strix có sẵn chân cắm nối tiếp (serial header). Để xác minh xem bo mạch của bạn có cái này không, hãy kiểm tra sách hướng dẫn sử dụng (manual) và tìm kiếm từ khóa cổng serial/COM:
 
 ![](../images/troubleshooting/kernel-debugging-md/serial-header.png)
 
-As you can see, we have a COM port on the bottom of our motherboard and even provides us with a diagram for manually hooking up our serial pins if you're not using a 9/10 Pin Serial Header to DB9 adapter.
+Như bạn thấy, chúng ta có một cổng COM ở phía dưới bo mạch chủ và thậm chí hãng còn cung cấp sơ đồ để đấu dây thủ công nếu bạn không xài cáp chuyển đổi chân cắm (Header) Serial 9/10 chân sang DB9.
 
-Alternatively, some machine come with DB9 Serial ports right on the rear IO such as this Dell Optiplex 780 SFF(note that VGA and Serial are **not** the same connector):
+Ngoài ra, một số máy có sẵn cổng nối tiếp DB9 ngay ở cụm cổng I/O phía sau, ví dụ như chiếc Dell Optiplex 780 SFF này (lưu ý là cổng VGA và Serial trông hơi giống nhau nhưng **không phải** là một đâu nhé):
 
 <img width="508" alt="" src="../images/troubleshooting/kernel-debugging-md/serial-connector.jpg">
 
-For my X299 setup, I'm using a simple [Serial header to DB9](https://www.amazon.ca/gp/product/B001Y1F0HW/ref=ppx_yo_dt_b_asin_title_o00_s00?ie=UTF8&psc=1), then a [DB9 to USB  RS 232 adapter](https://www.amazon.ca/gp/product/B075YGKFC1/ref=ppx_yo_dt_b_asin_title_o00_s01?ie=UTF8&psc=1) which finally terminates at my laptop:
+Với dàn máy X299 của mình, mình xài một combo đơn giản gồm [Cáp chuyển đổi chân cắm (header) Serial sang cổng kết nối DB9](https://www.amazon.ca/gp/product/B001Y1F0HW/ref=ppx_yo_dt_b_asin_title_o00_s00?ie=UTF8&psc=1), kèm thêm [Bộ chuyển đổi (Adapter) DB9 sang USB (tiêu chuẩn RS-232)](https://www.amazon.ca/gp/product/B075YGKFC1/ref=ppx_yo_dt_b_asin_title_o00_s01?ie=UTF8&psc=1) để cắm vô laptop:
 
-| Serial header to DB9 | DB9 to USB  RS 232 adapter |
+| Cáp chuyển đổi chân cắm (header) Serial sang cổng kết nối DB9 | Bộ chuyển đổi (Adapter) DB9 sang USB (tiêu chuẩn RS-232) |
 | :--- | :--- |
 | ![](../images/troubleshooting/kernel-debugging-md/817DNdBZDkL._AC_SL1500_.jpg) | ![](../images/troubleshooting/kernel-debugging-md/61yHczOwpTL._AC_SL1001_.jpg) |
 
-The OpenCore manual generally recommends CP21202-based UART devices:
+Tài liệu hướng dẫn của OpenCore khuyến nghị các thiết bị UART dựa trên chip CP21202:
 
-> To obtain the log during boot you can make the use of serial port debugging. Serial port debugging is enabled in Target, e.g. 0xB for onscreen with serial. OpenCore uses 115200 baud rate, 8 data bits, no parity, and 1 stop bit. For macOS your best choice are CP2102-based UART devices. Connect motherboard TX to USB UART RX, and motherboard GND to USB UART GND. Use screen utility to get the output, or download GUI software, such as CoolTerm.
-> Note: On several motherboards (and possibly USB UART dongles) PIN naming may be incorrect. It is very common to have GND swapped with RX, thus you have to connect motherboard “TX” to USB UART GND, and motherboard “GND” to USB UART RX.
+> Để lấy được nhật ký trong lúc khởi động, bạn có thể sử dụng tính năng gỡ lỗi qua cổng nối tiếp (serial port debugging). Tính năng này được bật trong mục Target, ví dụ 0xB cho việc hiển thị trên màn hình kèm theo cổng nối tiếp. OpenCore sử dụng tốc độ baud 115200, 8 bit dữ liệu, không có parity (kiểm tra chẵn lẻ), và 1 stop bit (bit dừng). Với macOS, lựa chọn tốt nhất của bạn là các thiết bị UART dựa trên chip CP2102. Kết nối chân TX trên bo mạch chủ với chân RX của bộ chuyển USB UART, và chân GND của bo mạch chủ với chân GND của bộ chuyển USB UART. Sử dụng tiện ích screen để xem đầu ra, hoặc tải phần mềm có giao diện đồ họa (GUI) như CoolTerm.
+> Lưu ý: Trên một số bo mạch chủ (và có thể cả các dongle USB UART), việc đặt tên chân PIN có thể bị sai. Rất phổ biến trường hợp chân GND bị đổi chỗ cho chân RX, do đó bạn phải kết nối "TX" của bo mạch chủ với chân GND của USB UART, và "GND" của bo mạch chủ với chân RX của USB UART.
 
-**Important reminder**: Don't forget to also enable the serial port in your BIOS, most motherboards will disable it by default
+**Nhắc nhở quan trọng**: Đừng quên kích hoạt cổng nối tiếp (serial port) trong BIOS của bạn, hầu hết các bo mạch chủ sẽ vô hiệu hóa nó theo mặc định.
 
-### CoolTerm Setup
+### Thiết lập CoolTerm
 
-Now lets fire up [CoolTerm](https://freeware.the-meiers.org) and set a few options. When you open CoolTerm, you'll likely be greeted with a simple window. Here select the Options entry:
+Bây giờ hãy khởi động [CoolTerm](https://freeware.the-meiers.org) và thiết lập một vài tùy chọn. Khi bạn mở CoolTerm, bạn sẽ thấy một cửa sổ đơn giản. Tại đây, chọn mục Options:
 
 ![](../images/troubleshooting/kernel-debugging-md/coolterm-first-start.png)
 ![](../images/troubleshooting/kernel-debugging-md/coolterm-settings.png)
 
-Here we're given quite a few options, but the mains ones we care about are:
+Ở đây có khá nhiều tùy chọn, nhưng những cái chính chúng ta cần quan tâm là:
 
-* Port: Ensure this matches with your serial controller.
-* Baudrate = 115200
-* Data Bits = 8
-* Parity = none
-* Stop Bit = 1
+Thiết lập thông số như sau:
+* Port (Cổng): Bảo đảm cái này khớp với bộ điều khiển nối tiếp của bạn.
+* Baudrate (Tốc độ baud) = 115200
+* Data Bits (Bit dữ liệu) = 8
+* Parity (Kiểm tra chẵn lẻ) = none
+* Stop Bit (Bit dừng) = 1
 
-Next save these settings, and select the Connect entry. This will provide you a live log from serial:
+Tiếp theo hãy lưu các cài đặt này và chọn mục Connect. Bạn sẽ thấy một nhật ký trực tiếp (live log) từ cổng nối tiếp:
 
 ![CoolTerm Connect](../images/troubleshooting/kernel-debugging-md/coolterm-connect.png)
 
-To record, simply head to `Connections -> Capture to Text/Binary File -> Start...(Cmd+R)`:
+Để thâu lại, bạn chỉ cần vào `Connections -> Capture to Text/Binary File -> Start...(Cmd+R)`:
 
 ![](../images/troubleshooting/kernel-debugging-md/coolterm-record.png)
 
-## Kernel Debug Kits (Optional)
+## Bộ công cụ gỡ lỗi nhân hệ thống (Kernel Debug Kits - Tùy chọn)
 
-* [KDK on an Installed OS](#kdk-on-an-installed-os)
-* [Uninstalling the KDK](#uninstalling-the-kdk)
+* [Sử dụng KDK trên hệ điều hành đã được cài đặt (KDK on an Installed OS)](#bo-cong-cu-go-loi-nhan-he-thong-kernel-debug-kits-tuy-chon)
+* [Gỡ cài đặt KDK](#go-cai-dat-kdk)
 
-Kernel Debug Kits(KDKs) are a great way to get even more logging information from the kernel and core kexts, KDKs specifically are debug versions of macOS's core foundation provided from Apple themselves. They include both more logging as well as ASSERTs allowing you to more directly see issues with your setup. Note however we will not be discussing bridged debugging or `lldb` usage.
+Kernel Debug Kits (KDKs) là một cách tuyệt vời để lấy thêm nhiều thông tin nhật ký từ nhân hệ thống và các kext cốt lõi. Cụ thể, KDKs là các phiên bản gỡ lỗi của nền tảng cốt lõi macOS do chính Apple cung cấp. Chúng bao gồm nhiều nhật ký hơn cũng như các lệnh ASSERT (khẳng định) cho phép bạn thấy trực tiếp các vấn đề với thiết lập của mình. Tuy nhiên, lưu ý rằng chúng ta sẽ không thảo luận về việc gỡ lỗi bắc cầu (bridged debugging) hay sử dụng `lldb` ở đây. Tại đây giả định bạn gỡ lỗi cho những lỗi khi đang sử dụng được trong macOS. Nếu chưa khởi động được macOS thì hướng dẫn này không có giá trị.
 
-<span style="color:red"> CAUTION: </span> Installing KDKs on work machines can lead to issues with OS updates as well as bricked installs. Please debug on dedicated macOS installs to avoid data loss
+<span style="color:red"> CẨN TRỌNG: </span> Việc cài đặt KDK trên các máy mà bạn sử dụng để làm việc có thể dẫn đến các vấn đề với việc cập nhật hệ điều hành (OS updates) cũng như làm hỏng bản cài (bricked installs). Vui lòng gỡ lỗi trên các bản cài macOS chuyên dụng để tránh mất dữ liệu (Cài đặt macOS trên 1 phân vùng riêng chỉ sử dụng cho việc gỡ lỗi).
 
-To start, we'll first need a minimum of a [free developer account](https://developer.apple.com/support/compare-memberships/) from Apple. Once you've signed up for a minimum of a free tier, you can now access KDKs from the [More Downloads page](https://developer.apple.com/download/more/):
+Để bắt đầu, trước tiên chúng ta tối thiểu cần có [tài khoản dành cho lập trình viên miễn phí](https://developer.apple.com/support/compare-memberships/) từ Apple. Sau khi bạn đã đăng ký tài khoản miễn phí, giờ đây bạn có thể truy cập KDKs từ trang [More Downloads](https://developer.apple.com/download/more/):
 
-* Note: Free tiers will be limited to release KDKs, only beta KDKs are provided for [paid developer accounts](https://developer.apple.com/support/compare-memberships/)
-* Note 2: Apple hosts KDKs as far back as OS X 10.5, Leopard so don't worry about your OS not being supported
+* Lưu ý: Tài khoản miễn phí sẽ bị giới hạn chỉ cho tải các bản KDK chính thức (release), còn các bản KDK beta (thử nghiệm) bạn chỉ có thể tải nếu có [tài khoản dành cho lập trình viên trả phí](https://developer.apple.com/support/compare-memberships/) (Nhắc lại lần nữa: ĐMM Apple)
+* Lưu ý 2: Apple lưu trữ các bản KDK từ bản mới nhất cho tới tận bản OS X 10.5 Leopard, nên đừng lo lắng về việc hệ điều hành của bạn không được hỗ trợ. Xài 10.4 thì thua :')
 
 ![](../images/troubleshooting/kernel-debugging-md/more-downloads.png)
 
-To determine which KDK build you need with beta builds, run the following in terminal:
+Để xác định bản build KDK nào bạn cần với các bản dựng (build) thử nghiệm (beta), hãy chạy lệnh sau trong Terminal:
 
 ```sh
 sw_vers | grep BuildVersion
 ```
 
-For this, I will be downloading Kernel Debug Kit 11.3 build 20E5186d. Once downloaded, mount the disk image and you'll find the KDK installer. By default, the KDK will only install itself for "Performing Two-Machine Debugging" and will provide zero extra benefit on the host machine for kernel debugging by default.
+Trong ví dụ này, mình sẽ tải Kernel Debug Kit 11.3 build 20E5186d. Sau khi tải về, hãy gắn (mount) file ảnh đĩa và bạn sẽ tìm thấy bộ cài KDK. Theo mặc định, KDK sẽ chỉ tự cài đặt cho việc "Thực hiện gỡ lỗi giữa hai máy" (Performing Two-Machine Debugging) và sẽ không mang lại lợi ích gì thêm cho máy chủ để gỡ lỗi nhân hệ thống một cách mặc định.
 
-### KDK on an Installed OS
+### Sử dụng KDK trên hệ điều hành đã được cài đặt (KDK on an Installed OS)
 
-To enable debugging on the host machine, you'll need to do the following:
+Để kích hoạt tính năng gỡ lỗi trên máy bạn đang Hackintosh, bạn sẽ cần làm theo các bước sau:
 
-1. Run the KDK Install pkg
-2. Disable SIP(OS X 10.11+)
-3. Mount root partition as writable(macOS 10.15+)
-4. Install debug kernel and kexts
-5. Update boot-args
-6. Reboot and check your work
+1. Chạy gói cài đặt KDK Install pkg.
+2. Vô hiệu hóa SIP (Bảo vệ Toàn vẹn Hệ thống), áp dụng cho (OS X 10.11+).
+3. Gắn phân vùng root ở chế độ có thể ghi (macOS 10.15+).
+4. Cài đặt kernel và kext phiên bản gỡ lỗi (debug).
+5. Cập nhật các tham số khởi động (boot-args).
+6. Khởi động lại và kiểm tra thành quả.
 
-#### 1. Run the KDK Install pkg
+#### 1. Chạy gói cài đặt KDK Install pkg
 
-Simply run the pkg as normal:
+Đơn giản là chạy file .pkg như bình thường:
 
 ![](../images/troubleshooting/kernel-debugging-md/kdk-install.png)
 
-Once installed, you'll find the KDK components such as the debug kernel located at `/Library/Developer/KDKs`:
+Sau khi cài đặt xong, bạn sẽ tìm thấy các thành phần KDK như kernel có chức năng gỡ lỗi nằm tại `/Library/Developer/KDKs`:
 
 ![](../images/troubleshooting/kernel-debugging-md/kdk-installed.png)
 
-#### 2. Disabling SIP
+#### 2. Vô hiệu hóa SIP (Bảo vệ Toàn vẹn Hệ thống)
 
-* Applicable for OS X 10.11, El Capitan and newer
+* Áp dụng cho OS X 10.11 El Capitan và mới hơn.
 
-To disable SIP, users have 2 choices:
+Để vô hiệu hóa SIP (System Integrity Protection), bạn có 2 lựa chọn:
 
-* Disable via Recovery
+* Vô hiệu hóa qua chế độ Recovery
 
-* [Disable via config.plist](./extended/post-issues.md#disabling-sip)
+* [Vô hiệu hóa bằng config.plist](./extended/post-issues.md#disabling-sip)
 
-Generally we highly recommend recovery to easily revert with NVRAM reset, however some users may require SIP to be disabled through NVRAM wipes as well.
+Thông thường, mình cực kỳ khuyến khích bạn xài cách Recovery để dễ dàng hoàn tác bằng việc Reset NVRAM, tuy nhiên một số bạn có thể cần SIP phải luôn tắt ngay cả sau khi xóa NVRAM.
 
-For the former, simply reboot into macOS Recovery, open terminal and run the following:
+Với cách đầu tiên, đơn giản là khởi động lại máy rồi vô macOS Recovery, mở Terminal và chạy lệnh sau:
 
 ```sh
 csrutil disable
-csrutil authenticated-root disable # Big Sur+
+csrutil authenticated-root disable # Gõ thêm lệnh này nếu sử dụng Big Sur+
 ```
 
-Reboot, and SIP will have been adjusted accordingly. You can run `csrutil status` in terminal to verify it worked.
+Khởi động lại và SIP sẽ được điều chỉnh theo cài đặt tương ứng. Bạn có thể chạy lệnh `csrutil status` trong terminal để kiểm tra xem đã tắt thành công chưa.
 
-* <span style="color:red"> CAUTION: </span> For users relying on [OpenCore's ApECID feature](https://dortania.github.io/OpenCore-Post-Install/universal/security/applesecureboot.html#apecid), please be aware this **must** be disabled to use the KDK.
+* <span style="color:red"> CẢNH BÁO: </span> Đối với những bạn đang sử dụng [tính năng ApECID của OpenCore](https://dortania.github.io/OpenCore-Post-Install/universal/security/applesecureboot.html#apecid), xin lưu ý rằng tính năng này **bắt buộc** phải vô hiệu hóa để sử dụng KDK.
 
-#### 3. Mount root partition as writable
+#### 3. Gắn phân vùng root ở chế độ có thể ghi
 
-* Applicable for macOS 10.15, Catalina and newer
+* Áp dụng cho macOS 10.15, Catalina và mới hơn
 
-Mounting the root volume as writable is easy, however the process is a bit long:
+Việc gắn ổ đĩa root có quyền ghi khá dễ dàng, tuy nhiên bạn phải làm nhiều bước nên hơi lâu một chút:
 
 ```bash
-# Big Sur+
-# First, create a mount point for your drive
+# Với Big Sur+
+# Đầu tiên, tạo một điểm gắn kết (mount point) cho ổ đĩa của bạn
 mkdir ~/livemount
 
-# Next, find your System volume
+# Tiếp theo, tìm ổ đĩa chứa Hệ thống (là chứa hệ điều hành á) trong máy bạn
 diskutil list
 
-# From the below list, we can see our System volume is disk5s5
+# Từ danh sách bên dưới, chúng ta có thể thấy ổ đĩa Hệ thống là disk5s5
 /dev/disk5 (synthesized):
-   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   #:      LOẠI Ổ ĐĨA (TYPE NAME)                  KÍCH THƯỚC(SIZE) MÃ ĐỊNH DANH (IDENTIFIER)
    0:      APFS Container Scheme -                      +255.7 GB   disk5
                                  Physical Store disk4s2
    1:                APFS Volume ⁨Big Sur HD - Data⁩       122.5 GB   disk5s1
@@ -242,87 +244,87 @@ diskutil list
    5:                APFS Volume ⁨Big Sur HD⁩              16.2 GB    disk5s5
    6:              APFS Snapshot ⁨com.apple.os.update-...⁩ 16.2 GB    disk5s5s
 
-# Mount the drive(ie. disk5s5)
+# Gắn ổ đĩa (ví dụ: disk5s5)
 sudo mount -o nobrowse -t apfs  /dev/disk5s5 ~/livemount
 
-# Now you can freely make any edits to the System volume
+# Bây giờ bạn có thể tự do chỉnh sửa ổ đĩa Hệ thống
 ```
 
 ```bash
-# Catalina only
+# Với Catalina bạn chỉ cần gõ
 sudo mount -uw /
 ```
 
-#### 4. Install debug kernel and kexts
+#### 4. Cài đặt kernel và kext phiên bản gỡ lỗi
 
-Now we install our KDK into the system:
+Bây giờ chúng ta cài đặt KDK vào hệ thống:
 
 ```bash
-# Install KDK to System Volume
-# Ensure to replace <KDK Version>
-# For 10.15 and older, swap livemount with /Volumes/<Target Volume>
+# Cài đặt KDK vô ổ đĩa Hệ thống (ổ đĩa chứa macOS)
+# Chắc chắn là bạn đã đổi <KDK Version> thành phiên bản bạn đang tải
+# Với bản 10.15 và cũ hơn, bạn nhớ chỉnh sửa cái khúc livemount với /Volumes/<Ổ đĩa mục tiêu>
 sudo ditto /Library/Developer/KDKs/<KDK Version>/System ~/livemount/System
 
-# Rebuild Truethe kernel cache(Big Sur and newer)
+# Tạo lại bộ nhớ đệm của nhân hệ thống - kernel cache (Đối với Big Sur và các bản mới hơn)
 sudo kmutil install --volume-root ~/livemount --update-all
 
-# Rebuild the kernel cache(Catalina and older)
+# Tạo lại bộ nhớ đệm của nhân hệ thống - kernel cache (Đối với Catalina và các bản cũ hơn)
 sudo kextcache -invalidate /Volumes/<Target Volume>
 
-# Finally, once done editing the system volume
-# we'll want to create a new snapshot (Big Sur and newer)
+# Cuối cùng, sau khi đã chỉnh sửa xong ổ đĩa hệ thống
+# Chúng ta cần tạo một bản Snapshot (bản sao lưu hệ thống) mới (Đối với Big Sur và các bản mới hơn)
 sudo bless --folder ~/livemount/System/Library/CoreServices --bootefi --create-snapshot
 ```
 
-#### 5. Update boot-args
+#### 5. Cập nhật các tham số khởi động (boot-args)
 
-Now that you've finished setting up the KDK and installed it, we now need to tell boot.efi which kernel to use. You have 2 options to choose from:
+Sau khi đã thiết lập và cài đặt xong bộ KDK (Kernel Development Kit), giờ là lúc chúng ta phải "ra lệnh" cho file boot.efi biết nên sử dụng loại nhân (kernel) nào. Bạn có 2 lựa chọn chính:
 
-* `kcsuffix=debug` (removed with Big Sur)
+* `kcsuffix=debug` (Đã bị Apple gỡ bỏ từ bản Big Sur)
 * `kcsuffix=development`
 * `kcsuffix=kasan`
 
-`development` arg will set the new default debug kernel in Big Sur, while `kasan` is a much more logging intensive kernel that incorporates [AddressSanitizer](https://github.com/google/sanitizers/wiki/AddressSanitizer).
+Trong đó, tham số `development` asẽ thiết lập nhân gỡ lỗi mặc định mới cho Big Sur, còn `kasan` là một loại nhân "siêu soi", nó ghi log cực kỳ nặng đô và chi tiết nhờ tích hợp thêm công nghệ [AddressSanitizer](https://github.com/google/sanitizers/wiki/AddressSanitizer).
 
-Once you've decided which kernel is ideal for you, add the kcsuffix arg to your boot-args in your config.plist
+Sau khi chốt được loại nhân (kernel) nào "hợp gu" với mình, bạn thêm tham số kcsuffix vào mục boot-args trong file config.plist của bạn nhé.
 
-#### 6. Reboot and check your work
+#### 6. Khởi động lại và kiểm tra thành quả
 
-Assuming everything was done correctly, you'll now want to reboot and check that the correct kernel was booted:
+Nếu mọi thứ nãy giờ bạn làm đều chuẩn chỉnh, hãy khởi động lại máy và xài lệnh sau để kiểm tra coi hệ thống đã nạp đúng loại nhân mình muốn chưa:
 
 ```sh
 sysctl kern.osbuildconfig
  kern.osbuildconfig: kasan
 ```
 
-And as we can see, we're successfully booting a KASAN kernel.
+Và như bạn thấy ở ví dụ trên, chúng ta đã khởi động thành công vào nhân KASAN rồi đó. Ngon lành cành đào!
 
-### Uninstalling the KDK
+### Gỡ cài đặt KDK
 
-Uninstalling the KDK is fairly simple, however can be a bit destructive if not care.
+Việc gỡ bỏ KDK khá đơn giản, tuy nhiên có thể gây hư hỏng hệ điều hành nếu bạn không cẩn thận.
 
-1. Mount root partition as writable(macOS 10.15+)
-2. Remove debug kernel and kexts
-3. Re-enable SIP
-4. Clean boot-args
-5. Reboot and check your work
+1. Gắn phân vùng root ở chế độ có thể ghi (macOS 10.15+)
+2. Xóa kernel và kext phiên bản gỡ lỗi
+3. Kích hoạt lại SIP
+4. Xóa hết tham số khởi động (boot-args)
+5. Khởi động lại và kiểm tra thành quả
 
-Steps:
+Các bước thực hiện:
 
-#### 1. Mount root partition as writable(macOS 10.15+)
+#### 1. Gắn phân vùng root ở chế độ có thể ghi (macOS 10.15+)
 
 ```bash
-# Big Sur+
-# First, create a mount point for your drive
-# Skip of still present from mounting volume last time
+# Với Big Sur+
+# Đầu tiên, tạo một điểm gắn kết (mount point) cho ổ đĩa của bạn
+# Bỏ qua phần vẫn còn hiện diện từ lần trước, do dung lượng tăng lên
 mkdir ~/livemount
 
-# Next, find your System volume
+# Tiếp theo, tìm ổ đĩa chứa Hệ thống (là chứa hệ điều hành á) trong máy bạn
 diskutil list
 
-# From the below list, we can see our System volume is disk5s5
+# Từ danh sách bên dưới, chúng ta có thể thấy ổ đĩa Hệ thống là disk5s5
 /dev/disk5 (synthesized):
-   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   #:      LOẠI Ổ ĐĨA (TYPE NAME)                  KÍCH THƯỚC(SIZE) MÃ ĐỊNH DANH (IDENTIFIER)
    0:      APFS Container Scheme -                      +255.7 GB   disk5
                                  Physical Store disk4s2
    1:                APFS Volume ⁨Big Sur HD - Data⁩       122.5 GB   disk5s1
@@ -332,52 +334,52 @@ diskutil list
    5:                APFS Volume ⁨Big Sur HD⁩              16.2 GB    disk5s5
    6:              APFS Snapshot ⁨com.apple.os.update-...⁩ 16.2 GB    disk5s5s
 
-# Mount the drive (ie. disk5s5)
+# Gắn ổ đĩa (ví dụ: disk5s5)
 sudo mount -o nobrowse -t apfs  /dev/disk5s5 ~/livemount
 ```
 
 ```bash
-# Catalina only
+# Với Catalina bạn chỉ cần gõ
 sudo mount -uw /
 ```
 
-#### 2. Remove debug kernel and kexts
+#### 2. Xóa kernel và kext phiên bản gỡ lỗi
 
 ```bash
-# Revert to old snapshot (Big Sur+)
+# Khôi phục lại snapshot cũ (bản sao lưu trước đó) (Big Sur+)
 sudo bless --mount ~/livemount --bootefi --last-sealed-snapshot
 ```
 
 ```bash
-# Reset kernel cache (Catalina and older)
+# Ép buộc tạo lại bộ nhớ đệm của nhân hệ thống - kernel cache (Đối với Catalina và các bản cũ hơn)
 sudo rm /System/Library/Caches/com.apple.kext.caches/Startup/kernelcache.de*
 sudo rm /System/Library/PrelinkedKernels/prelinkedkernel.de*
 sudo kextcache -invalidate /
 ```
 
-#### 3. Re-enable SIP
+#### 3. Kích hoạt lại SIP
 
-* Recovery commands(if previously changed via recovery):
+* Các lệnh trong chế độ Recovery (nếu trước đó bạn đã cài đặt qua Recovery):
 
 ```sh
 csrutil enable
 csrutil authenticated-root enable # Big Sur+
 ```
 
-* config.plist changes(if previously changed via config.plist):
-  * [Enabling via config.plist](./extended/post-issues.md#disabling-sip)
+* Thay đổi trong file config.plist (nếu trước đó đã thay đổi qua config.plist):
+  * [Kích hoạt SIP qua config.plist](./extended/post-issues.md#disabling-sip)
   
-#### 4. Clean boot-args
+#### 4. Xóa hết tham số khởi động (boot-args)
 
-Don't forget to remove `kcsuffix=` in your boot-args
+Đừng quên xóa bỏ đoạn `kcsuffix=` trong boot-args của bạn nhé.
 
-#### 5. Reboot and check your work
+#### 5. Khởi động lại và kiểm tra thành quả
 
-Assuming everything was done correctly, you'll now want to reboot and check that the correct kernel was booted:
+Giả sử mọi thứ đều được thực hiện chính xác, giờ bạn hãy khởi động lại và kiểm tra xem kernel đã về bản chính thức chưa:
 
 ```sh
 sysctl kern.osbuildconfig
  kern.osbuildconfig: release
 ```
 
-And as we can see, we're successfully booting a KASAN kernel.
+Và như chúng ta thấy, chúng ta đã quay trở lại khởi động kernel bản chính thức thành công.

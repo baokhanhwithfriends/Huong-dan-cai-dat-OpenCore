@@ -1,34 +1,34 @@
 
-# Making the installer in macOS
+# Tạo bộ cài trên macOS
 
-While you don't need a fresh install of macOS to use OpenCore, some users prefer having a fresh slate with their boot manager upgrades.
+Mặc dù bạn không nhất thiết phải cài lại macOS mới để sử dụng OpenCore, nhưng một số người dùng thích làm mới hệ thống hoàn toàn khi nâng cấp boot manager (trình quản lý khởi động).
 
-To start we'll want to grab ourselves a copy of macOS. You can skip this and head to formatting the USB if you're just making a bootable OpenCore stick and not an installer. For everyone else, you can either download macOS from the App Store or with Munki's script.
+Để bắt đầu, chúng ta cần tải một bản sao của macOS. Bạn có thể bỏ qua bước này và đi thẳng đến phần format USB nếu bạn chỉ định tạo một USB mồi OpenCore (bootable stick) chứ không phải bộ cài đặt. Với những trường hợp còn lại, bạn có thể tải macOS từ App Store hoặc dùng script của Munki.
 
-## Downloading macOS: Modern OS
+## Tải macOS: Các hệ điều hành mới
 
-This method allows you to download macOS 10.13 and newer, for 10.12 and older see [Downloading macOS: Legacy OS](#downloading-macos-legacy-os).
+Phương pháp này cho phép bạn tải macOS 10.13 và mới hơn. Với 10.12 trở về trước, hãy xem phần [Tải macOS: Các hệ điều hành cũ](#tai-macos-cac-he-đieu-hanh-cu).
 
-* **macOS 12 and above note**: As recent macOS versions introduce changes to the USB stack, it is highly advisable that you map your USB ports (with USBToolBox) before installing macOS.
-  * <span style="color:red"> CAUTION: </span> With macOS 11.3 and newer, [XhciPortLimit is broken resulting in boot loops](https://github.com/dortania/bugtracker/issues/162).
-    * If you've already [mapped your USB ports](https://dortania.github.io/OpenCore-Post-Install/usb/) and disabled `XhciPortLimit`, you can boot macOS 11.3+ without issues.
+* **Lưu ý cho macOS 12 trở lên**: Vì các phiên bản macOS gần đây có thay đổi về Hệ thống quản lý USB của hệ điều hành (USB stack), bạn rất nên lập sơ đồ (map) các cổng USB (sử dụng USBToolBox) trước khi cài đặt macOS.
+  * <span style="color:red"> CẢNH BÁO: </span> Với macOS 11.3 và mới hơn, [XhciPortLimit gây lỗi dẫn đến treo logo (boot loop).](https://github.com/dortania/bugtracker/issues/162).
+    * Nếu bạn đã [map cổng USB](https://dortania.github.io/OpenCore-Post-Install/usb/) và tắt `XhciPortLimit`, bạn có thể boot vào macOS 11.3+ mà không gặp vấn đề gì.
 
-From a macOS machine that meets the requirements of the OS version you want to install, go directly to the App Store:
+Đối với máy macOS đáp ứng yêu cầu của phiên bản OS bạn muốn cài, hãy truy cập trực tiếp vào App Store để tải:
 
-* [Using App Store](#using-app-store)
+* [Sử dụng App Store](#su-dung-app-store)
 
-For machines that need a specific OS release or can't download from the App Store:
+Đối với trường hợp bạn cần một phiên bản hệ điều hành cụ thể mà máy Mac đó không hỗ trợ hoặc không thể tải từ App Store:
 
-* [Command Line Software Update Utility,](#command-line-software-update-utility)
-* [Munki's InstallInstallMacOS utility](#munkis-installinstallmacos-utility)
+* [Công cụ cập nhật phần mềm bằng dòng lệnh](#cong-cu-cap-nhat-phan-mem-bang-dong-lenh)
+* [Công cụ InstallInstallMacOS của Munki](#cong-cu-installinstallmacos-cua-munki)
 
-## Using App Store
+## Sử dụng App Store
 
-From a macOS machine that meets the requirements of the OS version you want to install, go directly to the App Store and download the desired OS release and continue to [**Setting up the installer**](#setting-up-the-installer).
+Sử dụng tùy chọn này nếu máy Mac bạn đang xài cũng đang đáp ứng yêu cầu của phiên bản OS bạn muốn tải, nếu tương tích bạn hãy vào App Store tải phiên bản OS mong muốn và tiếp tục tới phần [**Thiết lập bộ cài**](#thiet-lap-bo-cai).
 
-## Command Line Software Update Utility
+## Công cụ cập nhật phần mềm bằng dòng lệnh
 
-Open a terminal window then copy and paste the below command:
+Mở cửa sổ Terminal, sau đó sao chép và dán lệnh dưới đây:
 
 ```sh
 softwareupdate --list-full-installers; echo; echo "Please enter version number you wish to download:"; read REPLY; [ -n "$REPLY" ] && softwareupdate --fetch-full-installer --full-installer-version "$REPLY"
@@ -36,23 +36,27 @@ softwareupdate --list-full-installers; echo; echo "Please enter version number y
 
 ![](../images/installer-guide/mac-install-md/commandlinesoftwareupdateutility.png)
 
-This gives you a list of available releases you can choose from.
-Once downloaded it will be saved in your Applications folder.
-You can continue to [**Setting up the installer**](#setting-up-the-installer).
+Lệnh này sẽ đưa ra danh sách các phiên bản khả dụng để bạn chọn. Sau khi tải xong, nó sẽ được lưu trong thư mục Applications (Ứng dụng). Bạn có thể tiếp tục tới phần [**Thiết lập bộ cài**](#thiet-lap-bo-cai).
 
-## Munki's InstallInstallMacOS utility
+## Công cụ InstallInstallMacOS của Munki
 
-::: details Note for users running macOS Monterey 12.3 or above
+::: details Lưu ý cho người dùng chạy macOS Monterey 12.3 trở lên
 
-Starting from macOS Monterey 12.3, Apple removed support for `python2.7`, so without it `installinstallmacos.py` will throw the following error:
+Bắt đầu từ macOS Monterey 12.3, Apple đã loại bỏ hỗ trợ `python2.7`, vì vậy nếu không có nó, `installinstallmacos.py` sẽ báo lỗi sau:
 
 ```
 This tool requires the Python xattr module. Perhaps run 'pip install xattr' to install it.
 ```
 
-To overcome the issue, we recommend to install `Command Line Tools for Xcode` by running `xcode-select --install` in a Terminal and then run `pip3 install xattr`
+Dịch sang tiếng Việt:
 
-After that you can run the same command below but with `python3` instead of just `python`:
+```
+Công cụ này yêu cầu mô-đun xattr của Python. Có thể bạn cần chạy lệnh 'pip install xattr' để cài đặt mô-đun này.
+```
+
+Để khắc phục vấn đề này, mình khuyên bạn nên cài `Command Line Tools for Xcode` bằng cách chạy lệnh `xcode-select --install` trong Terminal và sau đó chạy `pip3 install xattr`.
+
+Sau đó, bạn có thể chạy lại lệnh tương tự bên dưới nhưng dùng `python3` thay vì xài `python`:
 
 ```sh
 mkdir -p ~/macOS-installer && cd ~/macOS-installer && curl https://raw.githubusercontent.com/munki/macadmin-scripts/main/installinstallmacos.py > installinstallmacos.py && sudo python3 installinstallmacos.py
@@ -60,7 +64,7 @@ mkdir -p ~/macOS-installer && cd ~/macOS-installer && curl https://raw.githubuse
   
 :::
 
-In order to run it, just copy and paste the below command in a terminal window:
+Để chạy công cụ này, chỉ cần copy và paste lệnh dưới đây vào cửa sổ Terminal:
 
 ```sh
 mkdir -p ~/macOS-installer && cd ~/macOS-installer && curl https://raw.githubusercontent.com/munki/macadmin-scripts/main/installinstallmacos.py > installinstallmacos.py && sudo python installinstallmacos.py
@@ -68,60 +72,60 @@ mkdir -p ~/macOS-installer && cd ~/macOS-installer && curl https://raw.githubuse
 
 ![](../images/installer-guide/mac-install-md/munki.png)
 
-As you can see, we get a nice list of macOS installers. If you need a particular versions of macOS, you can select it by typing the number next to it. For this example we'll choose 10:
+Như bạn thấy, chúng ta nhận được một danh sách chi tiết các bộ cài macOS. Nếu bạn cần một phiên bản cụ thể, bạn có thể chọn bằng cách gõ số thứ tự tương ứng bên cạnh nó. Ví dụ này mình chọn số 10:
 
 ![](../images/installer-guide/mac-install-md/munki-process.png)
 
-This is going to take a while as we're downloading the entire 8GB+ macOS installer, so it's highly recommended to read the rest of the guide while you wait.
+Quá trình này sẽ tốn chút thời gian vì chúng ta đang tải toàn bộ bộ cài macOS nặng hơn 8GB, vì vậy rất khuyến khích bạn đọc tiếp phần còn lại của hướng dẫn trong khi chờ đợi.
 
-Once finished, you'll find in your `~/macOS-Installer/` folder a DMG containing the macOS Installer, called `Install_macOS_11.1-20C69.dmg` for example. Mount it and you'll find the installer application.
+Khi hoàn tất, bạn sẽ tìm thấy trong thư mục `~/macOS-Installer/` có một file DMG chứa bộ cài macOS, ví dụ tên là `Install_macOS_11.1-20C69.dmg`. Mount (gắn) file đó ra và bạn sẽ thấy ứng dụng cài đặt.
 
-* Note: We recommend to move the Install macOS.app into the `/Applications` folder, as we'll be executing commands from there.
-* Note 2: Running Cmd+Shift+G in Finder will allow you to easily jump to `~/macOS-installer`
+* Lưu ý 1: Mình khuyên bạn nên di chuyển file `Install macOS.app` vào thư mục `/Applications`, vì chúng ta sẽ thực thi các lệnh từ đó.
+* Lưu ý 2: Nhấn tổ hợp phím `Cmd+Shift+G` trong Finder sẽ cho phép bạn nhảy nhanh tới thư mục `~/macOS-installer`.
 
 ![](../images/installer-guide/mac-install-md/munki-done.png)
 
 ![](../images/installer-guide/mac-install-md/munki-dmg.png)
 
-From here, jump to [Setting up the installer](#setting-up-the-installer) to finish your work. If you want to check the integrity of your download, you can check [this repository of checksums](https://github.com/notpeter/apple-installer-checksums), although do note that these are crowdsourced checksums and may not be a reliable way to check for authenticity.
+Từ đây, hãy nhảy tới phần [Thiết lập bộ cài](#thiet-lap-bo-cai) để hoàn tất công việc. Nếu muốn kiểm tra tính toàn vẹn của file tải về, bạn có thể xem [kho lưu trữ checksums](https://github.com/notpeter/apple-installer-checksums), tuy nhiên lưu ý rằng đây là các checksum do cộng đồng đóng góp và có thể không phải là cách đáng tin cậy nhất để kiểm tra tính xác thực.
 
-## Downloading macOS: Legacy OS
+## Tải macOS: Các hệ điều hành cũ
 
-* This method allows you to download much older versions of OS X, currently supporting all Intel versions of OS X(10.4 to current)
+* Phương pháp này cho phép bạn tải các phiên bản OS X cũ hơn nhiều, hiện hỗ trợ tất cả các phiên bản Intel của OS X (10.4 đến hiện tại).
 
-  * [Legacy macOS: Offline Method](./mac-install-pkg.md)
-    * 10.7 - 10.12 supported, excluding 10.9
-  * [Legacy macOS: Online Method](./mac-install-recovery.md)
-    * 10.7 - 11 supported
-  * [Legacy macOS: Disk Images](./mac-install-dmg.md)
-    * 10.4 - 10.6 supported
+  * [Tải bộ cài macOS cũ: Phương pháp Ngoại tuyến (Offline)](./mac-install-pkg.md)
+    * Hỗ trợ 10.7 - 10.12 (trừ 10.9).
+  * [Tải bộ cài macOS cũ: Phương pháp Trực tuyến (Online)](./mac-install-recovery.md)
+    * Hỗ trợ 10.7 - 11.
+  * [Tải bộ cài macOS cũ: Phương pháp tạo File ảnh đĩa](./mac-install-dmg.md)
+    * Hỗ trợ 10.4 - 10.6.
 
-## Setting up the installer
+## Thiết lập bộ cài
 
-Now we'll be formatting the USB to prep for both the macOS installer and OpenCore. We'll want to use macOS Extended (HFS+) with a GUID partition map. This will create two partitions: the main `MyVolume` and a second called `EFI` which is used as a boot partition where your firmware will check for boot files.
+Bây giờ chúng ta sẽ định dạng (format) USB để chuẩn bị cho cả bộ cài macOS và OpenCore. Chúng ta sẽ dùng định dạng macOS Extended (HFS+) với bản đồ phân vùng GUID Partition Map. Việc này sẽ tạo ra hai phân vùng: phân vùng chính tên `MyVolume` và phân vùng thứ hai tên `EFI` (dùng làm phân vùng khởi động, nơi firmware sẽ tìm các file boot).
 
-* Note 1: The `EFI` partition created by formatting the USB is hidden until you mount it. This will be mounted later when [Setting up OpenCore's EFI environment](#setting-up-opencores-efi-environment)
-* Note 2: By default, Disk Utility only shows partitions – press Cmd/Win+2 to show all devices (alternatively you can press the View button)
-* Note 3: Users following "Legacy macOS: Online Method" section can skip to [Setting up OpenCore's EFI environment](#setting-up-opencores-efi-environment)
+* Lưu ý 1: Phân vùng `EFI` được tạo ra khi format USB sẽ bị ẩn cho đến khi bạn mount nó. Nó sẽ được mount (gắn) sau ở phần [Thiết lập môi trường EFI cho OpenCore](#thiet-lap-moi-truong-efi-cho-opencore)
+* Lưu ý 2: Mặc định, Tiện ích ổ đĩa (Disk Utility) chỉ hiện các phân vùng (partitions) – nhấn `Cmd/Win+2` để hiển thị tất cả thiết bị (hoặc nhấn nút View).
+* Lưu ý 3: Người sử dụng macOS làm theo phần "Hệ điều hành macOS cũ: Phương pháp Trực tuyến (Online)" có thể bỏ qua và tới thẳng phần [Thiết lập môi trường EFI cho OpenCore](#thiet-lap-moi-truong-efi-cho-opencore)
 
 ![Formatting the USB](../images/installer-guide/mac-install-md/format-usb.png)
 
-Next run the `createinstallmedia` command provided by [Apple](https://support.apple.com/en-us/HT201372). Note that the command is made for USB's formatted with the name `MyVolume`:
+Tiếp theo chạy lệnh `createinstallmedia` được cung cấp bởi [Apple](https://support.apple.com/en-us/HT201372). Lưu ý rằng lệnh này dành cho USB đã được format với tên là `MyVolume`:
 
 ```sh
 sudo /Applications/Install\ macOS\ Big\ Sur.app/Contents/Resources/createinstallmedia --volume /Volumes/MyVolume
 ```
 
-::: details Note for users on Apple Silicon installing macOS older than Big Sur
+::: details Lưu ý cho người dùng Apple Silicon tạo bộ cài macOS cũ hơn Big Sur
 
-If the `createinstallmedia` fails with `zsh: killed` or `Killed: 9` then it's most likely an issue with the installer's code signature. To fix this, you can run the following command:
+Nếu lệnh `createinstallmedia` thất bại với lỗi `zsh: killed` hoặc `Killed: 9` thì khả năng cao là do chữ ký mã (code signature) của bộ cài. Để sửa, chạy lệnh sau:
 
 ```sh
 cd /Applications/Install\ macOS\ Big\ Sur.app/Contents/Resources/
 codesign -s - -f --deep /Applications/Install\ macOS\ Big\ Sur.app
 ```
 
-You will need the command line tools for Xcode installed:
+Bạn cần cài đặt Command line tools for Xcode trước:
 
 ```sh
 xcode-select --install
@@ -129,13 +133,13 @@ xcode-select --install
 
 :::
 
-This will take some time so you may want to grab a coffee or continue reading the guide (to be fair you really shouldn't be following this guide step by step without reading the whole thing first).
+Quá trình này sẽ tốn một chút thời gian nên bạn có thể đi làm 1 ly cà phê hoặc tiếp tục đọc hướng dẫn (công bằng mà nói, bạn thực sự không nên làm theo hướng dẫn này từng bước một mà không đọc hết toàn bộ trước).
 
-You can also replace the `createinstallmedia` path with that of where your installer's located (same idea with the drive name).
+Bạn cũng có thể thay thế đường dẫn `createinstallmedia` bằng đường dẫn nơi bạn để file cài đặt (tương tự với tên ổ đĩa).
 
-::: details Legacy createinstallmedia Commands
+::: details Các lệnh createinstallmedia cho bản cũ (Legacy)
 
-Pulled from Apple's own site: [How to create a bootable installer for macOS](https://support.apple.com/en-us/HT201372)
+Trích từ trang của Apple: [Cách tạo bộ cài macOS có khả năng khởi động](https://support.apple.com/en-us/HT201372)
 
 ```sh
 # Ventura
@@ -171,49 +175,49 @@ sudo /Applications/Install\ OS\ X\ Mavericks.app/Contents/Resources/createinstal
 
 :::
 
-## Legacy Setup
+## Thiết lập chuẩn Legacy (Cho máy đời cũ)
 
-For systems not supporting UEFI boot, see below:
+Dành cho các hệ thống không hỗ trợ khởi động UEFI, xem bên dưới:
 
-::: details Setting up Legacy Boot
+::: details Thiết lập khởi động Legacy
 
-To start, you need the following:
+Để bắt đầu, bạn cần những thứ sau:
 
-* BootInstall_IA32.tool or BootInstall_X64.tool
-  * This can be found in OpenCorePkg under `/Utilties/LegacyBoot/`
-* Install USB(Created above)
+* BootInstall_IA32.tool hoặc BootInstall_X64.tool
+  * Có thể tìm thấy trong OpenCorePkg tại đường dẫn `/Utilties/LegacyBoot/`
+* USB cài đặt macOS (Đã tạo ở trên)
 
-Within your OpenCore build folder, navigate to `Utilities/LegacyBoot`. Here you'll find a file called `BootInstall_ARCH.tool`. What this does is install DuetPkg to your desired drive.
+Trong thư mục OpenCore của bạn, tìm tới `Utilities/LegacyBoot`. ại đây bạn sẽ thấy một file tên là `BootInstall_ARCH.tool`. Công dụng của nó là cài DuetPkg vào ổ đĩa mong muốn.
 
 ![BootInstall Location](../images/extras/legacy-md/download.png)
 
-Now run this tool in terminal **with sudo**(This tool will likely fail otherwise):
+Bây giờ chạy công cụ này trong terminal **với quyền sudo** (Công cụ này khả năng cao sẽ lỗi nếu không có sudo):
 
 ```sh
-# Replace X64 with IA32 if you have a 32-Bit CPU
+# Thay X64 bằng IA32 nếu bạn xài CPU 32-Bit
 sudo ~/Downloads/OpenCore/Utilities/legacyBoot/BootInstall_X64.tool
 ```
 
 ![Disk Selection/writing new MBR](../images/extras/legacy-md/boot-disk.png)
 
-This will give you a list of available disks, choose yours and you will be prompted to write a new MBR. Choose yes`[y]` and you'll be finished.
+Nó sẽ hiện ra danh sách các ổ đĩa khả dụng, chọn ổ đĩa của bạn và bạn sẽ được hỏi để ghi MBR mới. Chọn yes `[y]` và bạn đã hoàn tất.
 
 ![Finished Installer](../images/extras/legacy-md/boot-done.png)
 
 ![Base EFI](../images/extras/legacy-md/efi-base.png)
 
-This will provide you with an EFI partition with either a **bootia32** or **bootx64** file
+Việc này sẽ cung cấp cho bạn một phân vùng EFI có chứa file **bootia32** hoặc **bootx64**.
 
 :::
 
-## Setting up OpenCore's EFI environment
+## Thiết lập môi trường EFI cho OpenCore
 
-Setting up OpenCore's EFI environment is simple – all you need to do is mount our EFI system partition. This is automatically made when we format with GUID but is unmounted by default, this is where our friend [MountEFI](https://github.com/corpnewt/MountEFI) comes in:
+Thiết lập môi trường EFI cho OpenCore rất đơn giản – tất cả những gì bạn cần làm là mount phân vùng hệ thống EFI (EFI system partition). Phân vùng này tự động được tạo khi chúng ta format với chuẩn GUID nhưng mặc định sẽ không được mount, đây là lúc người bạn [MountEFI](https://github.com/corpnewt/MountEFI) của chúng ta phát huy tác dụng:
 
 ![MountEFI](../images/installer-guide/mac-install-md/mount-efi-usb.png)
 
-You'll notice that once we open the EFI partition, it's empty. This is where the fun begins.
+Bạn sẽ thấy rằng khi mở phân vùng EFI lên, nó trống trơn. Đây là lúc cuộc vui bắt đầu.
 
 ![Empty EFI partition](../images/installer-guide/mac-install-md/base-efi.png)
 
-Now with all of this done, head to [Setting up the EFI](./opencore-efi.md) to finish up your work
+Sau khi xong xuôi tất cả, hãy tới phần [Thiết lập EFI](./opencore-efi.md) để hoàn tất công việc của bạn.

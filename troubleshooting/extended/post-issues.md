@@ -1,32 +1,32 @@
-# Post-Install Issues
+# Các vấn đề sau cài đặt (Post-Install Issues)
 
-Issues revolving around macOS once properly installed.
+Dưới đây là sách hướng dẫn bạn vượt qua những vấn đề thường phát sinh sau khi bạn đã cài đặt macOS xong xuôi và vô tới màn hình chính.
 
 [[toc]]
 
-## Broken iMessage and Siri
+## Lỗi iMessage và Siri
 
-Refer to [Fixing iServices](https://dortania.github.io/OpenCore-Post-Install/universal/iservices.html) section
+Bạn cứ qua coi chi tiết ở phần [Sửa lỗi iServices](https://dortania.github.io/OpenCore-Post-Install/universal/iservices.html)
 
-## No on-board audio
+## Máy không có tiếng (Loa ngoài/cổng Tai nghe tích hợp )
 
-Refer to [Fixing Audio with AppleALC](https://dortania.github.io/OpenCore-Post-Install/) section
+Bạn coi cách xử lý ở phần [Fixing Audio with AppleALC](https://dortania.github.io/OpenCore-Post-Install/) nghen
 
-## BIOS reset or sent into Safemode after reboot/shutdown
+## BIOS tự động bị reset (khôi phục cài đặt gốc hoặc văng vô Safemode (Chế độ an toàn) sau khi khởi động lại hoặc tắt máy)
 
-Refer to [Fixing RTC/CMOS Resets](https://dortania.github.io/OpenCore-Post-Install/misc/rtc.html) section
+Lỗi này là do xung đột RTC, bạn coi cách trị nó ở phần [Sửa lỗi RTC/CMOS tự động Reset](https://dortania.github.io/OpenCore-Post-Install/misc/rtc.html) nè
 
-## Synaptics PS2 based trackpad doesn't work
+## Bàn rê chuột Synaptics loại PS2 không chạy
 
-You can try to use [SSDT-Enable_DynamicEWMode.dsl](https://github.com/acidanthera/VoodooPS2/blob/master/Docs/ACPI/SSDT-Enable_DynamicEWMode.dsl).
-First, you have to open Device Manager, and head to the following:
+Bạn thử xài file [SSDT-Enable_DynamicEWMode.dsl](https://github.com/acidanthera/VoodooPS2/blob/master/Docs/ACPI/SSDT-Enable_DynamicEWMode.dsl) coi được không. Nhớ là biên dịch (compiled) rồi mới cho vô EFI nha.
+Đầu tiên, bạn phải mở Device Manager trên Windows, rồi mò theo đường dẫn này:
 
 ```
-Device Manager -> Mice and other pointing devices -> Double click on your trackpad -> Properties -> Details > BIOS device name
+Device Manager -> Mice and other pointing devices -> Nhấn đúp chuột trái 2 lần trong mục trackpad -> Properties -> Details > BIOS device name
 ```
 
-Then grab [SSDT-Enable_DynamicEWMode.dsl](https://github.com/acidanthera/VoodooPS2/blob/master/Docs/ACPI/SSDT-Enable_DynamicEWMode.dsl)
-By default, this uses PCI0.LPCB.PS2K for the pathing. you'll want to rename accordingly.
+Sau đó, bạn tải file [SSDT-Enable_DynamicEWMode.dsl](https://github.com/acidanthera/VoodooPS2/blob/master/Docs/ACPI/SSDT-Enable_DynamicEWMode.dsl) về
+Mặc định thì file này xài đường dẫn PCI0.LPCB.PS2K. Bạn nhớ đổi tên nó lại cho đúng với cái đường dẫn bạn vừa tìm được ở trên nha.
 
 ```c
 External (_SB_.PCI0.LPCB.PS2K, DeviceObj) <- Rename this
@@ -35,11 +35,11 @@ External (_SB_.PCI0.LPCB.PS2K, DeviceObj) <- Rename this
 
 ```
 
-Then compile with MaciASL, copy to your OC/ACPI folder, and add it to your config, and you should be good to go.
+Sau đó dùng MaciASL để biên dịch nó ra file .aml, chép vô thư mục OC/ACPI, rồi khai báo nó vô file config.plist là xong, xài được ngay.
 
-* Note: Although this will work for most cases, the trackpad may be laggy and you may not be able to use the physical buttons ([more details](https://github.com/acidanthera/bugtracker/issues/890)). If you can live without the trackpad, this may be better:
+* Ghi chú: Mặc dù cách này xài được cho đa số trường hợp, nhưng cái trackpad có khi nó hơi bị lag chút xíu, với lại mấy cái nút bấm vật lý có thể sẽ không ăn ([Chi tiết đọc thêm tại đây](https://github.com/acidanthera/bugtracker/issues/890)). Nếu bạn thấy sống thiếu cái trackpad cũng không sao (xài chuột rời cho sướng) thì làm cách này cho nó lành:
 
-Find the ACPI path of your mouse (see above), then grab [SSDT-DisableTrackpadProbe.dsl](https://github.com/acidanthera/VoodooPS2/blob/master/Docs/ACPI/SSDT-DisableTrackpadProbe.dsl). By default, this uses PCI0.LPCB.PS2K so you have to change that to your ACPI path if necessary:
+Tìm đường dẫn ACPI của bàn rê chuột (như hướng dẫn ở trên), rồi tải file [SSDT-DisableTrackpadProbe.dsl](https://github.com/acidanthera/VoodooPS2/blob/master/Docs/ACPI/SSDT-DisableTrackpadProbe.dsl). Mặc định thì file này xài đường dẫn PCI0.LPCB.PS2K. Bạn nhớ đổi tên nó lại cho đúng với cái đường dẫn bạn vừa tìm được ở trên nha.
 
 ```c
 External (_SB_.PCI0.LPCB.PS2K, DeviceObj) <- Rename this
@@ -47,17 +47,17 @@ External (_SB_.PCI0.LPCB.PS2K, DeviceObj) <- Rename this
     Name(_SB.PCI0.LPCB.PS2K.RMCF, Package() <- Rename this
 ```
 
-## Fix for Dell breakless PS2 keyboard keys
+## Sửa lỗi phím bị kẹt (không nhả) trên bàn phím PS2 của máy Dell
 
-For those with issues surrounding key presses not releasing(ie. pressing infinitely), you'll want to enable VoodooPS2's Dell profile.
+Dành cho mấy bạn bị lỗi khó chịu như bấm phím một cái mà nó cứ nhảy chữ liên tục không chịu dừng (phím bị kẹt phần mềm), bạn cần phải mở cấu hình (profile) dành riêng cho Dell của VoodooPS2.
 
-First of all, you need to find the path to your ACPI keyboard object in the Device Manager:
+Đầu tiên, bạn cũng phải tìm đường dẫn ACPI của bàn phím trong Device Manager:
 
 ```
-Device Manager -> Keyboards -> Double click on your keyboard -> Properties -> Details > BIOS device name
+Device Manager -> Keyboards -> Nhấn đúp chuột trái 2 lần trong mục keyboard -> Properties -> Details > BIOS device name
 ```
 
-After this, grab [SSDT-KEY-DELL-WN09.dsl](https://github.com/acidanthera/VoodooPS2/blob/master/Docs/ACPI/SSDT-KEY-DELL-WN09.dsl) and change the ACPI path to the one found above as needed:
+Xong xuôi rồi thì tải file [SSDT-KEY-DELL-WN09.dsl](https://github.com/acidanthera/VoodooPS2/blob/master/Docs/ACPI/SSDT-KEY-DELL-WN09.dsl) về và đổi đường dẫn ACPI cho đúng với cái bạn vừa tìm được:
 
 ```c
 External (_SB_.PCI0.LPCB.PS2K, DeviceObj) <- Rename this
@@ -65,91 +65,94 @@ External (_SB_.PCI0.LPCB.PS2K, DeviceObj) <- Rename this
     Method(_SB.PCI0.LPCB.PS2K._DSM, 4) <- Rename this
 ```
 
-## macOS GPU acceleration missing on AMD X570
+## Mất tăng tốc đồ họa macOS (GPU acceleration) trên mainboard AMD X570
 
-Verify the following:
+Bạn kiểm tra lại mấy cái này giùm mình nha:
 
-* GPU is UEFI capable(GTX 7XX/2013+)
-* CSM is off in the BIOS
-* Forcing PCIe 3.0 link speed
+* Card đồ họa (GPU) có hỗ trợ UEFI không (phải là đời GTX 7XX/2013 trở về sau)
+* Chế độ CSM trong BIOS đã Tắt (Off) chưa
+* Thử ép tốc độ khe cắm PCIe về chuẩn 3.0 xem sao.
 
-## DRM Broken
+## Gặp lỗi khi coi phim bản quyền (DRM Broken)
 
-Refer to [Fixing DRM](https://dortania.github.io/OpenCore-Post-Install/universal/drm.html) section
+Mời bạn qua phần [Fixing DRM](https://dortania.github.io/OpenCore-Post-Install/universal/drm.html) để coi cách trị nó nha.
 
-## "Memory Modules Misconfigured" on MacPro7,1
+## Lỗi Cấu hình bộ nhớ sai "Memory Modules Misconfigured" khi sử dụng SMBIOS MacPro7,1
 
-Follow guide listed here:
+Bạn làm theo hướng dẫn ở đây nè:
 
-* [Fixing MacPro7,1 Memory Errors](https://dortania.github.io/OpenCore-Post-Install/universal/memory.html)
+* [Sửa lỗi bộ nhớ trên MacPro7,1](https://dortania.github.io/OpenCore-Post-Install/universal/memory.html)
 
-For those who simply want to disable the notification(not the error itself) is more than enough. For these users, we recommend installing [RestrictEvents](https://github.com/acidanthera/RestrictEvents/releases)
+Đối với mấy bạn chỉ muốn tắt cái thông báo đó cho đỡ ngứa mắt thôi (chứ không cần sửa tận gốc cái lỗi) thì cũng được luôn. Trong trường hợp đó, mình khuyên bạn nên cài thêm kext [RestrictEvents](https://github.com/acidanthera/RestrictEvents/releases) cho nó nhanh gọn lẹ.
 
-## Apps crashing on AMD
+## Lỗi văng app trên CPU AMD
 
-~~Easy fix, buy Intel~~
+~~Cách sửa dễ nhất: mua Intel~~
 
-So with AMD, whenever Apple calls CPU specific functions the app will either not work or outright crash. Here are some apps and their "fixes":
+Với AMD, bất cứ khi nào Apple gọi các hàm đặc trưng của CPU (CPU specific functions) mà chỉ có trong CPU Intel, ứng dụng sẽ không hoạt động hoặc bị văng (crash) ngay lập tức. Dưới đây là một số ứng dụng và cách "sửa" chúng::
 
-* Adobe Products don't always work
-  * Some fixes can be found here: [Adobe Fixes](https://adobe.amd-osx.com/)
-  * Do note these fixes just disables functionality, they're not really fixes
-* Virtual Machine running off of AppleHV's framework will not work(ie: Parallels 15, VMware)
-  * VirtualBox works fine as it doesn't use AppleHV
-  * VMware 10 and older can work as well
-  * Parallels 13.1.0 and older are known to work as well
-* Docker broken
-  * Docker toolbox is the only solution as it's based off of VirtualBox, many features are unavailable with this version
-* IDA Pro won't install
-  * There's an Intel specific check in the installer, app itself is likely fine
-* 15/16h CPU web pages crashing
-  * Follow directions here after UPDATE 5: [Fix web pages](https://www.insanelymac.com/forum/topic/335877-amd-mojave-kernel-development-and-testing/?do=findComment&comment=2661857)
+* Các sản phẩm ứng dụng của Adobe không phải lúc nào cũng chạy được
+  * Một số cách sửa có thể tìm thấy tại đây: [Adobe Fixes](https://adobe.amd-osx.com/)
+  * Lưu ý rằng những cách này chỉ đơn thuần là vô hiệu hóa các chức năng gây lỗi, tụi nó không thiệt sự là bản sửa lỗi triệt để
+* Máy ảo chạy trên framework AppleHV sẽ không hoạt động (Ví dụ: Parallels 15, VMware)
+  * VirtualBox chạy tốt vì nó không sử dụng AppleHV
+  * VMware 10 và các bản cũ hơn có thể hoạt động
+  * Parallels 13.1.0 và các bản cũ hơn cũng được báo cáo là có hoạt động
+* Docker bị lỗi
+  * Docker Toolbox là giải pháp duy nhất vì nó dựa trên VirtualBox, tuy nhiên nhiều tính năng sẽ không khả dụng với phiên bản này
+* IDA Pro không thể cài đặt
+  * Có một bước kiểm tra tiêu chí Intel trong bộ cài, bản thân ứng dụng có lẽ vẫn chạy tốt.
+* Các trang web bị crash trên CPU dòng 15/16h
+  * Làm theo hướng dẫn tại đây sau mục UPDATE 5: [Fix web pages](https://www.insanelymac.com/forum/topic/335877-amd-mojave-kernel-development-and-testing/?do=findComment&comment=2661857)
 
-## Sleep crashing on AMD
+## Lỗi Sleep (chế độ ngủ) gây crash trên AMD
 
-This is generally seen on AMD who use the chipset's USB controller, specifically for the Ryzen series and newer. The main way to tell if you're having issues with this is checking logs after either sleeping or waking:
+Lỗi này thường thấy trên AMD sử dụng bộ điều khiển USB của chipset, cụ thể là dòng Ryzen và mới hơn. Cách chính để biết bạn có đang gặp vấn đề này hay không là kiểm tra nhật ký (logs) sau khi ngủ (sleep) hoặc thức dậy (wake):
 
-* In terminal:
+* Trong terminal:
   * `log show --last 1d | grep -i "Wake reason"`
 
-Should result in something like this:
+Kết quả sẽ có dạng như thế này:
 
 ```
-Sleep transition timed out after 180 seconds while calling power state change callbacks. Suspected bundle: com.apple.iokit.IOUSBHostFamily.
+Sleep transition timed out after 180 seconds while calling power state change callbacks. Suspected bundle: com.apple.iokit.IOUSBHostFamily. (Quá trình chuyển sang chế độ ngủ (Sleep) đã vượt quá thời gian chờ sau 180 giây khi đang thực hiện các lệnh gọi phản hồi thay đổi trạng thái nguồn. Thành phần bị nghi ngờ gây lỗi là: com.apple.iokit.IOUSBHostFamily (driver quản lý USB))
 ```
 
-You can double check which controller is XHC0 via IOReg and checking the Vendor ID(1022 for AMD chipset). The fix for this sleep issue is either:
+macOS đứng chờ nó mỏi mòn suốt 3 phút (180 giây), chờ hổng nổi nữa nên nó "nổi điên" văng ra cái lỗi Kernel Panic này rồi sập luôn cho bõ ghét.
 
-* Avoid the chipset USB all together(ideally set `_STA = 0x0` to disable the controller outright with an SSDT)
-* Correct the USBX power properties to what the controller expects
+Bạn có thể kiểm tra lại bộ điều khiển nào là XHC0 thông qua IOReg và đọc Vendor ID (1022 cho chipset AMD). Cách khắc phục cho vấn đề sleep này là:
 
-## AssetCache Content Caching unavailable in virtual machine
+* Tránh hoàn toàn việc sử dụng USB của chipset (lý tưởng nhất là đặt hàm `_STA = 0x0` để vô hiệu hóa hoàn toàn bộ điều khiển bằng SSDT).
+* Chỉnh sửa các thuộc tính nguồn điện USBX (USBX power properties) cho đúng với những gì bộ điều khiển mong muốn khi giao tiếp với macOS.
 
-Errors such as:
+## AssetCache Content Caching không khả dụng trong máy ảo
+
+Các lỗi như:
 
 ```bash
 $ sudo AssetCacheManagerUtil activate
 AssetCacheManagerUtil[] Failed to activate content caching: Error Domain=ACSMErrorDomain Code=5 "virtual machine"...
+(Thất bại khi kích hoạt tính năng Bộ nhớ đệm nội dung (Content Caching): Lỗi mã số 5 - Đây là máy ảo.)
 ```
 
-arise due to `VMM` flag being exposed by sysctl.
+phát sinh do tham số `VMM` bị lộ ra bởi sysctl.
 
-Apply [VmAssetCacheEnable](https://github.com/ofawx/VmAssetCacheEnable) kernel patch to disguise the flag and allow normal operation.
+Áp dụng bản vá kernel [VmAssetCacheEnable](https://github.com/ofawx/VmAssetCacheEnable) để che dấu tham số này và cho phép nó hoạt động bình thường.
 
-## Coffee Lake systems failing to wake
+## Hệ thống Coffee Lake ngủ luôn không thể thức dậy
 
-In macOS 10.15.4, there were some changes made to AGPM that can cause wake issues on Coffee Lake systems. Specifically displays hooked up to the iGPU would fail to wake. To resolve this:
+Trong macOS 10.15.4, có một số thay đổi đối với AGPM có thể gây ra lỗi wake trên các hệ thống Coffee Lake. Cụ thể là các màn hình kết nối với iGPU sẽ không thể thức dậy. Để giải quyết vấn đề này:
 
-* Add `igfxonln=1` to boot-args
-* Make sure you're using [WhateverGreen v1.3.8](https://github.com/acidanthera/WhateverGreen/releases) or newer
+* Bổ sung bản vá `igfxonln=1` vào trong tham số khởi động (boot-args)
+* Bảo đảm bạn đang sử dụng phiên bản [WhateverGreen v1.3.8](https://github.com/acidanthera/WhateverGreen/releases) trở lên hoặc mới nhất
 
-## No brightness control on Dual GPU laptops
+## Không chỉnh được độ sáng màn hình trên Laptop có 2 card màn hình (iGPU + dGPU)
 
-In macOS 11.3, there were some changes made to backlight controlling mechanisms that defaults the backlight to be controlled by the dGPU on Dual GPU laptops with MUX enabled. Optimus only laptops, however, are not affected, since you need to disable the dGPU anyways. Specifically, this problem only causes issues if you have a Dual GPU laptop with the internal screen from an iGPU output and external screens from dGPU outputs (`Hybrid Mode` on some Mobile Workstations). To resolve this, you may disable either the iGPU or the dGPU, or do the following:
+Trong macOS 11.3 trở lên, có một số thay đổi đối với cơ chế điều khiển đèn nền (backlight), khiến đèn nền mặc định được điều khiển bởi dGPU trên các laptop Dual GPU có bật MUX. Tuy nhiên, các laptop chỉ có Optimus sẽ không bị ảnh hưởng vì dù sao bạn cũng cần phải vô hiệu hóa dGPU. Cụ thể, vấn đề này chỉ gây rắc rối nếu bạn có laptop Dual GPU với màn hình trong xuất hình từ iGPU và màn hình ngoài xuất hình từ dGPU (`Hybrid Mode` trên một số dòng Mobile Workstation). Để giải quyết, bạn có thể vô hiệu hóa iGPU hoặc dGPU, hoặc làm như sau:
 
-* Verify SSDT-PNLF is installed(ie. EFI/OC/ACPI as well as config.plist -> ACPI -> Add)
+* Chắc chắn là SSDT-PNLF đã được cài đặt (tức là trong EFI/OC/ACPI đã có file này cũng như đã được khai báo trong config.plist -> ACPI -> Add).
 
-* Add below to `PciRoot(0x0)/Pci(0x2,0x0)`:
+* Thêm các dòng dưới đây vào `PciRoot(0x0)/Pci(0x2,0x0)`:
 
 `@0,backlight-control | Data | 01000000`
 
@@ -159,7 +162,7 @@ In macOS 11.3, there were some changes made to backlight controlling mechanisms 
 
 `AAPL00,backlight-control | Data | 01000000`
 
-* Add below to your dGPU PCI address:
+* Và thêm các dòng dưới đây vào địa chỉ PCI của dGPU:
 
 `@0,backlight-control | Data | 00000000`
 
@@ -167,47 +170,47 @@ In macOS 11.3, there were some changes made to backlight controlling mechanisms 
 
 `AAPL,backlight-control | Data | 00000000`
 
-## No temperature/fan sensor output
+## Không có đầu ra (không đọc được) cảm biến nhiệt độ/quạt
 
-So couple things:
+Có một vài điều cần lưu ý:
 
-* iStat Menus doesn't yet support MacPro7,1 readouts
-* VirtualSMC's bundled sensors do not support AMD
+* iStat Menus vẫn chưa hỗ trợ đọc dữ liệu từ MacPro7,1.
+* Các cảm biến (plug-in) đi kèm của VirtualSMC không hỗ trợ AMD.
 
-For iStat, you'll have to wait for an update. For AMD users, you can use either:
+Đối với iStat, bạn sẽ phải chờ bản cập nhật mới. Đối với người dùng AMD, bạn có thể sử dụng một trong hai cách:
 
 * [SMCAMDProcessor](https://github.com/trulyspinach/SMCAMDProcessor/releases)
-  * Still in early beta but great work has been done, note it's been mainly tested on Ryzen
+  * Vẫn đang trong giai đoạn beta sớm nhưng đã có những tiến triển tuyệt vời, lưu ý rằng nó chủ yếu được thử nghiệm trên Ryzen.
 * [FakeSMC3_with_plugins](https://github.com/CloverHackyColor/FakeSMC3_with_plugins/releases)
 
-**Note for AMD with FakeSMC**:
+**Lưu ý cho AMD khi sử dụng FakeSMC**:
 
-* FileVault support requires more work with FakeSMC
-* Make sure no other SMC kexts are present, specifically those from [VirtualSMC](https://github.com/acidanthera/VirtualSMC/releases)
+* Để sử dụng FileVault yêu cầu nhiều công đoạn hơn với FakeSMC
+* Đảm bảo không có kext SMC nào khác hiện diện, đặc biệt là những kext từ[VirtualSMC](https://github.com/acidanthera/VirtualSMC/releases) vì cả 2 đứa sẽ quánh lộn
 
-## "You can't change the startup disk to the selected disk" error
+## Lỗi "You can't change the startup disk to the selected disk" (Bạn không thể thay đổi ổ đĩa mặc định để khởi động sang ổ đĩa đã chọn)
 
-This is commonly caused by irregular partition setup of the Windows drive, specifically that the EFI is not the first partition. To fix this, we need to enable this quirk:
+Lỗi này thường do cách phân vùng của ổ chứa Windows không bình thường, cụ thể là phân vùng EFI không phải là phân vùng đứng đầu tiên. Để khắc phục, chúng ta cần bật quirk này:
 
 * `PlatformInfo -> Generic -> AdviseFeatures -> True`
 
 ![](../../images/troubleshooting/troubleshooting-md/error.png)
 
-## Selecting Startup Disk doesn't apply correctly
+## Đã chọn ổ đĩa mặc định để khởi động nhưng sau đó nó không khởi động chính xác đúng ổ đĩa đã được cài đặt
 
-If you're having issues with Startup Disk correctly applying your new boot entry, this is most likely caused by a missing `DevicePathsSupported` in your I/O Registry. To resolve this, ensure you are using `PlatformInfo -> Automatic -> True`
+Nếu bạn gặp vấn đề với việc Startup Disk không áp dụng đúng ổ đĩa khởi động mới, nguyên nhân rất có thể là do thiếu `DevicePathsSupported` trong I/O Registry của bạn. Để giải quyết, hãy bảo đảm bạn đang sử dụng `PlatformInfo -> Automatic -> True`
 
-Example of missing `DevicePathsSupported`:
+Ví dụ về việc thiếu `DevicePathsSupported`:
 
-* [Default DevicePath match failure due to different PciRoot #664](https://github.com/acidanthera/bugtracker/issues/664#issuecomment-663873846)
+* [Lỗi khi cố gắng khớp DevicePath mặc định do đường dẫn PciRoot khác biệt #664](https://github.com/acidanthera/bugtracker/issues/664#issuecomment-663873846)
 
-## macOS waking up with the wrong time
+## macOS thức dậy với đồng hồ bị sai thời gian
 
-An odd quirk some people may notice is that from wake, macOS will have the incorrect time for a bit before self-correcting with network time check. The root cause of this issue is most likely due to your RTC not ticking, and can be resolved with a new CMOS battery(note that Z270 and newer are quite picky with voltage so choose carefully).
+Một lỗi kỳ lạ mà một số người có thể nhận thấy là sau khi thức dậy (wake) từ chế độ ngủ (sleep), macOS sẽ hiển thị sai thời gian trong một quãng thời gian trước khi tự điều chỉnh lại thông qua việc kiểm tra thời gian qua mạng. Nguyên nhân gốc rễ của vấn đề này rất có thể là do RTC (Real Time Clock) của bạn không chạy và có thể được giải quyết bằng một viên pin CMOS mới (lưu ý rằng các dòng Z270 và mới hơn khá kén chọn điện áp nên hãy chọn lựa kỹ càng).
 
-To verify whether your RTC is working correctly:
+Để xác minh xem RTC của bạn có hoạt động chính xác hay không:
 
-* Download [VirtualSMC v1.1.5+](https://github.com/acidanthera/virtualsmc/releases) and run the smcread tool:
+* Tải xuống [VirtualSMC v1.1.5+](https://github.com/acidanthera/virtualsmc/releases) và chạy công cụ smcread:
 
 ```bash
 /path/to/smcread -s | grep CLKT
@@ -215,76 +218,76 @@ To verify whether your RTC is working correctly:
 
 ![](../../images/extras/big-sur/readme/rtc-1.png)
 
-This should provide you with a hexadecimal value, and once converted it should equal time elapsed from Midnight relative to Cupertino.
+Lệnh này sẽ cung cấp cho bạn một giá trị thập lục phân (hexadecimal), sau khi chuyển đổi, nó sẽ bằng thời gian đã trôi qua kể từ nửa đêm tính theo giờ Cupertino.
 
-So for this example, we'll grab our value(`00010D13`) then convert it to decimal and finally divide it by 3600. This should result in the approximate time elapsed(in seconds) since midnight relative to Cupertino
+Ví dụ trong trường hợp này, chúng ta lấy giá trị (`00010D13`), sau đó chuyển nó sang hệ thập phân và cuối cùng chia cho 3600. Kết quả sẽ là thời gian xấp xỉ đã trôi qua (tính bằng giây) kể từ nửa đêm theo giờ Cupertino:
 
-* 00010D13 (Convert to HEX)-> 68883 (Divided by 3600 so we get hours)-> 19.13h(so 19:07:48)
+* 00010D13 (Chuyển sang HEX)-> 68883 (Chia cho 3600 để lấy số giờ)-> 19.13h(tức là 19:07:48)
 
-Next you'll want to put your hack to sleep for a bit and wake it, then check the CLKT value once more to see whether it deviated more or if it has a set difference. If you find it didn't actually tick much of at all from the elapsed time, you'll need to look into buying a new battery(with proper voltage)
+Tiếp theo, bạn hãy cho máy Hackintosh ngủ một lát rồi đánh thức nó dậy, sau đó kiểm tra lại giá trị CLKT một lần nữa để xem nó có tăng thêm hay có một sự chênh lệch cố định nào không. Nếu bạn thấy nó thực tế không hề chạy (tick) thêm chút nào so với thời gian đã trôi qua, bạn sẽ cần cân nhắc việc mua một cục pin mới (với mức điện áp phù hợp).
 
-## No Volume/Brightness control on external monitors
+## Không thể điều chỉnh Âm lượng/Độ sáng trên màn hình rời
 
-Oddly enough, macOS has locked down digital audio from having control. To bring back some functionality, the app [MonitorControl](https://github.com/the0neyouseek/MonitorControl/releases) has done great work on improving support in macOS
+Khá kỳ lạ là macOS đã khóa việc điều khiển âm thanh kỹ thuật số (digital audio) trên những màn hình rời. Để có lại chức năng này, bạn thử xài ứng dụng [MonitorControl](https://github.com/the0neyouseek/MonitorControl/releases) vì đây là 1 app thực hiện rất tốt việc cải thiện khả năng hỗ trợ trong macOS.
 
-## Time inconsistency between macOS and Windows
+## Thời gian không đồng nhất giữa macOS và Windows
 
-This is due to macOS using Universal Time while Windows relies on Greenwich time, so you'll need to force one OS to a different way of measuring time. We highly recommend modifying Windows instead as it's far less destructive and painful:
+Cái này do 2 hệ điều hành sử dụng 2 hệ thống thời gian khác nhau. macOS về cơ bản là Unix nên kế thừa truyền thống sử dụng hệ thống giờ Quốc tế (Universal Time - UTC), trong khi Windows sử dụng giờ Greenwich (GMT), vì vậy bạn cần phải ép một trong 2 hệ điều hành sử dụng cùng 1 cách đo thời gian. Mình khuyên bạn nên đổi trên Windows vì nó ít gây hại và ít phiền phức hơn nhiều so với việc ép macOS chạy GMT bằng 1 trong 2 cách:
 
-* [Install Bootcamp utilities](https://dortania.github.io/OpenCore-Post-Install/multiboot/bootcamp.html)
-* [Modify Windows' registry](https://superuser.com/q/494432)
+* [Cài đặt tiện ích Bootcamp](https://dortania.github.io/OpenCore-Post-Install/multiboot/bootcamp.html)
+* [Chỉnh sửa registry của Windows](https://superuser.com/q/494432)
 
-## Disabling SIP
+## Vô hiệu hóa SIP
 
-SIP or more properly known as System Integrity Protection, is a security technology that attempts to prevent any malicious software and the end user from damaging the OS. First introduced with OS X El Capitan, SIP has grown over time to control more and more things in macOS, including limiting edits to restricted file locations and 3rd party kext loading with `kextload`(OpenCore is unaffected as kexts are injected at boot). To resolve this, Apple has provided numerous configuration options in the NVRAM variable `csr-active-config` which can either be set in the macOS recovery environment or with OpenCore's NVRAM section(The latter will be discussed below).
+SIP, hay tên đầy đủ là System Integrity Protection (Bảo vệ tính toàn vẹn hệ thống), là một công nghệ bảo mật nhằm ngăn chặn bất kỳ phần mềm độc hại nào cũng như người sử dụng vô tình làm hư hỏng hệ điều hành. Được giới thiệu lần đầu từ OS X El Capitan, SIP đã phát triển theo thời gian để kiểm soát ngày càng nhiều thứ trong macOS, bao gồm việc giới hạn chỉnh sửa các vị trí tệp bị hạn chế và việc tải kext của bên thứ ba bằng lệnh `kextload` (OpenCore không bị ảnh hưởng vì kext được đưa vào lúc khởi động). Để giải quyết vấn đề này, Apple đã cung cấp nhiều tùy chọn cấu hình trong biến NVRAM có tên là `csr-active-config`, biến này có thể được thiết lập trong môi trường macOS Recovery hoặc thông qua phần NVRAM của OpenCore (cách sau sẽ được thảo luận bên dưới).
 
-* <span style="color:red">WARNING:</span> Disabling SIP can break OS functionality such as software updates in macOS 11, Big Sur and newer. Please be careful to only disable specific SIP values instead of disabling SIP outright to avoid these issues.
-  * Enabling `CSR_ALLOW_UNAUTHENTICATED_ROOT` and `CSR_ALLOW_APPLE_INTERNAL` are common options that can break OS updates for users
+* <span style="color:red">CẢNH BÁO:</span> Vô hiệu hóa SIP có thể làm một số chức năng của hệ điều hành như cập nhật phần mềm bị lỗi trong macOS 11 Big Sur và mới hơn. Hãy cẩn thận, bạn nên vô hiệu hóa giá trị SIP cụ thể thay vì vô hiệu hóa hoàn toàn SIP để tránh các vấn đề này.
+  * Việc mở 2 biến `CSR_ALLOW_UNAUTHENTICATED_ROOT` và `CSR_ALLOW_APPLE_INTERNAL` là các tùy chọn phổ biến có thể làm tính năng cập nhật hệ điều hành của người dùng bị lỗi.
 
-You can choose different values to enable or disable certain flags of SIP. Some useful tools to help you with these are [BitmaskDecode](https://github.com/corpnewt/BitmaskDecode) and [csrstat](https://github.com/JayBrown/csrstat-NG). Common values are as follows (bytes are pre-hex swapped for you, and note that they go under NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> csr-active-config):
+Bạn có thể chọn các giá trị khác nhau để bật hoặc tắt một số cờ (flags) nhất định của SIP. Một số công cụ hữu ích để giúp bạn việc này là [BitmaskDecode](https://github.com/corpnewt/BitmaskDecode) và [csrstat](https://github.com/JayBrown/csrstat-NG). Các giá trị phổ biến như sau (các byte đã được đảo ngược sẵn sang dạng hex) và lưu ý rằng tụi nó nằm trong NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> csr-active-config:
 
-* `00000000` - SIP completely enabled (0x0).
-* `03000000` - Disable kext signing (0x1) and filesystem protections (0x2).
-* `FF030000` - Disable all [flags in macOS High Sierra](https://opensource.apple.com/source/xnu/xnu-4570.71.2/bsd/sys/csr.h.auto.html) (0x3ff).
-* `FF070000` - Disable all [flags in macOS Mojave](https://opensource.apple.com/source/xnu/xnu-4903.270.47/bsd/sys/csr.h.auto.html) and in [macOS Catalina](https://opensource.apple.com/source/xnu/xnu-6153.81.5/bsd/sys/csr.h.auto.html) (0x7ff) as Apple introduced a value for executable policy.
-* `FF0F0000` - Disable all flags in macOS Big Sur (0xfff) which has another new [flag for authenticated root](https://eclecticlight.co/2020/06/25/big-surs-signed-system-volume-added-security-protection/).
+* `00000000` - Mở SIP đầy đủ chức năng (0x0).
+* `03000000` - Vô hiệu hóa ký kext (0x1) và các tính năng bảo vệ hệ thống tệp (filesystem) (0x2).
+* `FF030000` - Vô hiệu hóa tất cả [chức năng bảo vệ trong macOS High Sierra](https://opensource.apple.com/source/xnu/xnu-4570.71.2/bsd/sys/csr.h.auto.html) (0x3ff).
+* `FF070000` - Vô hiệu hóa tất cả [chức năng bảo vệ trong macOS Mojave](https://opensource.apple.com/source/xnu/xnu-4903.270.47/bsd/sys/csr.h.auto.html) và trong [macOS Catalina](https://opensource.apple.com/source/xnu/xnu-6153.81.5/bsd/sys/csr.h.auto.html) (0x7ff) vì Apple đã giới thiệu một giá trị cho chính sách thực thi (executable policy).
+* `FF0F0000` - Vô hiệu hóa tất cả chức năng bảo vệ của macOS Big Sur (0xfff), phiên bản này có thêm một [biến mới cho xác thực root (authenticated root)](https://eclecticlight.co/2020/06/25/big-surs-signed-system-volume-added-security-protection/).
 
-**Note**: Disabling SIP with OpenCore is quite a bit different compared to Clover, specifically that NVRAM variables will not be overwritten unless explicitly told so under the `Delete` section. So if you've already set SIP once either via OpenCore or in macOS, you must override the variable:
+**Lưu ý**: Việc vô hiệu hóa SIP bằng OpenCore khá khác so với Clover, cụ thể là các biến NVRAM sẽ không bị ghi đè trừ khi được yêu cầu rõ ràng trong mục `Delete`. Vì vậy, nếu bạn đã thiết lập SIP một lần thông qua OpenCore hoặc trong macOS, bạn phải ghi đè biến đó:
 
 * `NVRAM -> Delete -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> csr-active-config`
   
 ![](../../images/troubleshooting/troubleshooting-md/sip.png)
 
-## Writing to the macOS system partition
+## Ghi dữ liệu/chỉnh sửa phân vùng hệ thống macOS
 
-With macOS Catalina and newer, Apple split the OS and user data into 2 volumes where the system volume is read-only by default. To make these drives writable we'll need to do a few things:
+Với macOS Catalina và mới hơn, Apple đã chia hệ điều hành và dữ liệu người dùng thành 2 ổ đĩa riêng biệt (volumes), trong đó ổ đĩa hệ thống (ổ đĩa chứa hệ điều hành) ở chế độ chỉ đọc (read-only) theo mặc định. Để làm cho ổ đĩa này có thể ghi được, chúng ta cần thực hiện một vài bước:
 
-* Note: Users of `SecureBootModel` may end up in a RecoveryOS boot loop if the system partition has been modified. To resolve this, Reset NVRAM and set `SecureBootModel` to `Disabled`
+* Lưu ý: Bạn đọc đang sử dụng `SecureBootModel` có thể rơi vào vòng lặp khởi động RecoveryOS nếu phân vùng hệ thống bị sửa đổi. Để giải quyết, hãy Reset NVRAM và cài đặt `SecureBootModel` thành `Disabled` (vô hiệu hóa)
 
 **macOS Catalina**
 
-1. [Disable SIP](#disabling-sip)
-2. Mount drive as writable (Run `sudo mount -uw /` in terminal)
+1. [Vô hiệu hóa SIP](#disabling-sip)
+2. Gắn (mount) ổ đĩa ở chế độ có thể ghi (Chạy `sudo mount -uw /` trong terminal)
 
 **macOS Big Sur**
 
-1. [Disable SIP](#disabling-sip)
-2. Mount drive as writable (See below link for command)
+1. [Vô hiệu hóa SIP](#disabling-sip)
+2. Gắn (mount) ổ đĩa ở chế độ có thể ghi (Xem chi tiết bên dưới để biết câu lệnh)
 
-* Note: Due to how OS updates work in macOS Big Sur and newer, changing the system volume can in fact break OS updates. Please edit with caution
+* Lưu ý: Do cơ chế cập nhật hệ điều hành trong macOS Big Sur và mới hơn, việc sửa đổi phân vùng hệ thống thực tế có thể làm tính năng cập nhật hệ điều hành bị lỗi. Hãy chỉnh sửa một cách thận trọng.
 
-Commands based off of Apple's KDK documents:
+Các câu lệnh để bạn thực hiện dựa trên tài liệu KDK của Apple:
 
 ```bash
-# First, create a mount point for your drive
+# Đầu tiên, tạo một điểm gắn kết (mount point) cho ổ đĩa của bạn
 mkdir ~/livemount
 
-# Next, find your System volume
+# Tiếp theo, tìm ổ đĩa chứa Hệ thống (là chứa hệ điều hành á) trong máy bạn
 diskutil list
 
-# From the below list, we can see our System volume is disk5s5
+# Từ danh sách bên dưới, chúng ta có thể thấy ổ đĩa Hệ thống là disk5s5
 /dev/disk5 (synthesized):
-   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   #:      LOẠI Ổ ĐĨA (TYPE NAME)                  KÍCH THƯỚC(SIZE) MÃ ĐỊNH DANH (IDENTIFIER)
    0:      APFS Container Scheme -                      +255.7 GB   disk5
                                  Physical Store disk4s2
    1:                APFS Volume ⁨Big Sur HD - Data⁩       122.5 GB   disk5s1
@@ -294,55 +297,55 @@ diskutil list
    5:                APFS Volume ⁨Big Sur HD⁩              16.2 GB    disk5s5
    6:              APFS Snapshot ⁨com.apple.os.update-...⁩ 16.2 GB    disk5s5s
 
-# Mount the drive(ie. disk5s5)
+# Gắn ổ đĩa (ví dụ: disk5s5)
 sudo mount -o nobrowse -t apfs  /dev/disk5s5 ~/livemount
 
-# Now you can freely make any edits to the System volume
+# Bây giờ bạn có thể tự do chỉnh sửa ổ đĩa Hệ thống
 
-# If you edited either the S*/L*/Kernel, S*/L*/Extensions or L*/Extensions,
-# you will need to rebuild the kernel cache
+# Nếu bạn đã chỉnh sửa S*/L*/Kernel, S*/L*/Extensions hoặc L*/Extensions,
+# bạn sẽ cần phải xây dựng lại bộ nhớ đệm kernel (kernel cache)
 sudo kmutil install --volume-root ~/livemount --update-all
 
-# Finally, once done editing the system volume we'll want to create a new snapshot
+# Cuối cùng, sau khi chỉnh sửa xong ổ đĩa hệ thống, bạn sẽ cần tạo một snapshot (ảnh chụp nhanh) mới
 sudo bless --folder ~/livemount/System/Library/CoreServices --bootefi --create-snapshot
 ```
 
-## Rolling back APFS Snapshots
+## Khôi phục lại (Rolling back) các APFS Snapshots
 
-With macOS Big Sur, the system volume is now snapshotted allowing you to roll back in case of issues with system updates breaking due to a broken seal. Thanks to new snapshots being created with every OS update, we've got quite a bit to roll back too.
+Với macOS Big Sur, ổ đĩa hệ thống hiện được chụp ảnh hệ thống (snapshotted), cho phép bạn quay trở lại trong trường hợp việc cập nhật hệ thống bị lỗi do "ấn phong" bị phá vỡ (broken seal). Nhờ vào việc các snapshot mới được tạo ra sau mỗi lần cập nhật hệ điều hành, chúng ta có khá nhiều bản để quay lại.
 
-To roll back, you'll first need to reboot into Recovery partition then select "Restore From Time Machine Backup":
+Để khôi phục, trước tiên bạn cần khởi động lại vào phân vùng Recovery, sau đó chọn "Restore From Time Machine Backup":
 
 ![](./../../images/troubleshooting/troubleshooting-md/snapshots.jpg)
 
 * [Credit to Lifewire for image](https://www.lifewire.com/roll-back-apfs-snapshots-4154969)
 
-## Apple Watch Unlock issues
+## Các vấn đề khi mở khóa máy bằng Apple Watch (Apple Watch Unlock)
 
-For those with Apple Watch Unlock issues, verify the following:
+Đối với những ai đang gặp vấn đề với tính năng Mở khóa bằng Apple Watch, bạn kiểm tra những cái như sau:
 
-* You have a supported Apple Wireless card with Bluetooth Low Energy(4.0+)
-* Your watch and Mac are signed in with the same account
-* iServices working correctly(ie. iMessage)
-* There's an option to Unlock with Apple Watch under Security and Privacy setting in System Preferences
+* Bạn phải sử dụng card không dây (Wireless card) của Apple được hỗ trợ, có Bluetooth Low Energy (4.0 trở lên).
+* Đồng hồ và hackintosh của bạn được đăng nhập cùng một tài khoản iCloud.
+* Các dịch vụ iMessage/iCloud (iServices) đang hoạt động chính xác.
+* Đã mở tùy chọn "Unlock with Apple Watch" (Mở khóa bằng Apple Watch) trong phần cài đặt Security and Privacy (Bảo mật và Quyền riêng tư) của System Preferences (Tùy chọn hệ thống).
 
 ![](../../images/troubleshooting/troubleshooting-md/watch-unlock.png)
 
-If the above are met, and you still have unlock issues we recommend running through the below guide:
+Nếu các điều kiện trên đã được đáp ứng mà bạn vẫn gặp lỗi khi mở khóa, mình khuyên bạn nên làm theo hướng dẫn dưới đây:
 
-* [Fixing Auto Unlock](https://forums.macrumors.com/threads/watchos-7-beta-5-unlock-mac-doesnt-work.2250819/page-2?post=28904426#post-28904426)
+* [Khắc phục lỗi Tự động Mở khóa](https://forums.macrumors.com/threads/watchos-7-beta-5-unlock-mac-doesnt-work.2250819/page-2?post=28904426#post-28904426)
 
-## 4K iGPU output issues over HDMI
+## Vấn đề không xuất hình được 4K bằng iGPU (card màn hình onboard) qua cổng HDMI
 
-For machines with HDMI 2.0 capable ports with resolution issues, verify the following:
+Đối với các máy có cổng HDMI 2.0 nhưng gặp vấn đề về độ phân giải, bạn vui lòng kiểm tra những cái sau:
 
-* 4k output works correctly in Windows
-* Monitor is set explicitly to HDMI 2.0
-  * If using an HDMI to DisplayPort converter, ensure the monitor is set to DisplayPort 1.2 or higher
-* Ensure enough iGPU memory has been allocated
-  * For Broadwell and newer, 64MB is expected to be allocated
-  * Machines relying on WhateverGreen's `framebuffer-stolenmem` property should know this can cause 4k output issues. Please ensure you can set the iGPU's memory to 64MB allowing you to remove these properties
-* Laptops and many desktop users may need this boot-arg:
+* Xuất hình 4K hoạt động bình thường trong Windows.
+* Màn hình được thiết lập cụ thể (explicitly) về chế độ HDMI 2.0.
+  * Nếu bạn sử dụng bộ chuyển đổi HDMI sang DisplayPort, hãy đảm bảo màn hình đã được thiết lập ở chế độ DisplayPort 1.2 hoặc cao hơn.
+* Đảm bảo bộ nhớ iGPU đã được cấp phát đủ.
+  * Đối với đời Broadwell và mới hơn, mức cấp phát được kỳ vọng là 64MB.
+  * Những máy đang phụ thuộc vào bản vá `framebuffer-stolenmem` của WhateverGreen nên biết là bản vá này có thể gây ra lỗi không xuất hình được 4K. Vui lòng đảm bảo bạn có thể thiết lập bộ nhớ iGPU thành 64MB (trong BIOS) để có thể xóa bỏ các thuộc tính này.
+* Bạn đọc đang Laptop và nhiều bạn đang sử dụng máy bàn có thể cần bổ sung tham số khởi động (boot-arg) này:
   * `-cdfon`
 
-For all other troubleshooting, please reference [WhateverGreen's Intel docs](https://github.com/acidanthera/WhateverGreen/blob/master/Manual/FAQ.IntelHD.en.md)
+Đối với tất cả các vấn đề khắc phục lỗi khác của card màn hình onboard, bạn vui lòng tham khảo [Tài liệu Intel của WhateverGreen](https://github.com/acidanthera/WhateverGreen/blob/master/Manual/FAQ.IntelHD.en.md)

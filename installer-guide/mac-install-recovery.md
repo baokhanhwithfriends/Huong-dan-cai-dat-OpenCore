@@ -1,12 +1,14 @@
-# Legacy macOS: Online Method
+# Tải bộ cài macOS cũ: Phương pháp Trực tuyến (Online)
 
-This method allows us to download legacy versions of macOS including 10.7 to current, however these are only recovery installers so require an internet connection inside the installer itself
+Phương pháp này cho phép chúng ta tải các phiên bản macOS cũ từ 10.7 đến hiện tại, tuy nhiên đây chỉ là bộ khôi phục (recovery installers) nên sẽ yêu cầu kết nối internet ngay trong quá trình cài đặt.
 
-To start, you'll want to use macrecovery.py instead. This tool is actually already bundled in OpenCorePkg:
+Để bắt đầu, bạn sẽ cần sử dụng macrecovery.py. Công cụ này thực ra đã được đóng gói sẵn bên trong OpenCorePkg (nằm trong thư mục Utilities/macrecovery):
 
 ![](../images/installer-guide/legacy-mac-install-md/macrecovery.png)
+<br>
+*(Lưu ý: Bạn cần cài đặt trước Python để chạy các lệnh này).*
 
-Instructions for running are quite simple, choose from one of the below commands depending on which OS you want to download:
+Cách chạy khá đơn giản, hãy chọn một trong các lệnh bên dưới tùy thuộc vào phiên bản OS mà bạn muốn tải về:
 
 ```sh
 # Lion (10.7):
@@ -54,24 +56,24 @@ python3 ./macrecovery.py -b Mac-827FAC58A8FDFA22 -m 00000000000000000 download
 # Sequoia (15)
 python3 ./macrecovery.py -b Mac-7BA5B2D9E42DDD94 -m 00000000000000000 download
 
-# Latest (Tahoe, 26)
+# Bản mới nhất (Tahoe, 26)
 python3 ./macrecovery.py -b Mac-CFF7D910A743CAAF -m 00000000000000000 -os latest download
 ```
 
-* **macOS 12 and above note**: As recent macOS versions introduce changes to the USB stack, it is highly advisable that you map your USB ports (with USBToolBox) before installing macOS.
-  * <span style="color:red"> CAUTION: </span> With macOS 11.3 and newer, [XhciPortLimit is broken resulting in boot loops](https://github.com/dortania/bugtracker/issues/162).
-    * If you've already [mapped your USB ports](https://dortania.github.io/OpenCore-Post-Install/usb/) and disabled `XhciPortLimit`, you can boot macOS 11.3+ without issues.
+* **Lưu ý cho macOS 12 trở lên**: Vì các phiên bản macOS gần đây có thay đổi về Hệ thống quản lý USB của hệ điều hành (USB stack), bạn rất nên lập sơ đồ (map) các cổng USB (sử dụng USBToolBox) trước khi cài đặt macOS.
+  * <span style="color:red"> CẢNH BÁO: </span> Với macOS 11.3 và mới hơn, [XhciPortLimit gây lỗi dẫn đến treo logo (boot loop).](https://github.com/dortania/bugtracker/issues/162).
+    * Nếu bạn đã [map cổng USB](https://dortania.github.io/OpenCore-Post-Install/usb/) và tắt `XhciPortLimit`, bạn có thể boot vào macOS 11.3+ mà không gặp vấn đề gì.
 
-From here, run one of those commands in terminal and once finished you'll get an output similar to this:
+Từ đây, chạy một trong các lệnh trên trong Terminal và sau khi hoàn tất, bạn sẽ nhận được thông báo tương tự như sau:
 
 ![](../images/installer-guide/legacy-mac-install-md/download-done.png)
 
-Once this is done, format your USB as FAT32 with GUID Partition Scheme:
+Sau khi xong bước trên, hãy format (định dạng) USB của bạn chuẩn FAT32 với bản đồ phân vùng GUID Partition Scheme:
 
 ![](../images/installer-guide/legacy-mac-install-md/fat32-erase.png)
 
-And finally, create folder on the root of this drive called `com.apple.recovery.boot` and place the newly downloaded BaseSystem/RecoveryImage files in:
+Và cuối cùng, tạo một thư mục ở thư mục gốc (root) của ổ đĩa này tên là `com.apple.recovery.boot` và chép các file BaseSystem/RecoveryImage cùng với (file chunklist nếu có) vừa tải về vào trong đó:
 
 ![](../images/installer-guide/legacy-mac-install-md/dmg-chunklist.png)
 
-### Once you're finished, you can head to [Setting up OpenCore's EFI environment](./mac-install.md#setting-up-opencore-s-efi-environment)
+### Sau khi hoàn tất, bạn có thể quay lại phần [Thiết lập môi trường EFI cho OpenCore](./mac-install.md#thiet-lap-moi-truong-efi-cho-opencore)

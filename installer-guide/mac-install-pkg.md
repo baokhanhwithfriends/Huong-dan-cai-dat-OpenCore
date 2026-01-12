@@ -1,6 +1,6 @@
-# Legacy macOS: Offline Method
+# Tải bộ cài macOS cũ: Phương pháp Ngoại tuyến (Offline)
 
-This method allows us to download full installers from Apple, however is limited to the following macOS versions:
+Phương pháp này cho phép chúng ta tải xuống bộ cài đầy đủ từ Apple, tuy nhiên bị giới hạn ở các phiên bản macOS sau:
 
 * Lion (10.7)
 * Mountain Lion (10.8)
@@ -8,56 +8,56 @@ This method allows us to download full installers from Apple, however is limited
 * El Capitan (10.11)
 * Sierra (10.12)
 
-::: tip
+::: tip MẸO
 
-Mavericks (10.9) is not available with this method. See [Legacy macOS: Online Method](./mac-install-recovery.md) for this version.
+Phiên bản Mavericks (10.9) không có sẵn với phương pháp này. Đọc [Hệ điều hành macOS cũ: Phương pháp Trực tuyến (Online)](./mac-install-recovery.md) để tải phiên bản này.
 
 :::
 
-To start, go to one of the following links:
+Để bắt đầu, hãy truy cập vào một trong các liên kết sau:
 
-* [Mac OS X Lion Installer](https://support.apple.com/kb/DL2077)
-* [Mac OS X Mountain Lion Installer](https://support.apple.com/kb/DL2076)
-* [How to get old versions of macOS](https://support.apple.com/en-us/HT211683) (for 10.10 - 10.12 installers)
+* [Bộ cài Mac OS X Lion](https://support.apple.com/kb/DL2077)
+* [Bộ cài OS X Mountain Lion](https://support.apple.com/kb/DL2076)
+* [Cách tải các phiên bản macOS cũ](https://support.apple.com/en-us/HT211683) (dành cho bộ cài 10.10 - 10.12)
 
-Download your desired version and a .dmg file should be provided, with a .pkg inside.
+Tải phiên bản bạn mong muốn và bạn sẽ nhận được một file .dmg, bên trong có chứa file .pkg.
 
-Depending on what OS you're on, you can install this package, which will provide you with a "Install (macOS version).app" and head to [Setting up the installer](#setting-up-the-installer); however if you receive this error:
+Tùy thuộc vào hệ điều hành bạn đang sử dụng, bạn có thể cài đặt gói này, nó sẽ cung cấp cho bạn ứng dụng "Install (macOS version).app" và sau đó bạn có thể chuyển đến phần [Thiết lập bộ cài](#thiet-lap-bo-cai); tuy nhiên nếu bạn gặp lỗi này:
 
 ![](../images/installer-guide/legacy-mac-install-md/unsupported.png)
 
-Your SMBIOS is too new to run that version natively (even if you're trying to make a USB for a different computer, it still checks). This means we'll need to manually extract the installer.
+Có nghĩa là SMBIOS của bạn quá mới để chạy phiên bản đó một cách trực tiếp (native); ngay cả khi bạn chỉ đang cố tạo USB để cài cho một máy tính khác, nó vẫn kiểm tra. Điều này có nghĩa là chúng ta sẽ cần giải nén bộ cài một cách thủ công.
 
-### Extracting the Installer
+### Giải nén Bộ cài
 
-To start, grab the InstallMacOSX/InstallOS.dmg and mount it:
+Để bắt đầu, hãy lấy file InstallMacOSX/InstallOS.dmg và mount (gắn) nó vào:
 
 ![](../images/installer-guide/legacy-mac-install-md/mount.png)
 
-Next, let's open up a Terminal window and extract the package to a folder on our desktop. This may take a while.
+Tiếp theo, hãy mở cửa sổ Terminal và giải nén gói cài đặt vào một thư mục trên màn hình (Desktop). Cái này có thể mất một lúc mới chạy xong.
 
-* For Lion and Mountain Lion:
+* Dành cho Lion và Mountain Lion:
 
 ```sh
 cd ~/Desktop
 pkgutil --expand-full "/Volumes/Install Mac OS X/InstallMacOSX.pkg" OSInstaller
 ```
 
-* For Yosemite and El Capitan:
+* Dành cho Yosemite và El Capitan:
 
 ```sh
 cd ~/Desktop
 pkgutil --expand-full "/Volumes/Install OS X/InstallMacOSX.pkg" OSInstaller
 ```
 
-* For Sierra:
+* Dành cho Sierra:
 
 ```sh
 cd ~/Desktop
 pkgutil --expand-full "/Volumes/Install macOS/InstallOS.pkg" OSInstaller
 ```
 
-Next, run the following (one at a time):
+Tiếp theo, chạy các lệnh sau (từng dòng một):
 
 * Lion:
 
@@ -99,4 +99,4 @@ mv InstallESD.dmg "Payload/Install macOS Sierra.app/Contents/SharedSupport/"
 mv "Payload/Install macOS Sierra.app" /Applications
 ```
 
-### Once you're finished, you can head to [Setting up the installer](./mac-install.md#setting-up-the-installer)
+### Sau khi hoàn tất, bạn có thể quay lại phần [Thiết lập bộ cài](./mac-install.md#thiet-lap-bo-cai)

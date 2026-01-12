@@ -1,34 +1,34 @@
-# Creating the USB
+# Quy trình tạo USB cài đặt
 
-Requirements:
+Yêu cầu như sau:
 
-* [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg/releases), highly recommend running the debug version to show more info
-* [ProperTree](https://github.com/corpnewt/ProperTree) to edit .plist files (OpenCore Configurator is another tool but is heavily outdated and the Mackie version is known for corruption. **Please avoid these kinds of tools at all costs!**).
-* You must remove Clover from your system entirely if you wish to use OpenCore as your main boot-loader. Keep a backup of your Clover based EFI. See here on what needs to be cleaned: [Clover Conversion](https://github.com/dortania/OpenCore-Install-Guide/tree/master/clover-conversion)
+* [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg/releases), cực kỳ khuyến khích chạy phiên bản debug để hiện nhiều thông tin gỡ lỗi hơn (giúp dễ sửa lỗi).
+* [ProperTree](https://github.com/corpnewt/ProperTree) để chỉnh sửa các file .plist (OpenCore Configurator là một công cụ khác nhưng nó đã quá lỗi thời và phiên bản của Mackie nổi tiếng là hay gây lỗi/hỏng file config. **(Làm ơn hãy tránh xa các loại công cụ này bằng mọi giá!).**
+* Bạn phải gỡ bỏ hoàn toàn Clover khỏi hệ thống nếu muốn dùng OpenCore làm boot-loader chính. Hãy giữ lại một bản sao lưu EFI Clover cũ của bạn. Đọc tại đây để biết những gì cần phải dọn dẹp: [Chuyển đổi từ Clover](https://github.com/dortania/OpenCore-Install-Guide/tree/master/clover-conversion)
 
-### Online vs Offline Installer
+### Bộ cài Online (Trực tuyến) và Offline (Ngoại tuyến)
 
-Offline installers have a complete copy of macOS, while online installers are only a recovery image (~500MB) which then download macOS from Apple servers once booted.
+Bộ cài Offline có chứa một bản sao đầy đủ của macOS, trong khi bộ cài Online chỉ là một bộ khôi phục (recovery image) nặng khoảng 500MB, sau đó nó sẽ tải macOS từ máy chủ Apple khi đã khởi động vào USB.
 
-* Offline
-  * Can only be made in macOS
-  * Windows/Linux do not have the APFS/HFS drivers needed to assemble a full installer
-* Online
-  * Can be made in macOS/Linux/Windows
-  * Requires a working internet connection via a macOS supported network adapter on the target machine
+* Ngoại tuyến
+  * Chỉ có thể tạo trên macOS.
+  * Windows/Linux không có các driver APFS/HFS cần thiết để đóng gói một bộ cài đầy đủ.
+* Trực tuyến
+  * Có thể tạo trên macOS/Linux/Windows.
+  * Yêu cầu phải có kết nối internet thông qua card mạng (LAN/Wi-Fi) mà macOS hỗ trợ trên cái máy bạn định cài.
 
-### Making the Installer
+### Tiến hành tạo Bộ cài
 
-Depending on which OS you're on, see your specific section on making the USB:
+Tùy thuộc vào hệ điều hành bạn đang sử dụng, hãy xem phần hướng dẫn cụ thể dưới đây để tạo USB:
 
-* [macOS users](../installer-guide/mac-install.md)
-  * Supports OS X 10.4 to current
-  * Supports both legacy and UEFI installs
-* [Windows users](../installer-guide/windows-install.md)
-  * Supports OS X 10.7 to current
-  * Online installer only
-  * Supports both legacy and UEFI installs
-* [Linux users(UEFI)](../installer-guide/linux-install.md)
-  * Supports OS X 10.7 to current
-  * Online installer only
-  * Meant for machines supporting UEFI Boot
+* [Tạo bộ cài trên macOS](../installer-guide/mac-install.md)
+  * Hỗ trợ tạo bộ cài Offline từ Mac OS X 10.4 đến hiện tại.
+  * Hỗ trợ cài đặt chuẩn Legacy và UEFI.
+* [Tạo bộ cài trên Windows](../installer-guide/windows-install.md)
+  * Hỗ trợ tạo bộ cài từ Mac OS X 10.7 đến hiện tại.
+  * Chỉ tạo được bộ cài Online.
+  * Hỗ trợ cài đặt chuẩn Legacy và UEFI.
+* [Tạo bộ cài trên Linux (UEFI)](../installer-guide/linux-install.md)
+  * Hỗ trợ từ Mac OS X 10.7 đến hiện tại.
+  * Chỉ tạo được bộ cài Online.
+  * Hỗ trợ cài đặt chuẩn Legacy và UEFI.

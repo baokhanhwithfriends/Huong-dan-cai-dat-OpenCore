@@ -1,157 +1,159 @@
-# Broadwell-E
+# Cách thiết lập cấu hình cho Broadwell-E (Máy trạm/Máy chủ)
 
-| Support | Version |
+| Hỗ trợ | Phiên bản |
 | :--- | :--- |
-| Initial macOS Support | OS X 10.11, El Capitan |
+| Phiên bản macOS đầu tiên được hỗ trợ | OS X 10.11, El Capitan |
+| Phiên bản macOS cuối cùng được hỗ trợ | macOS 26, Tahoe |
 
-## Starting Point
+## Điểm bắt đầu (Starting Point)
 
-So making a config.plist may seem hard, it's not. It just takes some time but this guide will tell you how to configure everything, you won't be left in the cold. This also means if you have issues, review your config settings to make sure they're correct. Main things to note with OpenCore:
+Việc tạo một file config.plist nghe có vẻ rất là khó khăn, nhưng thực ra không phải vậy đâu. Nó chỉ tốn chút thời gian của bạn thôi, hướng dẫn này sẽ chỉ bạn cách cấu hình từ A tới Z, bạn sẽ không bị "bỏ rơi giữa chợ" đâu. Cái này cũng có nghĩa là nếu bạn gặp lỗi trong quá trình chạy thử, trước tiên bạn cứ bình tĩnh rà soát lại mấy cài đặt config để đảm bảo tụi nó đã được cấu hình chính xác. Những điều quan trọng cần lưu ý với OpenCore:
 
-* **All properties must be defined**, there are no default OpenCore will fall back on so **do not delete sections unless told explicitly so**. If the guide doesn't mention the option, leave it at default.
-* **The Sample.plist cannot be used As-Is**, you must configure it to your system
-* **DO NOT USE CONFIGURATORS**, these rarely respect OpenCore's configuration and even some like Mackie's will add Clover properties and corrupt plists!
+* **Tất cả các dòng thuộc tính (properties) đều phải có mặt trong file config**, OpenCore không có chế độ tự nạp lại giá trị mặc định nếu bị xóa đâu, nên bạn **đừng xóa/điều chỉnh các mục cài đặt trừ khi được hướng dẫn cụ thể**. Nếu hướng dẫn cấu hình không nhắc tới phần cài đặt đó, hãy để nó ở giá trị mặc định.
+* **Không được sử dụng file Sample.plist nguyên bản (As-Is)**, bạn phải cấu hình nó cho phù hợp với hệ thống của mình.
+* **ĐỪNG XÀI MẤY CÁI PHẦN MỀM CẤU HÌNH (CONFIGURATORS)**, mấy cái công cụ này hiếm khi tuân theo cấu trúc của OpenCore, một số cái như của Mackie sẽ thêm vào các thuộc tính của Clover (OpenCore không hiểu) và làm hỏng file plist của bạn!
 
-Now with all that, a quick reminder of the tools we need
+Bây giờ, hãy nhớ lại các công cụ chúng ta cần:
 
 * [ProperTree](https://github.com/corpnewt/ProperTree)
-  * Universal plist editor
+  * Trình chỉnh sửa file plist đa năng
 * [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS)
-  * For generating our SMBIOS data
+  * Để tạo dữ liệu SMBIOS cho máy phục vụ cho chuyện Fake Macintosh
 * [Sample/config.plist](https://github.com/acidanthera/OpenCorePkg/releases)
-  * See previous section on how to obtain: [config.plist Setup](../config.plist/README.md)
+  * Xem phần trước để biết cách tải: [tệp config.plist](../config.plist/README.md)
 
-::: warning
+::: warning CẢNH BÁO
 
-Read this guide more than once before setting up OpenCore and make sure you have it set up correctly. Do note that images will not always be the most up-to-date so please read the text below them, if nothing's mentioned then leave as default.
+ Hãy đọc kỹ hướng dẫn này nhiều lần trước khi thiết lập OpenCore để đảm bảo bạn đã cấu hình đúng. Lưu ý rằng hình ảnh minh họa có thể không phải lúc nào cũng là hình mới nhất, vì vậy hãy đọc kỹ phần văn bản chú thích bên dưới chúng; nếu không có gì được nhắc tới, hãy để mặc định.
 
 :::
 
-## ACPI
+## Phần ACPI (Chỉnh sửa sao cho giống với máy Mac thiệt)
 
 ![ACPI](../images/config/config-universal/aptio-v-acpi.png)
 
-### Add
+### Mục Add (Bổ sung)
 
-::: tip Info
+::: tip CHI TIẾT
 
-This is where you'll add SSDTs for your system, these are very important to **booting macOS** and have many uses like [USB maps](https://dortania.github.io/OpenCore-Post-Install/usb/), [disabling unsupported GPUs](../extras/spoof.md) and such. And with our system, **it's even required to boot**. Guide on making them found here: [**Getting started with ACPI**](https://dortania.github.io/Getting-Started-With-ACPI/)
+Đây là nơi bạn sẽ nạp các file SSDT cho hệ thống. Mấy cái này cực kỳ quan trọng để **khởi động macOS** và có nhiều công dụng như [lập sơ đồ cổng USB](https://dortania.github.io/OpenCore-Post-Install/usb/), [vô hiệu hóa card màn hình không được hỗ trợ](../extras/spoof.md) và nhiều trò thú dzị khác. Với hệ thống của chúng ta, **không có SSDT là hông boot được luôn á**. Hướng dẫn tạo SSDT có tại đây: [**Khởi đầu với ACPI**](https://dortania.github.io/Getting-Started-With-ACPI/)
 
-For us we'll need a couple of SSDTs to bring back functionality that Clover provided:
+Chúng ta cần phải có một số cái SSDT để lấy lại các chức năng tương đương mà trước đây Clover cung cấp sẵn:
 
-| Required SSDTs | Description |
+| SSDT bắt buộc | Mô tả vì sao phải sử dụng |
 | :--- | :--- |
-| **[SSDT-PLUG](https://dortania.github.io/Getting-Started-With-ACPI/)** | Allows for native CPU power management on Haswell and newer, see [Getting Started With ACPI Guide](https://dortania.github.io/Getting-Started-With-ACPI/) for more details. |
-| **[SSDT-EC-USBX](https://dortania.github.io/Getting-Started-With-ACPI/)** | Fixes both the embedded controller and USB power, see [Getting Started With ACPI Guide](https://dortania.github.io/Getting-Started-With-ACPI/) for more details. |
-| **[SSDT-RTC0-RANGE](https://dortania.github.io/Getting-Started-With-ACPI/)** | Required for all Big Sur users to ensure their RTC device is compatible, see [Getting Started With ACPI Guide](https://dortania.github.io/Getting-Started-With-ACPI/) for more details. |
-| **[SSDT-UNC](https://dortania.github.io/Getting-Started-With-ACPI/)** | Required for all Big Sur users to ensure their UNC devices are compatible, see [Getting Started With ACPI Guide](https://dortania.github.io/Getting-Started-With-ACPI/) for more details. |
+| **[SSDT-PLUG](https://dortania.github.io/Getting-Started-With-ACPI/)** | Mở khóa hệ thống điều phối điện năng CPU (XCPM) có thể chạy trực tiếp (native) trên các dòng chip Haswell và đời mới hơn cho máy Hack. Về cách tạo file này, bạn đọc thêm tại [Khởi đầu với ACPI](https://dortania.github.io/Getting-Started-With-ACPI/) để biết thêm chi tiết. |
+| **[SSDT-EC-USBX](https://dortania.github.io/Getting-Started-With-ACPI/)** | 1 file nhưng 2 công dụng, vừa giúp sửa lỗi cho bộ điều khiển nhúng (Embedded Controller - EC), vừa sửa lỗi điều phối nguồn điện trong cổng USB, đọc thêm tại [Khởi đầu với ACPI](https://dortania.github.io/Getting-Started-With-ACPI/) để biết thêm chi tiết. |
+| **[SSDT-RTC0-RANGE](https://dortania.github.io/Getting-Started-With-ACPI/)** | Cần thiết cho tất cả bạn đọc cần cài đặt Big Sur để đảm bảo thiết bị RTC tương thích; đọc thêm [Khởi đầu với ACPI](https://dortania.github.io/Getting-Started-With-ACPI/) để biết thêm chi tiết. |
+| **[SSDT-UNC](https://dortania.github.io/Getting-Started-With-ACPI/)** | Cần thiết cho tất cả bạn đọc cần cài đặt Big Sur để đảm bảo các thiết bị UNC tương thích; đọc thêm [Khởi đầu với ACPI](https://dortania.github.io/Getting-Started-With-ACPI/) để biết thêm chi tiết. |
 
-Note that you **should not** add your generated `DSDT.aml` here, it is already in your firmware. So if present, remove the entry for it in your `config.plist` and under EFI/OC/ACPI.
+Lưu ý rằng bạn **không nên** thêm file `DSDT.aml` (Bảng ACPI chi tiết) được trích xuất đi kèm vào đây, vì nó đã có sẵn trong firmware (vi chương trình) rồi. Vì vậy, nếu có, hãy xóa mục đó trong `config.plist` và trong thư mục EFI/OC/ACPI. Trong mọi trường hợp chúng ta sẽ làm việc với SSDT chứ không chỉnh sửa DSDT.
 
-For those wanting a deeper dive into dumping your DSDT, how to make these SSDTs, and compiling them, please see the [**Getting started with ACPI**](https://dortania.github.io/Getting-Started-With-ACPI/) **page.** Compiled SSDTs have a **.aml** extension(Assembled) and will go into the `EFI/OC/ACPI` folder and **must** be specified in your config under `ACPI -> Add` as well.
+Đối với những bạn đọc muốn tìm hiểu sâu hơn về cách trích xuất (dump) DSDT, cách tạo và biên dịch (compile) các SSDT này, vui lòng đọc **trang** [**Khởi đầu với ACPI**](https://dortania.github.io/Getting-Started-With-ACPI/). Các SSDT sau khi biên dịch sẽ có đuôi **.aml** (Assembled) và sẽ được bỏ vào thư mục `EFI/OC/ACPI`, đồng thời **phải** được khai báo trong config tại mục `ACPI -> Add`.
 
 :::
 
-### Delete
+### Mục Delete (Loại trừ)
 
-This blocks certain ACPI tables from loading, for us we can ignore this.
+Mục này dùng để chặn một số bảng ACPI không cho tải lên, chúng ta có thể bỏ qua phần này.
 
-### Patch
+### Mục Patch (Bản vá) 
 
-This section allows us to dynamically modify parts of the ACPI (DSDT, SSDT, etc.) via OpenCore. For us, our patches are handled by our SSDTs. This is a much cleaner solution as this will allow us to boot Windows and other OSes with OpenCore
+Phần này cho phép chúng ta vá nóng (vá trực tiếp) các thành phần của ACPI (DSDT, SSDT, v.v.) thông qua OpenCore. Với chúng ta, các bản vá đã được xử lý bởi các file SSDT rồi. Với mình thì mấy cái SSDT đã lo hết rồi, hông cần vá thủ công ở đây. Cách này sạch sẽ hơn nhiều vì giúp mình boot được cả Windows và các hệ điều hành khác bằng OpenCore mà hông bị xung đột.
 
-### Quirks
+### Mục Quirks (Cài đặt chuyên sâu)
 
-Settings relating to ACPI, leave everything here as default as we have no use for these quirks.
+Mấy cài đặt liên quan tới ACPI, cứ để mặc định hết nha bạn, mình hông có xài tới mấy cái này đâu.
 
-## Booter
+## Phần Booter (Bộ nạp khởi động)
 
 ![Booter](../images/config/config-universal/aptio-iv-booter.png)
 
-This section is dedicated to quirks relating to boot.efi patching with OpenRuntime, the replacement for AptioMemoryFix.efi
+Phần này dành riêng cho các cài đặt chuyên sâu (quirks) liên quan đến việc vá lỗi boot.efi bằng OpenRuntime, cái thay thế cho AptioMemoryFix.efi hồi xưa trên Clover đó
 
-### MmioWhitelist
+### Mục MmioWhitelist (Danh sách vùng nhớ ưu tiên)
 
-This section is allowing spaces to be passthrough to macOS that are generally ignored, useful when paired with `DevirtualiseMmio`
+Phần này cho phép bạn cài đặt các khoảng trống (spaces) trong bộ nhớ để chuyển tiếp tới macOS mà thường bị ngó lơ khi Kernel thực hiện KASLR, sẽ hữu ích hơn nếu bạn xài chung với cài đặt `DevirtualiseMmio`. Sẽ nói chi tiết hơn ở phần vá lỗi KASLR
 
-### Quirks
+### Mục Quirks (Cài đặt chuyên sâu)
 
-::: tip Info
-Settings relating to boot.efi patching and firmware fixes, for us, we leave it as default
+::: tip CHI TIẾT
+Mấy cài đặt liên quan đến việc vá lỗi boot.efi và sửa lỗi firmware, với hệ thống của chúng ta thì mục này để mặc định
+
 :::
-::: details More in-depth Info
+::: details Thông tin chuyên sâu hơn
 
 * **AvoidRuntimeDefrag**: YES
-  * Fixes UEFI runtime services like date, time, NVRAM, power control, etc
+  * Sửa lỗi các dịch vụ UEFI runtime như ngày, giờ, NVRAM, điều phối điện năng.
 * **EnableSafeModeSlide**: YES
-  * Enables slide variables to be used in safe mode.
+  * Cho phép các biến slide hoạt động ngay cả khi bạn vào Chế độ an toàn (Safe Mode).
 * **EnableWriteUnprotector**: YES
-  * Needed to remove write protection from CR0 register.
+  * Cần thiết để loại bỏ bảo vệ ghi khỏi thanh ghi CR0 trên các nền tảng UEFI.
 * **ProvideCustomSlide**: YES
-  * Used for Slide variable calculation. However the necessity of this quirk is determined by `OCABC: Only N/256 slide values are usable!` message in the debug log. If the message `OCABC: All slides are usable! You can disable ProvideCustomSlide!` is present in your log, you can disable `ProvideCustomSlide`.
+  * Được sử dụng để tính toán biến Slide. Bạn sẽ cần mở cài đặt này nếu khởi động máy thông báo lỗi `OCABC: Only N/256 slide values are usable!`trong nhật ký gỡ lỗi (debug log). Nếu thấy dòng `OCABC: All slides are usable! You can disable ProvideCustomSlide!` có trong log của bạn, bạn có thể tắt `ProvideCustomSlide`.
 * **SetupVirtualMap**: YES
-  * Fixes SetVirtualAddresses calls to virtual addresses, required for Gigabyte boards to resolve early kernel panics
+  * Sửa lỗi các lệnh gọi địa chỉ ảo trên các bo mạch chủ UEFI, một số hãng như Gigabyte bắt buộc phải có, hông có là dính lỗi Kernel Panic liền.
 
 :::
 
-## DeviceProperties
+## Phần DeviceProperties (Điều chỉnh thuộc tính của các phần cứng/thiết bị trong máy bạn)
 
 ![DeviceProperties](../images/config/config-universal/DP-no-igpu.png)
 
-### Add
+### Mục Add (Bổ sung thuộc tính thiết bị)
 
-Sets device properties from a map.
+Thiết lập các thuộc tính thiết bị từ sơ đồ (map) có sẵn.
 
-By default, the Sample.plist has this section set for audio which we'll be setting up by setting the layout ID in the boot-args section, so removal of `PciRoot(0x0)/Pci(0x1b,0x0)` is also recommended from the `Add` section.
+Theo mặc định, file Sample.plist có sẵn đường dẫn của card âm thanh (audio) để cho bạn bổ sung thông số cho card, nhưng trước tiên mình sẽ thiết lập mã layout âm thanh trong phần boot-args, do đó tạm thời mình khuyên bạn hãy xóa cái mục `PciRoot(0x0)/Pci(0x1b,0x0)` khỏi phần `Add` đi.
 
-TL;DR, delete all the PciRoot's here as we won't be using this section.
+TL;DR (Too Long; Didn't Read - Dài quá hông rảnh đọc), tóm lại là hãy xóa hết tất cả các mục PciRoot ở đây đi, vì mình sẽ hông có xài tới phần này đâu.
 
-### Delete
+### Mục Delete (Loại trừ)
 
-Removes device properties from the map, for us we can ignore this
+Xóa bỏ các thuộc tính thiết bị (ẩn nó không cho macOS thấy để tránh gây xung đột), với trường hợp của chúng ta hông cần dùng, cứ kệ nó.
 
-## Kernel
+## Phần Kernel (Quản lý kext và bổ sung bản vá, cài đặt cách nhân hệ thống hoạt động)
 
 ![Kernel](../images/config/config-HEDT/broadwell-e/kernel.png)
 
-### Add
+### Mục Add (Bổ sung kext)
 
-Here's where we specify which kexts to load, in what specific order to load, and what architectures each kext is meant for. By default we recommend leaving what ProperTree has done, however for 32-bit CPUs please see below:
+Đây là nơi bạn khai báo: nạp kext nào, thứ tự nạp ra sao và kext đó dành cho kiến trúc CPU nào. Tốt nhất là cứ để ProperTree tự làm việc của nó, nhưng nếu bạn xài CPU 32-bit thì đọc kỹ bên dưới nha:
 
-::: details More in-depth Info
+::: details Giải thích chi tiết
 
-The main thing you need to keep in mind is:
+Điểm quan trọng nhất bạn cần nhớ là:
 
-* Load order
-  * Remember that any plugins should load *after* its dependencies
-  * This means kexts like Lilu **must** come before VirtualSMC, AppleALC, WhateverGreen, etc
+* Thứ tự nạp (Load order)
+  * Nhớ giùm mình: mấy con "đệ" (plugin) phải nạp sau "đại ca" (dependency) của nó.
+  * Nghĩa là mấy kext như **bắt buộc** phải nằm trên đầu (chạy đầu tiên), rồi mới tới VirtualSMC, AppleALC, WhateverGreen,...
 
-A reminder that [ProperTree](https://github.com/corpnewt/ProperTree) users can run **Cmd/Ctrl + Shift + R** to add all their kexts in the correct order without manually typing each kext out.
+Mẹo: Trong [ProperTree](https://github.com/corpnewt/ProperTree) bạn có thể nhấn tổ hợp phím **Cmd/Ctrl + Shift + R** để nó tự động nhận diện và sắp xếp kext đúng thứ tự luôn cho khỏe cái thân.
 
-* **Arch**
-  * Architectures supported by this kext
-  * Currently supported values are `Any`, `i386` (32-bit), and `x86_64` (64-bit)
+* **Kiến trúc (Arc)**
+  * Những kiến trúc mà kext đó hỗ trợ.
+  * Giá trị thường dùng là `Any` (cái nào cũng chơi), `i386` (32-bit) và `x86_64` (64-bit). Lưu ý là kể từ bản OS X 10.8 là phiên bản 64-bit hoàn toàn nên đừng cài đặt là i386 nếu không là không chạy được đâu.
 * **BundlePath**
-  * Name of the kext
-  * ex: `Lilu.kext`
-* **Enabled**
-  * Self-explanatory, either enables or disables the kext
+  * Tên của kext
+  * VD: `Lilu.kext`
+* **Có kích hoạt hay không (Enabled)**
+  * Cái này thì quá rõ rồi, kích hoạt hoặc vô hiệu hóa kext đó.
 * **ExecutablePath**
-  * Path to the actual executable is hidden within the kext, you can see what path your kext has by right-clicking and selecting `Show Package Contents`. Generally, they'll be `Contents/MacOS/Kext` but some have kexts hidden within under `Plugin` folder. Do note that plist only kexts do not need this filled in.
-  * ex: `Contents/MacOS/Lilu`
+  * Đường dẫn tới file thực thi nằm sâu bên trong kext, bạn có thể kiếm đường dẫn tới file thực thi của kext bằng cách chuột phải và chọn `Show Package Contents`. Đường dẫn thường là `Contents/MacOS/Kext` nhưng một số kext sẽ bị ẩn sau thư mục `Plugin`. Lưu ý là mấy kext chỉ có file plist thì hông cần điền chỗ này.
+  * VD: `Contents/MacOS/Lilu`
 * **MinKernel**
-  * Lowest kernel version your kext will be injected into, see below table for possible values
-  * ex. `12.00.00` for OS X 10.8
+  * Giới hạn phiên bản nhân (Kernel) thấp nhất của hệ điều hành mà Kext này có thể nạp vô, đọc bảng bên dưới để biết thông số điền cho đúng.
+  * VD: Gõ là `12.00.00` cho OS X 10.8
 * **MaxKernel**
-  * Highest kernel version your kext will be injected into, see below table for possible values
-  * ex. `11.99.99` for OS X 10.7
+  * Giới hạn phiên bản nhân (Kernel) thấp nhất của hệ điều hành  mà Kext này có thể nạp vô, đọc bảng bên dưới để biết thông số điền cho đúng.
+  * VD: Gõ là `11.99.99`cho Mac OS X 10.7
 * **PlistPath**
-  * Path to the `info.plist` hidden within the kext
-  * ex: `Contents/Info.plist`
+  * Đường dẫn đến file `info.plist` ẩn bên trong kext.
+  * VD: `Contents/Info.plist`
 
-::: details Kernel Support Table
+::: details Bảng tra cứu phiên bản Kernel
 
-| OS X Version | MinKernel | MaxKernel |
+| Phiên bản OS X | MinKernel (Kernel thấp nhất) | MaxKernel (Kernel cao nhất) |
 | :--- | :--- | :--- |
 | 10.4 | 8.0.0 | 8.99.99 |
 | 10.5 | 9.0.0 | 9.99.99 |
@@ -170,14 +172,15 @@ A reminder that [ProperTree](https://github.com/corpnewt/ProperTree) users can r
 | 13 | 22.0.0 | 22.99.99 |
 | 14 | 23.0.0 | 23.99.99 |
 | 15 | 24.0.0 | 24.99.99 |
+| 26 | 25.0.0 | 25.99.99 |
 
 :::
 
-### Emulate
+### Mục Emulate (Giả lập thông tin CPU)
 
-::: tip Info
+::: tip CHI TIẾT
 
-Needed for spoofing unsupported CPUs and enabling power management on Haswell-E and Broadwell-E
+Cần thiết để giả lập các dòng CPU hông được hỗ trợ và kích hoạt tính năng điều phối điện năng (power management) trên đời Haswell-E và Broadwell-E.
 
 * **Broadwell E:**
 
@@ -186,24 +189,24 @@ Needed for spoofing unsupported CPUs and enabling power management on Haswell-E 
 
 :::
 
-::: details More in-depth Info
+::: details Thông tin chuyên sâu hơn
 
 * **Cpuid1Data**: `D4060300 00000000 00000000 00000000`
-  * Fake CPUID entry
+  * Nhập mã CPUID giả mạo tại đây.
 * **Cpuid1Mask**: `FFFFFFFF 00000000 00000000 00000000`
-  * Mask for fake CPUID
+  * Mã mặt nạ (mask) cho CPUID giả mạo.
 * **DummyPowerManagement**: No
-  * Disables AppleIntelCPUPowerManagement, only required for AMD CPUs
+  * Vô hiệu hóa trình điều phối điện năng AppleIntelCPUPowerManagement, cái này chỉ bắt buộc đối với các dòng CPU AMD.
 * **MinKernel**: Leave this blank
-  * Lowest kernel version the above patches will be injected into, if no value specified it'll be applied to all versions of macOS. See below table for possible values
-  * ex. `12.00.00` for OS X 10.8
-* **MaxKernel**: Leave this blank
-  * Highest kernel version the above patches will be injected into, if no value specified it'll be applied to all versions of macOS. See below table for possible values
-  * ex. `11.99.99` for OS X 10.7
+  * Giới hạn phiên bản nhân (Kernel) thấp nhất của hệ điều hành mà các bản vá trên sẽ được áp dụng. Nếu hông ghi giá trị nào, nó sẽ áp dụng cho tất cả các phiên bản macOS. Xem bảng bên dưới để biết các giá trị có thể nhập.
+  * VD: Gõ là `12.00.00` cho OS X 10.8
+* **MaxKernel**: Để trống
+  * Giới hạn phiên bản nhân (Kernel) cao nhất của hệ điều hành mà các bản vá trên sẽ được áp dụng. Nếu hông ghi giá trị nào, nó sẽ áp dụng cho tất cả các phiên bản macOS. Xem bảng bên dưới để biết các giá trị có thể nhập.
+  * VD: `11.99.99` cho Mac OS X 10.7
 
-::: details Kernel Support Table
+::: details Bảng tra cứu phiên bản Kernel
 
-| OS X Version | MinKernel | MaxKernel |
+| Phiên bản OS X | MinKernel (Kernel thấp nhất) | MaxKernel (Kernel cao nhất) |
 | :--- | :--- | :--- |
 | 10.4 | 8.0.0 | 8.99.99 |
 | 10.5 | 9.0.0 | 9.99.99 |
@@ -220,140 +223,146 @@ Needed for spoofing unsupported CPUs and enabling power management on Haswell-E 
 | 11 | 20.0.0 | 20.99.99 |
 | 12 | 21.0.0 | 21.99.99 |
 | 13 | 22.0.0 | 22.99.99 |
+| 14 | 23.0.0 | 23.99.99 |
+| 15 | 24.0.0 | 24.99.99 |
+| 26 | 25.0.0 | 25.99.99 |
 
 :::
 
-### Force
+### Mục Force (Ép nạp kext) 
 
-Used for loading kexts off system volume, only relevant for older operating systems where certain kexts are not present in the cache(ie. IONetworkingFamily in 10.6).
+Dùng để nạp các kext nằm ngoài phân vùng EFI. Cái này chỉ quan trọng với mấy cái OS đời "cổ đại" khi mà một số kext hông có sẵn trong bộ nhớ đệm (cache) – (ví dụ như IONetworkingFamily trong 10.6).
 
-For us, we can ignore.
+Với anh em mình thì cứ ngó lơ mục này đi.
 
-### Block
+### Mục Block (Chặn)
 
-Blocks certain kexts from loading. Not relevant for us.
+Sử dụng để chặn hông cho nạp một số kext nhất định. Hông liên quan tới mình, bỏ qua luôn.
 
-### Patch
+### Mục Patch (Vá)
 
-Patches both the kernel and kexts.
+Xài để vá lỗi cho Nhân hệ điều hành (Kernel) lẫn kext.
 
-### Quirks
+### Mục Quirks (Cài đặt chuyên sâu)
 
-::: tip Info
+::: tip CHI TIẾT
 
-Settings relating to the kernel, for us we'll be changing the following:
+Đây là những cài đặt quan trọng liên quan tới Kernel, anh em mình sẽ chỉnh mấy mục sau:
 
-| Quirk | Enabled | Comment |
+| Quirk (Cài đặt chuyên sâu) | Enabled (Có kích hoạt hay không) | Comment (Ghi chú) |
 | :--- | :--- | :--- |
-| AppleCpuPmCfgLock | NO | Need if running 10.10 or older and cannot disable `CFG-Lock` in the BIOS |
-| AppleXcpmCfgLock | YES | Not needed if `CFG-Lock` is disabled in the BIOS |
-| AppleXcpmExtraMsrs | YES | |
-| DisableIoMapper | YES | Not needed if `VT-D` is disabled in the BIOS |
-| LapicKernelPanic | NO | HP Machines will require this quirk |
+| AppleCpuPmCfgLock | NO | Cần thiết nếu bạn cài đặt 10.10 trở xuống nhưng BIOS không cho tắt tính năng `CFG-Lock` |
+| AppleXcpmCfgLock | YES | Không cần thiết nếu bạn đã tắt tính năng `CFG-Lock` trong BIOS |AppleXcpmExtraMsrs | YES | |
+| DisableIoMapper | YES | Không cần thiết nếu bạn đã tắt tính năng `VT-D` trong BIOS |
+| LapicKernelPanic | NO | Máy tính HP sẽ cần mở quirk này |
 | PanicNoKextDump | YES | |
 | PowerTimeoutKernelPanic | YES | |
-| XhciPortLimit | YES | Disable if running macOS 11.3+ |
+| XhciPortLimit | YES | Tắt quirk này nếu bạn xài macOS 11.3+ |
 
 :::
 
-::: details More in-depth Info
+::: details Thông tin chuyên sâu hơn
 
 * **AppleCpuPmCfgLock**: NO
-  * Only needed when CFG-Lock can't be disabled in BIOS
-  * Only applicable for Ivy Bridge and older
-    * Note: Broadwell and older require this when running 10.10 or older
+  * Bạn cần mở nó lên nếu BIOS của bạn không cho tắt CFG-Lock
+  * Chỉ áp dụng cho Ivy Bridge và đời cũ hơn
+    * Lưu ý: Broadwell và cũ hơn cũng cần mở cài đặt này nếu cần cài bản 10.10 hoặc cũ hơn
 * **AppleXcpmCfgLock**: YES
-  * Only needed when CFG-Lock can't be disabled in BIOS
-  * Only applicable for Haswell and newer
-    * Note: Ivy Bridge-E is also included as it's XCPM capable
+  * Bạn cần mở nó lên nếu BIOS của bạn không cho tắt CFG-Lock
+  * Chỉ áp dụng cho Haswell và đời mới hơn
+    * Lưu ý: Đời máy Ivy Bridge-E cũng phải mở mục này vì tụi nó cũng sử dụng cơ chế XCPM tương tự.
 * **AppleXcpmExtraMsrs**: YES
-  * Disables multiple MSR access needed for unsupported CPUs like Pentiums and many Xeons. Required for Broadwell-E and lower
+  * Vô hiệu hóa việc truy cập vào nhiều thanh ghi MSR (Model Specific Registers) vốn cần thiết cho các dòng CPU hông được hỗ trợ như Pentium và nhiều dòng Xeon. Bắt buộc (Required) đối với đời Broadwell-E và các đời cũ hơn.
 * **CustomSMBIOSGuid**: NO
-  * Performs GUID patching for UpdateSMBIOSMode set to `Custom`. Usually relevant for Dell laptops
-  * Enabling this quirk with UpdateSMBIOSMode Custom mode can also disable SMBIOS injection into "non-Apple" OSes however we do not endorse this method as it breaks Bootcamp compatibility. Use at your own risk
+  * Dành cho mấy máy cần vá GUID khi để chế độ UpdateSMBIOSMode là `Custom`. Bình thường chỉ có máy Dell mới cần sử dụng tính năng này.
+  * Cài đặt quirk UpdateSMBIOSMode ở chế độ Custom có thể giúp hông "bơm" SMBIOS vào các OS hông phải Apple (VD: Windows), tức là thay vì bơm thông tin giả là một con Mac thiệt cho Windows thấy thì giờ đây bạn vẫn thấy thông tin của máy bạn, nhưng mình hông khuyến khích vì nó làm hư tính năng Bootcamp. Cân nhắc trước khi sử dụng nha!
 * **DisableIoMapper**: YES
-  * Needed to get around VT-D if either unable to disable in BIOS or needed for other operating systems, much better alternative to `dart=0` as SIP can stay on in Catalina
+  * Sử dụng để "ép tắt" VT-D nếu trong BIOS không có cài đặt cho bạn tắt trong BIOS. Cách này ngon hơn xài lệnh `dart=0` nhiều vì bạn vẫn mở được SIP trên bản Catalina.
 * **DisableIoMapperMapping**: NO
-  * Needed if you are experiencing issues with Wi-Fi/Ethernet/Thunderbolt with VT-D enabled and more than 16GB of memory installed. This quirk requires a [patched DMAR table](https://dortania.github.io/Getting-Started-With-ACPI/Universal/dmar.html) with Reserved Memory Regions removed
-  * We recommend disabling VT-D, so we don't need this enabled
-  * Not needed for 13.2.1 and lower
+  * Chỉ cần mở nếu bạn bị lỗi Wi-Fi/Ethernet/Thunderbolt khi bật VT-D và máy có trên 16GB RAM. Mở cài đặt này yêu cầu bạn phải [có bảng DMAR đã được vá](https://dortania.github.io/Getting-Started-With-ACPI/Universal/dmar.html) với các vùng bộ nhớ dành riêng (Reserved Memory Regions) đã bị lọc ra.
+  * Tụi mình khuyên bạn nên vô hiệu hóa VT-D, vì đa số trường hợp không ai cần mở cài đặt này
+  * Không cần thiết trên bản 13.2.1 và cũ hơn
 * **DisableLinkeditJettison**: YES
-  * Allows Lilu and others to have more reliable performance without `keepsyms=1`
+  * Giúp Lilu và mấy kext khác chạy ổn định hơn mà hông cần dùng tham số khởi động (boot-args) `keepsyms=1`
 * **DisableRtcChecksum**: NO
-  * Prevents AppleRTC from writing to primary checksum (0x58-0x59), required for users who either receive BIOS reset or are sent into Safe mode after reboot/shutdown
-* **ExtendBTFeatureFlags** NO
-  * Helpful for those having continuity issues with non-Apple/non-Fenvi cards
+  * Ngăn AppleRTC ghi đè lên checksum (0x58-0x59), dành cho bác nào bị lỗi reset BIOS hoặc máy tự nhảy vào Safe Mode sau khi khởi động lại.
+* **ExtendBTFeatureFlags**: NO
+  * Hỗ trợ mấy tính năng Continuity cho bạn nào xài card Wi-Fi hông phải của Apple hoặc Fenvi.
 * **IncreasePciBarSize**: NO
-  * Increases 32-bit PCI bar size in IOPCIFamily from 1 to 4 GB, enabling Above4GDecoding in the BIOS is a much cleaner and safer approach. Some X99 boards may require this, you'll generally experience a kernel panic on IOPCIFamily if you need this. Note this shouldn't be needed on Mojave and newer
+  * Tăng kích thước PCI BAR 32-bit trong driver IOPCIFamily từ 1GB lên 4GB. Tuy nhiên, việc bật tính năng Above4GDecoding trực tiếp trong BIOS là một cách tiếp cận sạch sẽ và an toàn hơn nhiều. Một số bo mạch chủ X99 có thể cần đến mục này; thông thường bạn sẽ gặp lỗi treo máy (kernel panic) tại IOPCIFamily nếu máy bạn thực sự cần nó. Lưu ý rằng mục này thường hông cần thiết trên bản Mojave và các bản mới hơn.
 * **LapicKernelPanic**: NO
-  * Disables kernel panic on AP core lapic interrupt, generally needed for HP systems. Clover equivalent is `Kernel LAPIC`
+  * Ngăn chặn lỗi kernel panic liên quan tới lệnh ngắt LAPIC trên các nhân CPU phụ (bệnh nổi tiếng của mấy con hạnh phúc), là "thuốc đặc trị" cho mấy dòng máy HP (thường hay bị). Nếu bạn từng xài Clover thì nó chính là mục `Kernel LAPIC` đó. 
 * **LegacyCommpage**: NO
-  * Resolves SSSE3 requirement for 64 Bit CPUs in macOS, mainly relevant for 64-Bit Pentium 4 CPUs(ie. Prescott)
+  * Giải quyết yêu cầu tập lệnh SSSE3 cho CPU 64-bit (bằng cách giả lập), chủ yếu dành cho mấy con Pentium 4 (VD: đời Prescott).
 * **PanicNoKextDump**: YES
-  * Allows for reading kernel panics logs when kernel panics occur
+  * Cho phép đọc log lỗi khi máy bị lỗi sập hệ thống (Kernel Panic).
 * **PowerTimeoutKernelPanic**: YES
-  * Helps fix kernel panics relating to power changes with Apple drivers in macOS Catalina, most notably with digital audio.
+  * Sửa lỗi sập hệ thống liên quan tới driver âm thanh kỹ thuật số trên macOS Catalina, đặc biệt là với âm thanh kỹ thuật số.
 * **SetApfsTrimTimeout**: `-1`
-  * Sets trim timeout in microseconds for APFS filesystems on SSDs, only applicable for macOS 10.14 and newer with problematic SSDs.
+  * Thiết lập thời gian chờ lệnh TRIM cho ổ SSD. Chỉ áp dụng từ macOS 10.14 trở lên cho mấy cái SSD "dở chứng".
 * **XhciPortLimit**: YES
-  * This is actually the 15 port limit patch, don't rely on it as it's not a guaranteed solution for fixing USB. Please create a [USB map](https://dortania.github.io/OpenCore-Post-Install/usb/) when possible.
-  * With macOS 11.3+, [XhciPortLimit may not function as intended.](https://github.com/dortania/bugtracker/issues/162) We recommend users either disable this quirk and map before upgrading or [map from Windows](https://github.com/USBToolBox/tool). You may also install macOS 11.2.3 or older.
+  * Đây chính là bản vá giới hạn 15 cổng USB huyền thoại. Đừng quá tin tưởng nó mà chỉ nên sử dụng tạm thời, tốt nhất là sau khi cài xong bạn nên lập [sơ đồ USB](https://dortania.github.io/OpenCore-Post-Install/usb/) ngay khi có thể.
+  * Với macOS 11.3+, [bản vá XhciPortLimit có thể không chạy chính xác](https://github.com/dortania/bugtracker/issues/162). Tụi mình khuyên bạn đọc bài viết này nên tắt ngay cái quirk này trước khi nâng cấp lên bản đó hoặc [lập sơ đồ trong Windows](https://github.com/USBToolBox/tool). Nếu không muốn thực hiện thì bạn chỉ nên cài đặt macOS 11.2.3 trở xuống.
 
-The reason being is that UsbInjectAll reimplements builtin macOS functionality without proper current tuning. It is much cleaner to just describe your ports in a single plist-only kext, which will not waste runtime memory and such
+Lý do là vì UsbInjectAll cố tình cài đặt lại các chức năng có sẵn của macOS nhưng lại hông có sự tinh chỉnh cường độ dòng điện (current tuning) cho chuẩn xác. Việc tự khai báo các cổng USB của bạn chỉ trong một cái kext dạng file plist duy nhất sẽ sạch sẽ hơn nhiều; cách này hông làm lãng phí bộ nhớ khi máy đang chạy và còn nhiều lợi ích khác nữa.
 
 :::
 
-### Scheme
+### Mục Scheme (Cấu hình cách nạp Kernel) 
 
-Settings related to legacy booting(ie. 10.4-10.6), for majority you can skip however for those planning to boot legacy OSes you can see below:
+Bạn cài đặt mục này nếu muốn boot các bản OS cũ (VD: 10.4-10.6), đa số anh em có thể bỏ qua nếu chạy hệ điều hành mới hơn, nhưng bạn đang muốn "hoài cổ" thì đọc thêm bên dưới:
 
-::: details More in-depth Info
+::: details Thông tin chuyên sâu hơn
 
 * **FuzzyMatch**: True
-  * Used for ignoring checksums with kernelcache, instead opting for the latest cache available. Can help improve boot performance on many machines in 10.6
+  * Bỏ qua kiểm tra checksum của kernelcache, thay vào đó chọn sử dụng bộ nhớ đệm mới nhất hiện có trong hệ điều hành, giúp máy boot nhanh hơn trên bản 10.6.
 * **KernelArch**: x86_64
-  * Set the kernel's arch type, you can choose between `Auto`, `i386` (32-bit), and `x86_64` (64-bit).
-  * If you're booting older OSes which require a 32-bit kernel(ie. 10.4 and 10.5) we recommend to set this to `Auto` and let macOS decide based on your SMBIOS. See below table for supported values:
-    * 10.4-10.5 — `x86_64`, `i386` or `i386-user32`
-      * `i386-user32` refers 32-bit userspace, so 32-bit CPUs must use this(or CPUs missing SSSE3)
-      * `x86_64` will still have a 32-bit kernelspace however will ensure 64-bit userspace in 10.4/5
-    * 10.6 — `i386`, `i386-user32`, or `x86_64`
-    * 10.7 — `i386` or `x86_64`
-    * 10.8 or newer — `x86_64`
+  * Chọn kiến trúc của Kernel (nhân hệ thống) sẽ khởi động, bạn có thể chọn giữa `Auto` (tự động chọn), `i386` (32-bit) và `x86_64` (64-bit).
+  * Nếu bạn boot bản cũ cần Kernel 32-bit (VD như 10.4 và 10.5) mình khuyến khích bạn nên đặt giá trị là `Auto` và để macOS tự chọn tùy thuộc SMBIOS bạn đang sử dụng. Đọc bảng sau để biết các giá trị được hỗ trợ:
+    * 10.4-10.5 — `x86_64`, `i386` hoặc `i386-user32`
+      * `i386-user32` yêu cầu môi trường ứng dụng (userspace) 32-bit, vì vậy bạn sẽ chọn cái này cho CPU 32-bit (hoặc CPU thiếu tập lệnh SSSE3)
+      * `x86_64` vẫn sử dụng môi trường hệ thống (kernelspace) 32-bit (do thiết kế của Apple trong giai đoạn này), tuy nhiên kernelspace sẽ sử dụng userspace 64-bit trong phiên bản 10.4/5
+    * 10.6 — `i386`, `i386-user32`, hoặc `x86_64`
+    * 10.7 — `i386` hoặc `x86_64`
+    * 10.8 và mới hơn — `x86_64`
+* Lưu ý về việc chọn Kernel: Bạn đừng quá lăn tăn việc chọn Kernel nào vì macOS thời điểm này là một hệ điều hành lai 32/64-bit cực kỳ linh hoạt, nó cho phép bạn chạy Kernel 32-bit nhưng có thể chạy app 64-bit bình thường.
+  * Từ 10.4 đến 10.6: Dù Kernelspace có thể là 32-bit, nhưng hệ thống vẫn chạy app 64-bit bình thường. Tốt nhất bạn nên để Kernel tự quyết định (Auto) vì nhiều SMBIOS có CPU 64-bit Apple quy định chỉ được chạy Kernelspace 32-bit nhưng cho phép chạy Userspace 64-bit vì một số vấn đề kỹ thuật (cụ thể như driver đồ họa GMA có vấn đề trên Kernel 64-bit).
+  * Từ bản 10.7: Tuy vẫn còn Kernel 32-bit cho một số máy, nhưng Apple đã chính thức "khai tử" Userspace 32-bit. Cái này nghĩa là hệ điều hành bắt buộc phải chạy trên CPU 64-bit, nên những dòng chip 32-bit thuần như Core Duo (kiến trúc Yonah) đành phải "dừng cuộc chơi" tại đây.
+  * Từ bản 10.8: Hệ điều hành chính thức loại bỏ Kernel 32-bit, tuy nhiên vẫn hỗ trợ chạy app 32-bit cho tới 10.14. 
 
 * **KernelCache**: Auto
-  * Set kernel cache type, mainly useful for debugging and so we recommend `Auto` for best support
+  * Thiết lập loại bộ nhớ cache của kernel được sử dụng, chủ yếu hữu ích cho việc gỡ lỗi, vì vậy tụi mình khuyên dùng giá trị `Auto` để được hỗ trợ tốt nhất.
 
 :::
 
-## Misc
+## Phần Misc (Cài đặt cách OpenCore chạy theo ý muốn của bạn)
 
 ![Misc](../images/config/config-universal/misc.png)
 
-### Boot
+### Mục Boot (Khởi động)
 
-::: tip Info
+::: tip CHI TIẾT
 
-| Quirk | Enabled | Comment |
+| Quirk (Cài đặt chuyên sâu) | Enabled (Có kích hoạt hay không) | Comment (Ghi chú) |
 | :--- | :--- | :--- |
-| HideAuxiliary | YES | Press space to show macOS recovery and other auxiliary entries |
+| HideAuxiliary | YES | Nhấn phím dấu cách (Space) để hiện mục Recovery và các mục phụ khác |
 
 :::
 
-::: details More in-depth Info
+::: details Thông tin chuyên sâu hơn
 
 * **HideAuxiliary**: YES
-  * This option will hide supplementary entries, such as macOS recovery and tools, in the picker. Hiding auxiliary entries may increase boot performance on multi-disk systems. You can press space at the picker to show these entries
+  * Cài đặt này sẽ giấu bớt mấy cái "râu ria" không liên quan đến ổ đĩa chứa hệ điều hành chính, chẳng hạn như mục để bạn vào chế độ Recovery của macOS hoặc các công cụ trong màn hình chọn của OpenCore. Cái hay của nó là giúp menu boot nhìn gọn đẹp hơn và cải thiện tốc độ khởi động trên các máy tính có nhiều ổ cứng. Bạn có thể nhấn phím dấu cách trong màn hình chọn để hiển thị các mục này.
 
 :::
 
-### Debug
+### Phần Debug (gỡ lỗi)
 
-::: tip Info
+::: tip CHI TIẾT
 
-Helpful for debugging OpenCore boot issues(We'll be changing everything *but* `DisplayDelay`):
+Cực kỳ hữu ích khi máy bị treo lúc boot OpenCore (Mình sẽ mở hết *trừ cái* `DisplayDelay`):
 
-| Quirk | Enabled |
+| Quirk (Cài đặt chuyên sâu) | Enabled (Có kích hoạt hay không) |
 | :--- | :--- |
 | AppleDebug | YES |
 | ApplePanic | YES |
@@ -362,199 +371,199 @@ Helpful for debugging OpenCore boot issues(We'll be changing everything *but* `D
 
 :::
 
-::: details More in-depth Info
+::: details Thông tin chuyên sâu hơn
 
 * **AppleDebug**: YES
-  * Enables boot.efi logging, useful for debugging. Note this is only supported on 10.15.4 and newer
+  * Mở chức năng ghi lại log của boot.efi, rất hữu ích trong quá trình gỡ lỗi. Lưu ý rằng cài đặt này chỉ có tác dụng trên bản 10.15.4 và mới hơn
 * **ApplePanic**: YES
-  * Attempts to log kernel panics to disk
+  * Cố gắng ghi log lỗi Kernel Panic vào ổ cứng khi có thể
 * **DisableWatchDog**: YES
-  * Disables the UEFI watchdog, can help with early boot issues
+  * Tắt tính năng "chó canh cổng" (bộ đếm thời gian điện tử) của UEFI, giúp vượt qua mấy lỗi treo lúc mới khởi động
 * **DisplayLevel**: `2147483650`
-  * Shows even more debug information, requires debug version of OpenCore
+  * Hiển thị nhiều thông tin chi tiết để gỡ lỗi (cần bản Debug của OpenCore để đạt hiệu quả cao nhất)
 * **SysReport**: NO
-  * Helpful for debugging such as dumping ACPI tables
-  * Note that this is limited to DEBUG versions of OpenCore
+  * Hữu ích cho việc gỡ lỗi, ví dụ như trích xuất bảng ACPI.
+  * Ghi nhớ rằng tính năng này được giới hạn chỉ chạy trên phiên bản DEBUG của OpenCore
 * **Target**: `67`
-  * Shows more debug information, requires debug version of OpenCore
+  * Hiển thị nhiều thông tin, báo cáo chi tiết để gỡ lỗi (cần bản Debug của OpenCore để đạt hiệu quả cao nhất)
 
-These values are based of those calculated in [OpenCore debugging](../troubleshooting/debug.md)
+Những giá trị này dựa trên những giá trị được tính toán sẵn trong trang [Gỡ lỗi OpenCore](../troubleshooting/debug.md)
 
 :::
 
-### Security
+### Phần Security (bảo mật)
 
-::: tip Info
+::: tip CHI TIẾT
 
-Security is pretty self-explanatory, **do not skip**. We'll be changing the following:
+Phần bảo mật là một trong những phần cực kỳ quan trọng, **cấm bỏ qua nha**. Mình sẽ chỉnh mấy mục sau:
 
-| Quirk | Enabled | Comment |
+| Quirk (Cài đặt chuyên sâu) | Enabled (Có kích hoạt hay không) | Comment (Ghi chú) |
 | :--- | :--- | :--- |
 | AllowSetDefault | YES | |
 | BlacklistAppleUpdate | YES | |
 | ScanPolicy | 0 | |
-| SecureBootModel | Default | Leave this as `Default` for OpenCore to automatically set the correct value corresponding to your SMBIOS. The next page goes into more detail about this setting. |
-| Vault | Optional | This is a word, it is not optional to omit this setting. You will regret it if you don't set it to Optional, note that it is case-sensitive |
+| SecureBootModel | Default | Cứ để giá trị là `Default` để OpenCore tự động thiết lập giá trị chính xác tương ứng với SMBIOS của bạn. Trang tiếp theo sẽ trình bày chi tiết hơn về cách thiết lập tính năng này |
+| Vault | Optional | Đây là một cài đặt dạng "từ khóa", hông phải là "tùy chọn" muốn điền hay không điền cũng được đâu. Hông điền đúng `Optional` là hông boot được đâu đó, lưu ý rằng nó phân biệt chữ hoa chữ thường |
 
 :::
 
-::: details More in-depth Info
+::: details Thông tin chuyên sâu hơn
 
 * **AllowSetDefault**: YES
-  * Allow `CTRL+Enter` and `CTRL+Index` to set default boot device in the picker
+  * Cho phép bạn nhấn tổ hợp phím `CTRL+Enter` hoặc `CTRL+Index` để chọn ổ cứng boot mặc định ngay màn hình chọn hệ điều hành.
 * **ApECID**: 0
-  * Used for netting personalized secure-boot identifiers, currently this quirk is unreliable due to a bug in the macOS installer so we highly encourage you to leave this as default.
+  * Chức năng này sử dụng để trích xuất mã định danh khởi động an toàn của riêng máy bạn, hiện tại không nên sử dụng do 1 lỗi bug có trong trình cài đặt macOS, vì vậy mình đặc biệt khuyến khích bạn nên để nguyên cài đặt mặc định.
 * **AuthRestart**: NO
-  * Enables Authenticated restart for FileVault 2 so password is not required on reboot. Can be considered a security risk so optional
+  * Cho phép khởi động lại FileVault 2 có sẵn xác thực, do đó bạn không cần nhập mật khẩu máy khi khởi động lại. Tính năng này có thể coi là một rủi ro bảo mật nên tùy theo bạn có muốn sử dụng hay không.
 * **BlacklistAppleUpdate**: YES
-  * Used for blocking firmware updates, used as extra level of protection as macOS Big Sur no longer uses `run-efi-updater` variable
+  * Mở cài đặt này để ngăn chặn macOS cập nhật firmware (vi chương trình) trên máy tính không phải của Apple, như một lớp bảo vệ bổ sung vì macOS Big Sur không còn sử dụng biến `run-efi-updater` nữa. macOS có xu hướng cập nhật firmware của máy lên bản mới được đi kèm trong bộ cài, với máy tính không mang nhãn hiệu của Apple đây là 1 tính năng rất là tai hại, có thể gây lỗi trong quá trình cài đặt hoặc thậm chí biến máy thành cục gạch.
 
 * **DmgLoading**: Signed
-  * Ensures only signed DMGs load
+  * Bảo đảm chỉ có file DMG đã được ký số từ Apple mới được khởi động
 * **ExposeSensitiveData**: `6`
-  * Shows more debug information, requires debug version of OpenCore
+  * Hiển thị nhiều thông tin, báo cáo chi tiết để gỡ lỗi (cần bản Debug của OpenCore để đạt hiệu quả cao nhất)
 * **Vault**: `Optional`
-  * We won't be dealing vaulting so we can ignore, **you won't boot with this set to Secure**
-  * This is a word, it is not optional to omit this setting. You will regret it if you don't set it to `Optional`, note that it is case-sensitive
+  * Tạm thời chúng ta chưa cần sử dụng tính năng két sắt nên bỏ qua cài đặt này, **máy sẽ không boot được nếu bạn chưa thiết lập những thành phần cần thiết mà cài đặt giá trị là Secure**
+  * Đây là một cài đặt dạng "từ khóa", hông phải là "tùy chọn" muốn điền hay không điền cũng được đâu. Hông điền đúng `Optional` là hông boot được đâu đó, lưu ý rằng nó phân biệt chữ hoa chữ thường
 * **ScanPolicy**: `0`
-  * `0` allows you to see all drives available, please refer to [Security](https://dortania.github.io/OpenCore-Post-Install/universal/security.html) section for further details. **Will not boot USB devices with this set to default**
+  * Giá trị `0` cho phép hiện hình toàn bộ ổ đĩa có hệ điều hành, vui lòng tham khảo mục [Bảo mật](https://dortania.github.io/OpenCore-Post-Install/universal/security.html) để biết thêm chi tiết. **Bạn sẽ không boot được vào bộ cài USB nếu để cài đặt mặc định của file sample (là 1 giá trị khác)**
 * **SecureBootModel**: Default
-  * Controls Apple's secure boot functionality in macOS, please refer to [Security](https://dortania.github.io/OpenCore-Post-Install/universal/security.html) section for further details.
-  * Note: Users may find upgrading OpenCore on an already installed system can result in early boot failures. To resolve this, see here: [Stuck on OCB: LoadImage failed - Security Violation](/troubleshooting/extended/kernel-issues.md#stuck-on-ocb-loadimage-failed-security-violation)
+  * Quản lý tính năng Secure Boot (khởi động an toàn) của Apple trên macOS, vui lòng tham khảo mục [Bảo mật](https://dortania.github.io/OpenCore-Post-Install/universal/security.html) để biết thêm chi tiết. Lưu ý với bạn đọc đang xài card NVIDIA mà cần cài Web Driver để chạy được, bạn vui lòng thiết lập giá trị là Disabled để có thể cài đặt Web Driver nha. 
+  * Lưu ý: Bạn đọc khi nâng cấp OpenCore lên phiên bản mới khi macOS đã được cài đặt, trong một số trường hợp hy hữu có thể dẫn tới lỗi khởi động sớm khi cài đặt trên đang được mở. Để khắc phục, bạn đọc tại đây: [Bị treo ở OCB: LoadImage failed - Security Violation (Lỗi bảo mật khi nạp file khởi động)](/troubleshooting/extended/kernel-issues.md##bi-treo-o-ocb-loadimage-failed-security-violation-loi-bao-mat-khi-nap-file-khoi-đong)
 
 :::
 
-### Serial
+### Mục Serial (Cấu hình cổng nối tiếp)
 
-Used for serial debugging (Leave everything as default).
+Sử dụng để gỡ lỗi qua cổng nối tiếp (Cứ để mặc định).
 
-### Tools
+### Mục Tools (Bổ sung, quản lý những bộ công cụ riêng của OpenCore)
 
-Used for running OC debugging tools like the shell, ProperTree's snapshot function will add these for you.
+Bạn sẽ cài đặt mục này để có thể sử dụng mấy cái công cụ của OC để gỡ lỗi như Shell. Nếu bạn xài tính năng Snapshot của ProperTree, nó sẽ tự thêm mấy cái này vô cho bạn.
 
-### Entries
+### Mục Entries (Bổ sung những đường dẫn khởi động ngoại lai)
 
-Used for specifying irregular boot paths that can't be found naturally with OpenCore.
+Sử dụng để thêm thủ công mấy cái đường dẫn boot "lạ quẻ" mà OpenCore hông tự tìm thấy được. Thường thì mình hông cần đụng tới.
 
-Won't be covered here, see 8.6 of [Configuration.pdf](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Configuration.pdf) for more info
+Sẽ không hướng dẫn chi tiết tại đây, bạn có nhu cầu vui lòng đọc mục 8.6 của tệp [Configuration.pdf](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Configuration.pdf) để biết thêm chi tiết. 
 
-## NVRAM
+## Phần NVRAM (Chỉ định các cài đặt quan trọng để macOS có thể khởi động)
 
 ![NVRAM](../images/config/config-HEDT/broadwell-e/nvram.png)
 
-### Add
+### Mục Add (Bổ sung thuộc tính NVRAM)
 
 ::: tip 4D1EDE05-38C7-4A6A-9CC6-4BCCA8B38C14
 
-Used for OpenCore's UI scaling, default will work for us. See in-depth section for more info
+Xài cái này để chỉnh độ giãn nở giao diện (UI scaling) của OpenCore. Để mặc định là tốt rồi. Xem phần chi tiết bên dưới để biết thêm nha.
 
 :::
 
-::: details More in-depth Info
+::: details Thông tin chuyên sâu hơn
 
-Booter Path, mainly used for UI modification
+Đường dẫn Booter, bạn sẽ xài cái này để tùy biến giao diện lúc boot:
 
-* **DefaultBackgroundColor**: Background color used by boot.efi
-  * `00000000`: Syrah Black
-  * `BFBFBF00`: Light Gray
+* **DefaultBackgroundColor**: Quyết định màu nền khởi động mà file boot.efi sẽ sử dụng.
+  * `00000000`: Màu đen (mặc định)
+  * `BFBFBF00`: Màu xám nhạt (giống những con Mac được sản xuất từ năm 2014 trở về trước)
 
 :::
 
 ::: tip 4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102
 
-OpenCore's NVRAM GUID, mainly relevant for RTCMemoryFixup users
+Đây là mã GUID của NVRAM trong OpenCore, cái này sẽ quan trọng cho mấy bạn cần tới RTCMemoryFixup.
 
 :::
 
-::: details More in-depth Info
+::: details Thông tin chuyên sâu hơn
 
 * **rtc-blacklist**: <>
-  * To be used in conjunction with RTCMemoryFixup, see here for more info: [Fixing RTC write issues](https://dortania.github.io/OpenCore-Post-Install/misc/rtc.html#finding-our-bad-rtc-region)
-  * Most users can ignore this section
+  * Sử dụng kết hợp với kext RTCMemoryFixup, đọc tại đây để biết thêm thông tin: [Sửa lỗi RTC](https://dortania.github.io/OpenCore-Post-Install/misc/rtc.html#finding-our-bad-rtc-region)
+  * Đa số anh em mình cứ ngó lơ phần này cũng hông sao
 
 :::
 
 ::: tip 7C436110-AB2A-4BBB-A880-FE41995C9F82
 
-System Integrity Protection bitmask
+Mã bitmask cho tính năng Bảo vệ toàn vẹn hệ thống (SIP)
 
-* **General Purpose boot-args**:
+* **Những cái tham số khởi động (boot-args) thông dụng**:
 
-| boot-args | Description |
+| boot-args (Tham số khởi động) | Description (Mô tả) |
 | :--- | :--- |
-| **-v** | This enables verbose mode, which shows all the behind-the-scenes text that scrolls by as you're booting instead of the Apple logo and progress bar. It's invaluable to any Hackintosher, as it gives you an inside look at the boot process, and can help you identify issues, problem kexts, etc. |
-| **debug=0x100** | This disables macOS's watchdog which helps prevents a reboot on a kernel panic. That way you can *hopefully* glean some useful info and follow the breadcrumbs to get past the issues. |
-| **keepsyms=1** | This is a companion setting to debug=0x100 that tells the OS to also print the symbols on a kernel panic. That can give some more helpful insight as to what's causing the panic itself. |
-| **npci=0x2000** | This disables some PCI debugging related to `kIOPCIConfiguratorPFM64`, alternative is `npci=0x3000` which disables debugging related to `gIOPCITunnelledKey` in addition. Required for when getting stuck on `PCI Start Configuration` as there are IRQ conflicts relating to your PCI lanes. [Source](https://opensource.apple.com/source/IOPCIFamily/IOPCIFamily-370.0.2/IOPCIBridge.cpp.auto.html) |
-| **alcid=1** | Used for setting layout-id for AppleALC, see [supported codecs](https://github.com/acidanthera/applealc/wiki/supported-codecs) to figure out which layout to use for your specific system. More info on this is covered in the [Post-Install Page](https://dortania.github.io/OpenCore-Post-Install/) |
+| **-v** | Kích hoạt chế độ chi tiết (Verbose). Nó sẽ hiện mấy dòng chữ chạy "vèo vèo" thay vì cái logo Táo và thanh tiến trình. Đây là món "bảo bối" của dân Hackintosh để nhìn thấu bên trong quá trình boot, giúp bắt bệnh kext nào đang gây lỗi. |
+| **debug=0x100** | Vô hiệu hóa tính năng "chó canh cổng" (watchdog) của macOS để máy hông tự khởi động lại khi bị sập (kernel panic). Nhờ vậy bạn có thể *vớt vát* được ít thông tin lỗi để tìm đường mà sửa. Lưu ý rằng nó khác với hệ thống watchdog của UEFI nha. |
+| **keepsyms=1** | "Cặp bài trùng" với debug=0x100, lệnh cho hệ điều hành in luôn chi tiết lỗi khi sập máy (thay vì hiện những mã HEX vô nghĩa). Cái này giúp bạn soi kỹ hơn nguyên nhân gây hệ thống bị "đột tử". |
+| **npci=0x2000** | Lệnh này vô hiệu hóa một số tiến trình gỡ lỗi (debugging) PCI liên quan đến `kIOPCIConfiguratorPFM64`, một lựa chọn thay thế khác là `npci=0x3000` lệnh này sẽ vô hiệu hóa thêm cả phần gỡ lỗi liên quan đến `gIOPCITunnelledKey`. Bắt buộc sử dụng khi máy bạn bị kẹt ở dòng chữ `PCI Start Configuration`, nguyên nhân thường là do xung đột IRQ liên quan đến các luồng dữ liệu PCI của bạn. [Nguồn](https://opensource.apple.com/source/IOPCIFamily/IOPCIFamily-370.0.2/IOPCIBridge.cpp.auto.html) |
+| **alcid=1** | Xài để thiết lập layout-id cho kext âm thanh AppleALC, đọc thêm tại [Những codec âm thanh được hỗ trợ](https://github.com/acidanthera/applealc/wiki/supported-codecs) để xem máy mình xài layout nào cho chuẩn nha. Thông tin chi tiết hơn về vấn đề này được đề cập trong phần sau. [Trang sau khi cài đặt OpenCore](https://dortania.github.io/OpenCore-Post-Install/) |
 
-* **GPU-Specific boot-args**:
+* **Tham số khởi động dành riêng cho những dòng card màn hình cụ thể**:
 
-| boot-args | Description |
+| boot-args (Tham số khởi động) | Description (Mô tả) |
 | :--- | :--- |
-| **agdpmod=pikera** | Used for disabling board ID checks on some Navi GPUs (RX 5000 & 6000 series), without this you'll get a black screen. **Don't use if you don't have Navi** (ie. Polaris and Vega cards shouldn't use this) |
-| **-radcodec** | Used for allowing officially unsupported AMD GPUs (spoofed) to use the Hardware Video Encoder |
-| **radpg=15** | Used for disabling some power-gating modes, helpful for properly initializing AMD Cape Verde based GPUs |
-| **unfairgva=1** | Used for fixing hardware DRM support on supported AMD GPUs |
-| **nvda_drv_vrl=1** | Used for enabling NVIDIA's Web Drivers on Maxwell and Pascal cards in macOS Sierra and High Sierra |
+| **agdpmod=pikera** | Sử dụng để vô hiệu hóa việc kiểm tra ID bo mạch trên một số dòng card màn hình kiến trúc Navi của AMD (dòng RX 5000 & 6000), nếu bạn xài 1 trong 2 dòng card trên thì nên bổ sung nếu không máy tính sẽ bị lỗi đen màn hình sau khi khởi động. **Không sử dụng boot-args này nếu không phải card Navi** (VD: card màn hình kiến trúc Polaris hoặc Vega không cần xài) |
+| **-radcodec** | Bạn xài tham số này để cho phép các GPU AMD không được hỗ trợ chính thức (phải bơm thông tin giả lập để có thể chạy) có khả năng sử dụng Bộ mã hóa video phần cứng (Hardware Video Encoder) |
+| **radpg=15** | Xài cái này để vô hiệu hóa một số chế độ tiết kiệm điện không tương tích với macOS, cần thiết để khởi tạo thành công dòng card AMD dựa trên kiến ​​trúc Cape Verde. |
+| **unfairgva=1** | Sử dụng để khắc phục sự cố DRM phần cứng trên các GPU AMD được hỗ trợ. |
+| **nvda_drv_vrl=1** | Xài cái này để kích hoạt NVIDIA Web Drivers trên card màn hình kiến trúc Maxwell và Pascal của NVIDIA trong macOS Sierra và High Sierra |
 
 * **csr-active-config**: `00000000`
-  * Settings for 'System Integrity Protection' (SIP). It is generally recommended to change this with `csrutil` via the recovery partition.
-  * csr-active-config by default is set to `00000000` which enables System Integrity Protection. You can choose a number of different values but overall we recommend keeping this enabled for best security practices. More info can be found in our troubleshooting page: [Disabling SIP](../troubleshooting/extended/post-issues.md#disabling-sip)
+  * Thiết lập cho tính năng 'Bảo vệ toàn vẹn hệ thống' (SIP). Bình thường mình khuyên nên chỉnh cái này bằng lệnh `csrutil` trong chế độ Recovery của macOS thì hay hơn.
+  * Giá trị mặc định của csr-active-config là `00000000`, có nghĩa là đang kích hoạt System Integrity Protection. Bạn có thể đổi giá trị khác nhưng mình khuyên nên để nguyên vậy cho nó bảo mật. Cần tắt thì đọc ở đây nha: [Vô hiệu hóa SIP](../troubleshooting/extended/post-issues.md#vo-hieu-hoa-sip)
 
 * **run-efi-updater**: `No`
-  * This is used to prevent Apple's firmware update packages from installing and breaking boot order; this is important as these firmware updates (meant for Macs) will not work.
+  * Ngăn Apple cài mấy bản cập nhật firmware "chỉ dành cho máy Mac thiệt" làm lỗi thứ tự khởi động. Cái này quan trọng vì mấy cái bản cập nhật đó chỉ dành cho máy Mac, máy mình cài vô không chừng đi "bán muối" luôn á.
 
 * **prev-lang:kbd**: <>
-  * Needed for non-latin keyboards in the format of `lang-COUNTRY:keyboard`, recommended to keep blank though you can specify it(**Default in Sample config is Russian**):
-  * American: `en-US:0`(`656e2d55533a30` in HEX)
-  * Full list can be found in [AppleKeyboardLayouts.txt](https://github.com/acidanthera/OpenCorePkg/blob/master/Utilities/AppleKeyboardLayouts/AppleKeyboardLayouts.txt)
-  * Hint: `prev-lang:kbd` can be changed into a String so you can input `en-US:0` directly instead of converting to HEX
-  * Hint 2: `prev-lang:kbd` can be set to a blank variable (eg. `<>`) which will force the Language Picker to appear instead at first boot up.
+  * Dùng cho bàn phím hông phải hệ chữ Latin, cài đặt theo định dạng `lang-COUNTRY:keyboard`, nên để trống nếu có thể, tuy nhiên bạn cũng có thể cài đặt loại bàn phím mặc định. (**Mặc định trong tệp Sample là tiếng Nga nên bạn cứ để trống cho lành**):
+  * Bàn phím chuẩn Hoa Kỳ: `en-US:0`(tức là giá trị `656e2d55533a30` trong mã HEX)
+  * Danh sách đầy đủ bạn có thể tìm thấy tại đây: [AppleKeyboardLayouts.txt](https://github.com/acidanthera/OpenCorePkg/blob/master/Utilities/AppleKeyboardLayouts/AppleKeyboardLayouts.txt)
+  * Mẹo số 1: Bạn có thể đổi kiểu của `prev-lang:kbd` sang kiểu dữ liệu String (dữ liệu chuỗi) để có thể gõ trực tiếp `en-US:0` thay vì mắc công chuyển sang mã HEX
+  * Mẹo số 2: Nếu bạn để trống mục `prev-lang:kbd` (VD: `<>`) macOS sẽ hiện cái bảng chọn ngôn ngữ ngay trong lần boot đầu tiên.
 
-| Key | Type | Value |
+| Khóa (Key) | Loại (Type) | Mô tả (Description) |
 | :--- | :--- | :--- |
 | prev-lang:kbd | String | en-US:0 |
 
 :::
 
-### Delete
+### Mục Delete (loại trừ)
 
-::: tip Info
+::: tip THÔNG TIN
 
-Forcibly rewrites NVRAM variables, do note that `Add` **will not overwrite** values already present in NVRAM so values like `boot-args` should be left alone. Due to NVRAM issues on X99, we'll be changing the following:
+Xài để ép hệ thống viết lại các biến NVRAM. Lưu ý là mục `Add` **sẽ hông ghi đè** lên những giá trị đã có sẵn, nên mấy thứ như `boot-args` bạn đừng đụng vô đây. Do các vấn đề liên quan đến NVRAM trên dòng X99, chúng ta sẽ thực hiện thay đổi những mục sau đây:
 
-| Quirk | Enabled |
+| Quirk (Cài đặt chuyên sâu) | Enabled (Có kích hoạt hay không) |
 | :--- | :--- |
 | LegacyOverwrite | YES |
 | WriteFlash | NO |
 
 :::
 
-::: details More in-depth Info
+::: details Thông tin chuyên sâu hơn
 
 * **LegacyOverwrite**: YES
-  * Permits overwriting firmware variables from nvram.plist, only needed for systems without native NVRAM like X99
+  * Cho phép ghi đè các biến phần mềm (firmware variables) từ file nvram.plist. Cái này chỉ cần thiết cho những hệ thống hông có NVRAM gốc (native NVRAM) hoạt động ổn định, ví dụ như dòng X99.
 
 * **LegacySchema**
-  * Used for assigning NVRAM variables, used with `OpenVariableRuntimeDxe.efi`. Only needed for systems without native NVRAM
+  * Sử dụng để gán các biến NVRAM, đi kèm với `OpenVariableRuntimeDxe.efi`. Chỉ dành cho mấy máy hông có NVRAM tương tích (native).
 
 * **WriteFlash**: NO
-  * Enables writing to flash memory for all added variables, not compatible with emulated NVRAM
+  * Cho phép ghi vào bộ nhớ flash cho tất cả các biến đã thêm. Tuy nhiên, tính năng này hông tương thích với NVRAM giả lập (emulated NVRAM).
 
 :::
 
-## PlatformInfo
+## Phần PlatformInfo (Bổ sung thông tin giả lập máy Mac, chọn SMBIOS phù hợp) 
 
 ![PlatformInfo](../images/config/config-universal/iMacPro-smbios.png)
 
-::: tip Info
+::: tip Thông tin
 
-For setting up the SMBIOS info, we'll use CorpNewt's [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) application.
+Để thiết lập thông số SMBIOS, anh em mình sẽ xài một app của lập trình viên tài ba CorpNewt có tên là [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS).
 
-For this Broadwell-E example, we'll choose the iMacPro1,1 SMBIOS.
+Lấy ví dụ cho đời Broadwell-E, mình sẽ chọn SMBIOS iMacPro1,1.
 
-Run GenSMBIOS, pick option 1 for downloading MacSerial and Option 3 for selecting out SMBIOS.  This will give us an output similar to the following:
+Mở GenSMBIOS lên, chọn số 1 để tải MacSerial và số 3 để chọn SMBIOS. Bạn sẽ nhận được kết quả kiểu như vầy:
 
 ```sh
   #######################################################
@@ -567,200 +576,204 @@ Board Serial: C029269024NJG36CB
 SmUUID:       DEA17B2D-2F9F-4955-B266-A74C47678AD3
 ```
 
-The `Type` part gets copied to Generic -> SystemProductName.
+Copy cái `Type` bỏ vô mục Generic -> SystemProductName.
 
-The `Serial` part gets copied to Generic -> SystemSerialNumber.
+Copy cái `Serial` bỏ vô mục Generic -> SystemSerialNumber.
 
-The `Board Serial` part gets copied to Generic -> MLB.
+Copy cái `Board Serial` bỏ vô mục Generic -> MLB.
 
-The `SmUUID` part gets copied to Generic -> SystemUUID.
+Copy cái `SmUUID` bỏ vô mục Generic -> SystemUUID.
 
-We set Generic -> ROM to either an Apple ROM (dumped from a real Mac), your NIC MAC address, or any random MAC address (could be just 6 random bytes, for this guide we'll use `11223300 0000`. After install follow the [Fixing iServices](https://dortania.github.io/OpenCore-Post-Install/universal/iservices.html) page on how to find your real MAC Address)
+Với phần Generic -> ROM, bạn có thể lấy số ROM của máy Mac xịn, hoặc lấy địa chỉ MAC của card mạng máy mình, hay quất đại một dãy số ngẫu nhiên nào đó (miễn là 6 byte). Trong bài này mình sẽ sử dụng `11223300 0000`. Cài xong rồi thì qua trang [Sửa lỗi iServices](https://dortania.github.io/OpenCore-Post-Install/universal/iservices.html) để tìm địa chỉ MAC thật nha
 
-**Reminder that you need an invalid serial! When inputting your serial number in [Apple's Check Coverage Page](https://checkcoverage.apple.com), you should get a message such as "Unable to check coverage for this serial number."**
+**Nhớ kỹ: Bạn cần số Serial không hợp lệ! Nghĩa là khi gõ Serial vô trong [trang kiểm tra của Apple](https://checkcoverage.apple.com), nó phải báo là: "Unable to check coverage for this serial number." (Không thể kiểm tra thông tin bảo hành của số sê-ri này) thì mới chuẩn bài nha.**
 
 **Automatic**: YES
 
-* Generates PlatformInfo based on Generic section instead of DataHub, NVRAM, and SMBIOS sections
+* Nó sẽ tự tạo PlatformInfo dựa trên mục Generic thay vì mấy mục DataHub, NVRAM hay SMBIOS lẻ tẻ.
 
 :::
 
-### Generic
+### Mục Generic (Cài đặt cách giả lập máy Mac)
 
-::: details More in-depth Info
+::: details Thông tin chuyên sâu hơn
 
 * **AdviseFeatures**: NO
-  * Used for when the EFI partition isn't first on the Windows drive
+  * Bạn mở cài đặt này khi phân vùng EFI không phải là phân vùng đầu tiên trong ổ cứng (cài Windows rất hay bị)
 
 * **MaxBIOSVersion**: NO
-  * Sets BIOS version to Max to avoid firmware updates in Big Sur+, mainly applicable for genuine Macs.
+  * Đánh giả số phiên bản BIOS lên phiên bản mới nhất để né mấy bản update firmware khi cài đặt Big Sur+. Chỉ xài cài đặt này trên máy Mac thiệt.
 
 * **ProcessorType**: `0`
-  * Set to `0` for automatic type detection, however this value can be overridden if desired. See [AppleSmBios.h](https://github.com/acidanthera/OpenCorePkg/blob/master/Include/Apple/IndustryStandard/AppleSmBios.h) for possible values
+  * Đặt giá trị là `0` để nó tự nhận diện loại CPU, tuy nhiên bạn cũng có thể độ chế tên CPU nếu đổi giá trị này. Đọc thêm [AppleSmBios.h](https://github.com/acidanthera/OpenCorePkg/blob/master/Include/Apple/IndustryStandard/AppleSmBios.h) để biết bạn có thể chọn những giá trị nào
 
 * **SpoofVendor**: YES
-  * Swaps vendor field for Acidanthera, generally not safe to use Apple as a vendor in most case
+  * Đổi tên hãng sản xuất thành Acidanthera. Đừng dại mà để là Apple nha, dễ lỗi lắm. 
 
 * **SystemMemoryStatus**: Auto
-  * Sets whether memory is soldered or not in SMBIOS info, purely cosmetic and so we recommend `Auto`
+  * Khai báo RAM là loại hàn chết hay có thể tháo rời. Cái này để cho đẹp thôi nên cứ để `Auto`
 
 * **UpdateDataHub**: YES
-  * Update Data Hub fields
+  * Cho phép cập nhật trường thông tin Data Hub
 
 * **UpdateNVRAM**: YES
-  * Update NVRAM fields
+  * Cho phép cập nhật trường thông tin NVRAM 
 
 * **UpdateSMBIOS**: YES
-  * Updates SMBIOS fields
+  * Cho phép cập nhật trường thông tin SMBIOS 
 
 * **UpdateSMBIOSMode**: Create
-  * Replace the tables with newly allocated EfiReservedMemoryType, use `Custom` on Dell laptops requiring `CustomSMBIOSGuid` quirk
-  * Setting to `Custom` with `CustomSMBIOSGuid` quirk enabled can also disable SMBIOS injection into "non-Apple" OSes however we do not endorse this method as it breaks Bootcamp compatibility. Use at your own risk
+  * Thay thế các bảng thông tin bằng bộ nhớ EfiReservedMemoryType mới. Nếu bạn cần cài đặt `Custom` trên máy Dell thì nhớ là phải mở quirk `CustomSMBIOSGuid` nha
+  * Lưu ý: Nếu để `Custom` cùng với quirk `CustomSMBIOSGuid` có thể chặn hông cho "bơm" SMBIOS vào các hệ điều hành hông phải của Apple, tuy nhiên tụi mình hông khuyến khích vì nó sẽ làm hư tính năng Bootcamp. Cân nhắc trước khi sử dụng nha!
 
 :::
 
-## UEFI
+## Phần UEFI (quản lý các driver, bổ sung thêm tính năng hoặc điều chỉnh cần thiết liên quan tới firmware)
 
 ![UEFI](../images/config/config-universal/aptio-iv-uefi.png)
 
 **ConnectDrivers**: YES
 
-* Forces .efi drivers, change to NO will automatically connect added UEFI drivers. This can make booting slightly faster, but not all drivers connect themselves. E.g. certain file system drivers may not load.
+* Cài đặt này dùng để ép hệ thống nạp các driver có đuôi .efi. Nếu bạn chuyển sang NO, OpenCore sẽ tự động kết nối các driver UEFI đã thêm vào. Việc này có thể giúp máy boot nhanh hơn một xíu, nhưng không phải driver nào cũng tự kết nối được. Ví dụ: một số driver định dạng ổ cứng (file system) có thể sẽ hông nạp được đâu nha.
 
-### Drivers
+### Mục Drivers (Quản lý, bổ sung driver của firmware)
 
-Add your .efi drivers here.
+Bạn hãy thêm các file driver .efi của mình vào đây.
 
-Only drivers present here should be:
+Những driver trước tiên nên có ở đây là:
 
 * HfsPlus.efi
 * OpenRuntime.efi
 
-::: details More in-depth Info
+::: details Thông tin chuyên sâu hơn
 
-| Key | Type | Description |
+| Khóa (Key) | Loại (Type) | Mô tả (Description) |
 | :--- | :--- | :--- |
-| Path | String | Path of the file from `OC/Drivers` directory |
-| LoadEarly | Boolean | Load the driver early before NVRAM setup, should only be enabled for `OpenRuntime.efi` and `OpenVariableRuntimeDxe.efi` if using legacy NVRAM |
-| Arguments | String | Some drivers accept additional arguments which are specified here. |
+| Path | String | Đường dẫn của file tính từ thư mục `OC/Drivers` |
+| LoadEarly | Boolean | Nạp driver sớm trước khi thiết lập NVRAM. Chỉ nên kích hoạt cho `OpenRuntime.efi` và `OpenVariableRuntimeDxe.efi` nếu bạn đang xài NVRAM giả lập (legacy). |
+| Arguments | String | Một số driver cho phép thêm các tham số phụ, bạn sẽ điền ở đây. |
 
 :::
 
-### APFS
+### Mục APFS (Cài đặt riêng cho ổ cứng APFS)
 
-By default, OpenCore only loads APFS drivers from macOS Big Sur and newer. If you are booting macOS Catalina or earlier, you may need to set a new minimum version/date.
-Not setting this can result in OpenCore not finding your macOS partition!
+Mặc định, OpenCore chỉ nạp driver APFS từ bản macOS Big Sur trở lên. Nếu bạn đang boot macOS Catalina hoặc cũ hơn, bạn cần phải chỉ định phiên bản/ngày/tháng phát hành tối thiểu của APFS (Min version/date).
+Nếu hông chỉnh cái này, OpenCore có thể không tìm thấy phân vùng bạn đã cài macOS đâu đó!
 
-macOS Sierra and earlier use HFS instead of APFS. You can skip this section if booting older versions of macOS.
+Với macOS Sierra và những hệ điều hành cũ hơn sử dụng HFS thay vì APFS. Bạn có thể bỏ qua phần này nếu định cài mấy bản macOS "đồ cổ" đó.
 
-::: tip APFS Versions
+::: tip Các phiên bản APFS
 
-Both MinVersion and MinDate need to be set if changing the minimum version.
+Bạn cần phải điền cả 2 mục MinVersion và MinDate nếu bạn muốn thay đổi phiên bản tối thiểu.
 
-| macOS Version | Min Version | Min Date |
+| Phiên bản macOS | Min Version (Phiên bản tối thiểu) | Min Date (Ngày phát hành tối thiểu) |
 | :------------ | :---------- | :------- |
 | High Sierra (`10.13.6`) | `748077008000000` | `20180621` |
 | Mojave (`10.14.6`) | `945275007000000` | `20190820` |
 | Catalina (`10.15.4`) | `1412101001000000` | `20200306` |
-| No restriction | `-1` | `-1` |
+| Không giới hạn | `-1` | `-1` |
+
+Bạn cũng có thể cài đặt giá trị là -1 để OpenCore hiển thị tất cả ổ đĩa APFS mà không cần thông qua bước kiểm tra.
 
 :::
 
-### Audio
+### Mục Audio (Âm thanh khởi động)
 
-Related to AudioDxe settings, for us we'll be ignoring(leave as default). This is unrelated to audio support in macOS.
+Phần này liên quan đến thiết lập AudioDxe (âm thanh khởi động lúc mới mở máy giống như Mac thiệt), tụi mình sẽ tạm thời bỏ qua (cứ để mặc định). Lưu ý là cái này hông liên quan gì đến việc có âm thanh bên trong macOS đâu nha.
 
-* For further use of AudioDxe and the Audio section, please see the Post Install page: [Add GUI and Boot-chime](https://dortania.github.io/OpenCore-Post-Install/)
+* Để tìm hiểu sâu hơn về cách sử dụng AudioDxe và phần Âm thanh, mời bạn đọc thêm trang Sau cài đặt: [Bổ sung GUI (giao diện OpenCore) và âm thanh khởi động](https://dortania.github.io/OpenCore-Post-Install/)
 
-### Input
+### Mục Input (Nhập liệu)
 
-Related to boot.efi keyboard passthrough used for FileVault and Hotkey support, leave everything here as default as we have no use for these quirks. See here for more details: [Security and FileVault](https://dortania.github.io/OpenCore-Post-Install/)
+Phần này liên quan đến việc sửa lỗi "bắc cầu" bàn phím cho boot.efi để có thể sử dụng FileVault và các phím tắt, Cứ để mặc định hết đi bạn, vì tụi mình hông có nhu cầu dùng tới mấy cái tùy chọn lách lỗi (quirks) ở đây đâu. Xem thêm chi tiết tại đây nha: [Bảo mật và FileVault](https://dortania.github.io/OpenCore-Post-Install/)
 
-### Output
+### Mục Output (Xuất hình)
 
-Relating to OpenCore's visual output, leave everything here as default as we have no use for these quirks.
+Liên quan đến cách OpenCore hiển thị hình ảnh. Cứ để mặc định hết đi bạn, vì tụi mình hông cần dùng tới mấy cái "cài đặt chuyên sâu" này đâu.
 
-::: details More in-depth Info
+::: details Thông tin chuyên sâu hơn
 
-| Output | Value | Comment |
+| Output (Đầu ra) | Value (Giá trị) | Comment (Hướng dẫn) |
 | :--- | :--- | :--- |
-| UIScale | `0` | `0` will automatically set based on resolution<br/>`-1` will leave it unchanged<br/>`1` for 1x scaling, for normal displays<br/>`2` for 2x scaling, for HiDPI displays |
+| UIScale | `0` | Giá trị `0` tự động nhận diện dựa trên độ phân giải.<br/>Giá trị `-1` giữ nguyên độ phân giải không đổi.<br/> Giá trị `1` cho tỉ lệ phóng to 1x cho màn hình thường.<br/>Giá trị `2` cho tỉ lệ phóng to 2x cho màn hình HiDPI |
 
 :::
 
-### ProtocolOverrides
+### Mục ProtocolOverrides (Ghi đè giao thức)
 
-Mainly relevant for Virtual machines, legacy macs and FileVault users. See here for more details: [Security and FileVault](https://dortania.github.io/OpenCore-Post-Install/)
+Phần này sẽ dành cho máy ảo, máy Mac đời cũ và những bạn có nhu cầu sử dụng FileVault. Xem thêm chi tiết tại đây: [Bảo mật và FileVault](https://dortania.github.io/OpenCore-Post-Install/)
 
-### Quirks
+### Mục Quirks (Cài đặt chuyên sâu)
 
-::: tip Info
-Relating to quirks with the UEFI environment, for us we'll be changing the following:
+::: tip CHI TIẾT
 
-| Quirk | Enabled | Comment |
+Phần này gồm các cài đặt chuyên sâu giúp xây dựng môi trường UEFI phù hợp với macOS. Với tụi mình thì sẽ chỉnh mấy mục sau:
+
+| Quirk (Cài đặt chuyên sâu) | Enabled (Được kích hoạt hay không) | Comment (Ghi chú) |
 | :--- | :--- | :--- |
 | IgnoreInvalidFlexRatio | YES | |
-| UnblockFsConnect | NO | Needed mainly by HP motherboards |
+| UnblockFsConnect | NO | Mở cài đặt này nếu máy bạn là máy HP |
 
 :::
 
-::: details More in-depth Info
+::: details Thông tin chuyên sâu hơn
 
 * **IgnoreInvalidFlexRatio**: YES
-  * Fix for when MSR_FLEX_RATIO (0x194) can't be disabled in the BIOS, required for all pre-Skylake based systems
+  * Sửa lỗi khi không thể tắt MSR_FLEX_RATIO (0x194) trong BIOS, bắt buộc phải mở cài đặt này trên tất cả máy tính đời trước Skylake
 
 * **DisableSecurityPolicy**: NO
-  * Disables platform security policy in firmware, recommended for buggy firmwares where disabling Secure Boot does not allow 3rd party firmware drivers to load.
-  * If running a Microsoft Surface device, recommended to enable this option
+  * Vô hiệu hóa chính sách bảo mật của nền tảng trong firmware. Khuyên dùng cho mấy cái firmware "dở chứng" mà dù đã tắt Secure Boot rồi vẫn hông cho nạp driver của bên thứ ba
+  * Nếu bạn xài máy Microsoft Surface thì nên bật cái này lên nha
 
 * **RequestBootVarRouting**: YES
-  * Redirects AptioMemoryFix from `EFI_GLOBAL_VARIABLE_GUID` to `OC_VENDOR_VARIABLE_GUID`. Needed for when firmware tries to delete boot entries and is recommended to be enabled on all systems for correct update installation, Startup Disk control panel functioning, etc.
+  * Chuyển hướng AptioMemoryFix từ `EFI_GLOBAL_VARIABLE_GUID` sang `OC_VENDOR_VARIABLE_GUID`. Giúp ngăn firmware tự ý xóa các mục khởi động. Khuyên bạn nên mở cài đặt này trên mọi hệ thống Hackintosh để việc cài đặt cập nhật phần mềm hay bảng điều chỉnh Ổ đĩa khởi động (Startup Disk) chạy chính xác.
 
 * **UnblockFsConnect**: NO
-  * Some firmware block partition handles by opening them in By Driver mode, which results in File System protocols being unable to install. Mainly relevant for HP systems when no drives are listed
+  * Một số firmware chặn các phân vùng bằng cách mở tụi nó ở chế độ "By Driver", khiến các giao thức File System của OpenCore phụ trách hông nạp được. Cài đặt này thường cần sử dụng cho máy HP khi hông thấy ổ cứng nào hiện ra trong danh sách.
 
 :::
 
-### ReservedMemory
+### Mục ReservedMemory (Bộ nhớ dự phòng)
 
-Used for exempting certain memory regions from OSes to use, mainly relevant for Sandy Bridge iGPUs or systems with faulty memory. Use of this quirk is not covered in this guide
+Sử dụng để "cấm" hệ điều hành đụng vào một số vùng nhớ nhất định. Thường dành cho iGPU đời Sandy Bridge hoặc máy bị lỗi RAM. Cách sử dụng mục này hông nằm trong phạm vi hướng dẫn này nha.
 
-## Cleaning up
+## Tổng kết
 
-And now you're ready to save and place it into your EFI under EFI/OC.
+Vậy là xong rồi đó! Giờ bạn có thể lưu file lại và chép nó vào thư mục EFI theo đường dẫn EFI/OC.
 
-For those having booting issues, please make sure to read the [Troubleshooting section](../troubleshooting/troubleshooting.md) first and if your questions are still unanswered we have plenty of resources at your disposal:
+Với những bạn gặp lỗi lúc boot, nhớ đọc kỹ [phần Khắc phục sự cố](../troubleshooting/troubleshooting.md) trước tiên. Nếu vẫn chưa tìm được câu trả lời thì tụi mình còn rất nhiều nguồn hỗ trợ khác nè:
 
 * [r/Hackintosh Subreddit](https://www.reddit.com/r/hackintosh/)
 * [r/Hackintosh Discord](https://discord.gg/2QYd7ZT)
 
-## Intel BIOS settings
+## Cài đặt BIOS chung cho nền tảng Intel
 
-* Note: Most of these options may not be present in your firmware, we recommend matching up as closely as possible but don't be too concerned if many of these options are not available in your BIOS
+* Lưu ý: Một số cài đặt có thể hông xuất hiện trong firmware máy bạn đâu. Mình khuyên bạn cứ tìm cái nào giống nhất thì chỉnh, đừng quá lo lắng nếu máy bạn thiếu nhiều mục trong đây nha.
 
-### Disable
+### Vô hiệu hóa những tính năng sau
 
-* Fast Boot
-* Secure Boot
-* Serial/COM Port
-* Parallel Port
-* VT-d (can be enabled if you set `DisableIoMapper` to YES)
-* Compatibility Support Module (CSM) (**Must be off in most cases, GPU errors/stalls like `gIO` are common when this option is enabled**)
-* Thunderbolt(For initial install, as Thunderbolt can cause issues if not setup correctly)
-* Intel SGX
-* Intel Platform Trust
-* CFG Lock (MSR 0xE2 write protection)(**This must be off, if you can't find the option then enable `AppleXcpmCfgLock` under Kernel -> Quirks. Your hack will not boot with CFG-Lock enabled**)
-  * For 10.10 and older, you'll need to enable AppleCpuPmCfgLock as well
+* Fast Boot (Khởi động nhanh)
+* Secure Boot (Khởi động an toàn)
+* Cổng Serial/COM (cổng nối tiếp)
+* Cổng Parallel (cổng song song)
+* VT-d (bạn có thể mở nó lại nếu đã cài đặt `DisableIoMapper` sang YES)
+* Compatibility Support Module (CSM) (**Bạn cần phải tắt trong đa số trường hợp, Lỗi card màn hình giống như `gIO` rất hay xảy ra nếu mở cái này**)
+* Thunderbolt (Nên TẮT trong quá trình cài đặt ban đầu, vì cổng này rất dễ gây lỗi nếu hông được vá chuẩn chỉnh ngay từ đầu)
+* Intel SGX (Tính năng bảo mật của Intel)
+* Intel Platform Trust (Tính năng bảo mật nhúng của Intel)
+* CFG Lock (Chống ghi MSR 0xE2)(**Mục này BẮT BUỘC PHẢI TẮT. Nếu bạn tìm nát cái BIOS mà hông thấy tùy chọn này đâu, thì hãy cài đặt (YES) mục `AppleCpuPmCfgLock` trong phần Kernel -> Quirks. Lưu ý kỹ nha: máy Hack của bạn sẽ không thể nào boot được nếu cái CFG-Lock này còn đang mở đó!**)
+  * Đối với macOS 10.10 trở về trước, bạn sẽ cần phải mở thêm cả mục AppleCpuPmCfgLock nữa mới đủ bộ nha
 
-### Enable
+### Kích hoạt những tính năng sau
 
-* VT-x
-* Above 4G Decoding
-  * If experiencing issues, ensure "MMIOH Base" is set to 12 TB or lower
-* Hyper-Threading
-* Execute Disable Bit
-* EHCI/XHCI Hand-off
-* OS type: Windows 8.1/10 UEFI Mode (some motherboards may require "Other OS" instead)
-* SATA Mode: AHCI
+* VT-x (Chính là tính năng mang khả năng ảo hóa)
+* Above 4G Decoding (Cho phép các thiết bị sử dụng vùng nhớ trên 4GB, sẽ giải thích chi tiết hơn ở phần sửa KASLR)
+  * Nếu bạn gặp sự cố, hãy đảm bảo rằng mục "MMIOH Base" (trong BIOS) đã được thiết lập ở mức 12 TB hoặc thấp hơn.
+* Hyper-Threading (Tính năng siêu phân luồng)
+* Execute Disable Bit (Tính năng bảo mật của CPU)
+* EHCI/XHCI Hand-off (Cho phép chuyển giao quyền quản lý cổng USB từ BIOS sang hệ điều hành)
+* OS type (lọai hệ điều hành): Windows 8.1/10 UEFI Mode (Một số bo mạch sẽ yêu cầu chọn "Other OS" là giải pháp thay thế)
+* DVMT Pre-Allocated (cấp bộ nhớ cho card màn hình onboard): 64MB hoặc lớn hơn thì càng tốt
+* SATA Mode (chế độ ổ cứng SATA): AHCI
 
-# Once done here, we need to edit a couple extra values. Head to the [Apple Secure Boot Page](../config.plist/security.md)
+# Xong xuôi hết rồi thì mình cần chỉnh thêm vài giá trị phụ nữa. Mời bạn qua [trang Khởi động An toàn của Apple](../config.plist/security.md)

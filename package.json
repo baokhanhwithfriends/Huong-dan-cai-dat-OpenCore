@@ -1,6 +1,6 @@
 {
     "name": "OpenCore-Install-Guide",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "description": "Guide to put macOS on unsupported devices",
     "main": "",
     "author": {
@@ -37,13 +37,13 @@
         "@vuepress/plugin-medium-zoom": "^1.9.9",
         "markdown-it-multimd-table": "^4.2.2",
         "markdown-link-check": "^3.11.2",
-        "markdownlint-cli": "^0.35.0",
+        "markdownlint-cli": "^0.47.0",
         "npm-check-updates": "^16.10.15",
         "run-script-os": "^1.1.6",
         "spellchecker-cli": "^6.1.1",
-        "vuepress": "^1.9.10",
+        "vuepress": "^1.8.3",
         "vuepress-plugin-fulltext-search": "^2.2.1",
-        "vuepress-theme-succinct": "^1.7.2"
+        "vuepress-theme-succinct": "^1.5.3"
     },
     "homepage": "https://dortania.github.io/OpenCore-Install-Guide/"
 }

@@ -3,7 +3,7 @@ const {
 } = require('../package')
 
 module.exports = {
-    title: 'OpenCore Install Guide',
+    title: 'Hướng dẫn cài đặt OpenCore',
     head: [
         ['meta', {
             name: 'theme-color',
@@ -22,7 +22,7 @@ module.exports = {
             href: "/styles/website.css"
         },]
     ],
-    base: '/OpenCore-Install-Guide/',
+    base: '/Huong-dan-cai-dat-OpenCore/',
 
     watch: {
         $page(newPage, oldPage) {
@@ -54,46 +54,46 @@ module.exports = {
     ],
 
     themeConfig: {
-        lastUpdated: true,
+        lastUpdated: false,
         repo: 'https://github.com/dortania/OpenCore-Install-Guide',
         editLinks: true,
-        editLinkText: 'Help us improve this page!',
+        editLinkText: 'Cùng giúp chúng mình cải thiện trang này!',
         logo: '/homepage.png',
         nav: [{
-            text: 'Dortania Guides',
+            text: 'Sách hướng dẫn từ Dortania',
             items: [{
-                text: 'Home Site',
+                text: 'Trang chủ',
                 link: 'https://dortania.github.io/'
             },
             {
-                text: 'Getting Started With ACPI',
+                text: 'Khởi đầu với ACPI',
                 link: 'https://dortania.github.io/Getting-Started-With-ACPI/'
             },
             {
-                text: 'OpenCore Post-Install',
+                text: 'Sau khi cài đặt OpenCore',
                 link: 'https://dortania.github.io/OpenCore-Post-Install/'
             },
             {
-                text: 'OpenCore Multiboot',
+                text: 'Đa khởi động OpenCore',
                 link: 'https://dortania.github.io/OpenCore-Multiboot/'
             },
             {
-                text: 'GPU Buyers Guide',
+                text: 'Hướng dẫn chọn mua card màn hình',
                 link: 'https://dortania.github.io/GPU-Buyers-Guide/'
             },
             {
-                text: 'Wireless Buyers Guide',
+                text: 'Hướng dẫn chọn mua card mạng không dây',
                 link: 'https://dortania.github.io/Wireless-Buyers-Guide/'
             },
             {
-                text: 'Anti Buyers Guide',
+                text: 'Hướng dẫn tránh mua lầm phần cứng "khắc tinh"',
                 link: 'https://dortania.github.io/Anti-Hackintosh-Buyers-Guide/'
             },
             ]
         },
         ],
         sidebar: [{
-            title: 'Introduction',
+            title: 'Phần giới thiệu',
             collapsable: false,
             sidebarDepth: 1,
             children: [
@@ -105,11 +105,11 @@ module.exports = {
             ]
         },
         {
-            title: 'USB Creation',
+            title: 'Tạo USB',
             collapsable: false,
             sidebarDepth: 2,
             children: [{
-                title: 'Creating the USB',
+                title: 'Quy trình tạo USB cài đặt',
                 collapsable: true,
                 path: '/installer-guide/',
                 sidebarDepth: 1,
@@ -121,60 +121,60 @@ module.exports = {
             },
                 '/installer-guide/opencore-efi',
                 'ktext',
-            ['https://dortania.github.io/Getting-Started-With-ACPI/', 'Getting started with ACPI'],
+            ['https://dortania.github.io/Getting-Started-With-ACPI/', 'Khởi đầu với ACPI'],
                 '/config.plist/',
             ]
         },
         {
-            title: 'Configs',
+            title: 'Thiết lập config',
             collapsable: false,
             children: [{
-                title: 'Intel Desktop config.plist',
+                title: 'Cấu hình config.plist trên máy tính bàn Intel',
                 collapsable: true,
                 sidebarDepth: 1,
                 children: [
-                    ['/config.plist/penryn', 'Penryn'],
-                    ['/config.plist/clarkdale', 'Clarkdale'],
-                    ['/config.plist/sandy-bridge', 'Sandy Bridge'],
-                    ['/config.plist/ivy-bridge', 'Ivy Bridge'],
-                    ['/config.plist/haswell', 'Haswell'],
-                    ['/config.plist/skylake', 'Skylake'],
-                    ['/config.plist/kaby-lake', 'Kaby Lake'],
-                    ['/config.plist/coffee-lake', 'Coffee Lake'],
-                    ['/config.plist/comet-lake', 'Comet Lake'],
+                    ['/config.plist/penryn', 'Kiến trúc Yonah, Conroe hoặc Penryn'],
+                    ['/config.plist/clarkdale', 'Kiến trúc Lynnfield hoặc Clarkdale'],
+                    ['/config.plist/sandy-bridge', 'Kiến trúc Sandy Bridge'],
+                    ['/config.plist/ivy-bridge', 'Kiến trúc Ivy Bridge'],
+                    ['/config.plist/haswell', 'Kiến trúc Haswell hoặc Broadwell'],
+                    ['/config.plist/skylake', 'Kiến trúc Skylake'],
+                    ['/config.plist/kaby-lake', 'Kiến trúc Kaby Lake'],
+                    ['/config.plist/coffee-lake', 'Kiến trúc Coffee Lake'],
+                    ['/config.plist/comet-lake', 'Kiến trúc Comet Lake'],
                 ]
             },
             {
-                title: 'Intel Laptop config.plist',
+                title: 'Cấu hình config.plist trên Laptop, NUC Intel',
                 collapsable: true,
                 sidebarDepth: 1,
                 children: [
-                    ['/config-laptop.plist/arrandale', 'Arrandale'],
-                    ['/config-laptop.plist/sandy-bridge', 'Sandy Bridge'],
-                    ['/config-laptop.plist/ivy-bridge', 'Ivy Bridge'],
-                    ['/config-laptop.plist/haswell', 'Haswell'],
-                    ['/config-laptop.plist/broadwell', 'Broadwell'],
-                    ['/config-laptop.plist/skylake', 'Skylake'],
-                    ['/config-laptop.plist/kaby-lake', 'Kaby Lake'],
-                    ['/config-laptop.plist/coffee-lake', 'Coffee Lake and Whiskey Lake'],
-                    ['/config-laptop.plist/coffee-lake-plus', 'Coffee Lake Plus and Comet Lake'],
-                    ['/config-laptop.plist/icelake', 'Ice Lake'],
+                    ['/config-laptop.plist/arrandale', 'Kiến trúc Clarksfield và Arrandale'],
+                    ['/config-laptop.plist/sandy-bridge', 'Kiến trúc Sandy Bridge'],
+                    ['/config-laptop.plist/ivy-bridge', 'Kiến trúc Ivy Bridge'],
+                    ['/config-laptop.plist/haswell', 'Kiến trúc Haswell'],
+                    ['/config-laptop.plist/broadwell', 'Kiến trúc Broadwell'],
+                    ['/config-laptop.plist/skylake', 'Kiến trúc Skylake'],
+                    ['/config-laptop.plist/kaby-lake', 'Kiến trúc Kaby Lake hoặc Amber Lake Y'],
+                    ['/config-laptop.plist/coffee-lake', 'Kiến trúc Coffee Lake hoặc Whiskey Lake'],
+                    ['/config-laptop.plist/coffee-lake-plus', 'Kiến trúc Coffee Lake Plus hoặc Comet Lake'],
+                    ['/config-laptop.plist/icelake', 'Kiến trúc Ice Lake'],
                 ]
             },
             {
-                title: 'Intel HEDT config.plist',
+                title: 'Cấu hình config.plist trên máy trạm (HEDT), máy chủ Intel',
                 collapsable: true,
                 sidebarDepth: 1,
                 children: [
-                    '/config-HEDT/nehalem',
-                    '/config-HEDT/ivy-bridge-e',
-                    '/config-HEDT/haswell-e',
-                    '/config-HEDT/broadwell-e',
-                    '/config-HEDT/skylake-x',
+                    ['/config-HEDT/nehalem', 'Kiến trúc Nehalem hoặc Westmere'],
+                    ['/config-HEDT/ivy-bridge-e', 'Kiến trúc Sandy hoặc Ivy Bridge-E'],
+                    ['/config-HEDT/haswell-e', 'Kiến trúc Haswell-E'],
+                    ['/config-HEDT/broadwell-e', 'Kiến trúc Broadwell-E'],
+                    ['/config-HEDT/skylake-x', 'Kiến trúc Skylake-X hoặc Cascade Lake-X/W'],
                 ]
             },
             {
-                title: 'AMD Desktop config.plist',
+                title: 'Cấu hình config.plist trên máy tính bàn AMD',
                 collapsable: true,
                 sidebarDepth: 1,
                 children: [
@@ -182,11 +182,11 @@ module.exports = {
                     '/AMD/zen',
                 ]
             },
-            ['/config.plist/security', 'Apple Secure Boot']
+            ['/config.plist/security', 'Tính năng Khởi động An toàn của Apple']
             ]
         },
         {
-            title: 'Installation',
+            title: 'Bắt đầu cài đặt',
             collapsable: false,
             children: [
                 '/installation/installation-process',
@@ -194,7 +194,7 @@ module.exports = {
             ]
         },
         {
-            title: 'Troubleshooting',
+            title: 'Khắc phục sự cố',
             collapsable: false,
             children: [
                 '/troubleshooting/troubleshooting',
@@ -216,12 +216,12 @@ module.exports = {
             ]
         },
         {
-            title: 'Post Install',
+            title: 'Sau cài đặt',
             collapsable: false,
             children: [
                 ['https://dortania.github.io/OpenCore-Post-Install/', 'Post-Install'],
                 {
-                    title: 'Universal',
+                    title: 'Khắc phục sự cố chung (Universal)',
                     collapsable: true,
                     sidebarDepth: 1,
                     children: [
@@ -237,7 +237,7 @@ module.exports = {
                     ]
                 },
                 {
-                    title: 'Laptop Specifics',
+                    title: 'Khắc phục sự cố dành riêng cho Laptop',
                     collapsable: true,
                     children: [
                         ['https://dortania.github.io/OpenCore-Post-Install/laptop-specific/battery', 'Fixing Battery Read-outs'],
@@ -245,7 +245,7 @@ module.exports = {
                     ]
                 },
                 {
-                    title: 'Cosmetics',
+                    title: 'Làm đẹp/Giao diện',
                     collapsable: true,
                     children: [
                         ['https://dortania.github.io/OpenCore-Post-Install/cosmetic/verbose', 'Fixing Resolution and Verbose'],
@@ -253,7 +253,7 @@ module.exports = {
                     ]
                 },
                 {
-                    title: 'Multiboot',
+                    title: 'Chạy nhiều hệ điều hành',
                     collapsable: true,
                     children: [
                         ['https://dortania.github.io/OpenCore-Multiboot/', 'OpenCore Multiboot'],
@@ -262,7 +262,7 @@ module.exports = {
                     ]
                 },
                 {
-                    title: 'Miscellaneous',
+                    title: 'Linh tinh lang tang',
                     collapsable: true,
                     children: [
                         ['https://dortania.github.io/OpenCore-Post-Install/misc/rtc', 'Fixing RTC'],
@@ -273,26 +273,26 @@ module.exports = {
             ]
         },
         {
-            title: 'Extras',
+            title: 'Phần phụ trợ',
             collapsable: false,
             sidebarDepth: 2,
             children: [
                 '/extras/kaslr-fix',
                 '/extras/spoof',
-                ['https://github.com/dortania/OpenCore-Install-Guide/tree/master/clover-conversion', 'Clover Conversion'],
+                ['https://github.com/dortania/OpenCore-Install-Guide/tree/master/clover-conversion', 'Chuyển đổi từ Clover'],
                 '/extras/smbios-support.md',
                 
             ]
         },
         {
-            title: 'OS Specific',
+            title: 'Cụ thể về hệ điều hành mới',
             collapsable: false,
             children: [
                 '/extras/tahoe',
             ]
         },
         {
-            title: 'Misc',
+            title: 'Lặt vặt',
             collapsable: false,
             children: [
                 'CONTRIBUTING',

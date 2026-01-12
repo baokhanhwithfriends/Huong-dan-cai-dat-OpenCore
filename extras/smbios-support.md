@@ -1,32 +1,32 @@
-# Choosing the right SMBIOS
+# Lựa chọn SMBIOS phù hợp (Choosing the right SMBIOS)
 
-When choosing the right SMBIOS for your machine, you've gotta understand that it's more than just simple CPU match up. Many things can affect how your machine works as your SMBIOS determines CPU Power management, GPU profiles, USB maps and much more.
+Khi chọn SMBIOS (System Management BIOS - Hệ thống quản lý BIOS - Chức năng chính là Định danh máy Mac) cho máy của mình, bạn cần hiểu rằng nó không chỉ đơn giản là tìm một con CPU tương đương hoặc gần giống trong cùng 1 dòng series. Rất nhiều thứ có thể bị ảnh hưởng bởi SMBIOS vì nó quyết định việc Điều phối điện năng CPU (CPU Power management), Cấu hình chạy của card màn hình (GPU profiles), Sơ đồ USB (USB maps) và nhiều thứ khác nữa. Chọn sai SMBIOS là máy chạy "cà giật" ngay!
 
-The main things to consider when selecting your SMBIOS:
+Dưới đây là những điều chính cần lưu ý khi chọn SMBIOS:
 
-* CPU Type
-  * Specifically mobile vs desktop vs server, as this can greatly affect sleep and overall system stability
-  * This also determines whether or not you can use Apple's XCPM and what profiles you get
-    * These 2 are mostly resolved with CPUFriend: [Fixing Power management](https://dortania.github.io/OpenCore-Post-Install/universal/pm.html)
-  * Note: AMD CPUs do not need to concern about this
-* GPU Type
-  * Many things are affected here, like GPU power management (AGPM), display out support (AGDP), sleep (AGDC) and much more.
-    * This is especially relevant when we look to the [Mac Mini](#mac-mini) SMBIOS that only uses mobile hardware, which doesn't match well with desktop hardware. This is the reason we highly discourage them unless used for [Intel's NUC series](https://www.intel.ca/content/www/ca/en/products/boards-kits/nuc.html) and such which are based off mobile hardware.
-    * Laptops should also pay very close attention, as Apple always assumes that when a dGPU is present for the SMBIOS, all display outs will be routed through it. This can become an issue when an Optimus laptop has its external displays wired through the iGPU instead, causing black screen issues which would require more patching.
-  * CPUs without an iGPU need to pay very close attention, as features like Quick Look and such will be broken if the SMBIOS expects an iGPU (ie. Every single iMac SMBIOS)
-    * For these situations, look closely at the iMac Pro and Mac Pro SMBIOS
-  * DRM is also tied in here as well however this is mostly resolved here: [Fixing DRM](https://dortania.github.io/OpenCore-Post-Install/universal/drm.html)
+* Loại CPU
+  * Cụ thể là Laptop, NUC (Mobile), Máy tính bàn (Desktop) và Máy chủ (Server): Cái này ảnh hưởng cực lớn đến chế độ ngủ (Sleep) có chạy đúng cách hay không và độ ổn định tổng thể của hệ thống.
+  * SMBIOS còn quyết định việc máy bạn có sử dụng được trình điều phối điện năng XCPM của Apple hay không, cũng như thiết lập các cấu hình hiệu năng đi kèm. Có nghĩa là bạn chọn sai SMBIOS (không tương tích với kiến trúc CPU) thì tính năng điều phối sẽ không hoạt động. CPU sẽ chạy liên tục 100% dẫn tới máy chạy nóng hơn, hao điện hơn và giảm tuổi thọ. Nếu bạn chọn đúng SMBIOS, máy Hackintosh sẽ chạy với hiệu năng không thua gì Windows, thậm chí còn 'ngon' hơn nhờ thuật toán tối ưu cách bơm điện cho CPU cực kỳ thông minh của Apple thay vì sử dụng cấu hình mặc định của Intel.
+    * Hai vấn đề này phần lớn đã được giải quyết bằng CPUFriend: [Sửa lỗi Điều phối điện năng](https://dortania.github.io/OpenCore-Post-Install/universal/pm.html)
+  * Lưu ý: Bạn đọc đang sử dụng CPU AMD không cần bận tâm về vấn đề này.
+* Loại card màn hình
+  * Nhiều cái bị ảnh hưởng ở đây như tính năng Điều phối điện năng GPU (AGPM), Hỗ trợ đầu ra màn hình (AGDP), Chế độ ngủ (AGDC), v.v.
+    * Rất nhiều người thích sử dụng cái SMBIOS của [Mac Mini](#mac-mini), nhưng nó vốn dùng phần cứng di động (mobile hardware), tương tự như laptop do không gian có giới hạn, không hề khớp với phần cứng của máy tính bàn. Mình cực kỳ khuyến cáo không nên sử dụng SMBIOS Mac Mini trừ khi bạn đang xài các dòng máy tính [Intel NUC](https://www.intel.ca/content/www/ca/en/products/boards-kits/nuc.html) vốn dựa trên phần cứng laptop.
+    * Đối với Laptop hãy cực kỳ chú ý, vì Apple luôn mặc định rằng nếu cấu hình SMBIOS có card màn hình rời (dGPU), tất cả các cổng xuất hình sẽ chạy qua nó. Cái này sẽ gây họa nếu bạn sử dụng laptop có Optimus mà cổng xuất hình lại nối qua iGPU (card tích hợp), sẽ gây ra lỗi đen màn hình (black screen). Bạn nên sử dụng SMBIOS chỉ có card màn hình onboard + kết hợp bản vá SSDT để tắt nguồn cái card rời không được hỗ trợ. Bạn đọc thêm ở dưới để biết thêm thông tin nha.
+  * Đối với CPU không có iGPU (card màn hình onboard), nếu SMBIOS yêu cầu phải có iGPU (như tất cả các dòng iMac thường) mà máy bạn không có, các tính năng như Xem nhanh (Quick Look) sẽ bị lỗi không xài được.
+    * Trong trường hợp này, hãy ưu tiên chọn SMBIOS iMac Pro hoặc Mac Pro.
+  * DRM: Bản quyền nội dung số cũng bị ràng buộc ở đây, nhưng phần lớn đã được khắc phục tại [Sửa lỗi DRM](https://dortania.github.io/OpenCore-Post-Install/universal/drm.html)
   
-* OS Support
-  * Mainly relevant for older hardware, as macOS may still have support for the CPU however no longer supports SMBIOS from that era
-    * Arrandale CPUs are a great example, as they still have OS support even in Big Sur (however no iGPU support past 10.13.6)
-* USB Devices
-  * Certain SMBIOS will have their own USB map which may attach to your hardware causing USB issues.
-    * See here for more info: [USB Mapping](https://dortania.github.io/OpenCore-Post-Install/usb/)
-  * Also to note, Skylake+ SMBIOS will also require a [USBX device](https://github.com/acidanthera/OpenCorePkg/tree/master/Docs/AcpiSamples/Source/SSDT-EC-USBX.dsl#L54L79) to fix USB current output
-    * See here for more info: [Fixing USB Power](https://dortania.github.io/OpenCore-Post-Install/usb/misc/power.html)
+* Hỗ trợ hệ điều hành
+  * Chủ yếu quan trọng với phần cứng cũ. macOS có thể vẫn hỗ trợ CPU của bạn nhưng lại ngừng hỗ trợ dòng SMBIOS thời đó.
+    * Ví dụ: CPU Arrandale cổ lỗ sĩ về mặt kỹ thuật vẫn chạy được Big Sur vì nó vẫn có đầy đủ driver chipset, tuy nhiên driver card màn hình onboard của nó thì đã "đắp chiếu" từ bản 10.13.6.
+* Thiết bị USB 
+  * Một số SMBIOS có sơ đồ USB (USB map) riêng, nếu macOS áp vào phần cứng của bạn có thể gây ra lỗi cổng USB (cổng USB không chạy hoặc chạy sai tốc độ).
+    * Đọc thêm tại đây để biết thêm thông tin: [Lập sơ đồ USB](https://dortania.github.io/OpenCore-Post-Install/usb/)
+  * Các SMBIOS từ đời Skylake trở lên (Skylake+) sẽ yêu cầu một [thiết bị USBX](https://github.com/acidanthera/OpenCorePkg/tree/master/Docs/AcpiSamples/Source/SSDT-EC-USBX.dsl#L54L79) để sửa lỗi đầu ra cổng USB (USB current output) không chạy đúng điện áp.
+    * Đọc thêm tại đây để biết thêm thông tin: [Sửa lỗi điều phối năng lượng cổng USB](https://dortania.github.io/OpenCore-Post-Install/usb/misc/power.html)
 
-::: details XCPM Supported SMBIOS
+::: details Danh sách SMBIOS hỗ trợ XCPM (XCPM Supported SMBIOS):
 
 | SMBIOS |
 | :--- |
@@ -40,48 +40,50 @@ The main things to consider when selecting your SMBIOS:
 
 :::
 
-## How to decide
+## Làm sao để quyết định chọn cái nào đây
 
-Generally our recommendations with SMBIOS is as follows:
+Lời khuyên chung để bạn chọn SMBIOS là:
 
-1. Find the right CPU Generation and tier as closely as possible
-2. Then match up with either iGPU only or dGPU SMBIOS
-3. Finally decide on misc things (like exact GPU and CPU)
+1. Tìm đúng Thế hệ CPU (CPU Generation) và phân khúc máy càng sát cấu hình máy bạn càng tốt. Tuy nhiên, đời hông như là mơ, sẽ có lúc CPU của bạn là một "biến thể lạ" mà Apple chưa bao giờ trang bị cho máy Mac thiệt (ví dụ điển hình là dòng Whiskey Lake) sẽ làm bạn bối rối không biết chọn cái nào. Trong trường hợp "ca khó" này, bạn hãy lọc ra SMBIOS của Coffee Lake hoặc Coffee Lake Refresh, vì kiến trúc của Whiskey Lake thiệt ra là "anh em họ hàng" rất gần với hai dòng này.
+2. Sau khi chọn được đời, nhớ kiểm tra xem cấu hình SMBIOS đó có khớp với phần cứng trên máy máy bạn không, bạn cần coi máy mình dùng loại card màn hình gì để lựa chọn SMBIOS cho đúng, chọn sai là tai hại đó:
+  * Với Laptop: Đa số bạn nên chọn SMBIOS chỉ hỗ trợ iGPU (card tích hợp), vì card rời trên laptop 90% là hông chạy được trên macOS. Chỉ khi nào máy bạn "độc lạ" tới mức chỉ có card rời (và card đó phải được macOS hỗ trợ) thì mới chọn SMBIOS có dGPU.
+  * Với Máy tính bàn (Desktop): Nếu máy có cả iGPU và card rời, bạn nên chọn SMBIOS iMac (loại có card rời). Lúc này, mình sẽ cấu hình iGPU chạy ở chế độ Headless (chỉ phụ trợ xử lý bên trong, hông xuất hình) để tận dụng tối đa sức mạnh của cả hai và cho giống cách Mac hoạt động. Nếu CPU của bạn là dòng "F" (hông có iGPU) thì đọc hướng dẫn cụ thể bên dưới nha.
+3. Chốt hạ bằng các chi tiết nhỏ hơn: Sau khi đã xong đời CPU và kiểu card đồ họa, bước cuối cùng là bạn đối chiếu lại lần nữa để chọn ra model máy Mac nào có mã hiệu GPU hoặc mã hiệu CPU gần nhất với linh kiện thực tế của bạn (ví dụ: cùng là iMac đời 2019 nhưng có bản dùng i5, có bản dùng i9, bạn chọn cái nào sát với máy mình nhất là đẹp).
 
-And there's also some special notes with SMBIOS:
+Một số lưu ý đặc biệt với những SMBIOS sau nếu bạn cân nhắc sử dụng:
 
-* iMacPro1,1 and MacPro7,1 are the only 2 SMBIOS that will allow for dGPU to handle all the workload including background rendering and other tasks that the iGPU would handle
-  * We only recommend this SMBIOS if you require this, however you'll likely need to fix power management as sleep may break if your hardware isn't of this class (ie. HEDT/Server/AMD): [Fixing Power management](https://dortania.github.io/OpenCore-Post-Install/universal/pm.html)
-  * Note that this requires a Polaris, Vega or Navi GPU to work properly.
-* iMac20,2 is a custom SMBIOS meant only for Apple's custom i9-10910 CPU, so unless you have an i9-10900K we recommend using iMac20,1
-* Mac Mini SMBIOS should be avoided unless you're running mobile hardware without a built-in display
-  * Intel NUCs are the ideal hardware for this SMBIOS
-* iGPU-less CPUs **MUST** pay very close attention when selecting a SMBIOS, as Apple always assumes the iGPU is present on the iMac SMBIOS, so you will need to find a SMBIOS without this requirement like iMac Pro or Mac Pro.
-  * This also applies to AMD CPUs
+* iMacPro1,1 và MacPro7,1 là 2 dòng Mac duy nhất có cấu hình cho phép card màn hình rời (dGPU) gánh hết mọi việc, kể cả render ngầm (background rendering) mà lẽ ra card màn hình onboard (iGPU) phải thực hiện như trên iMac thường.
+  * Mình khuyên bạn chỉ nên sử dụng SMBIOS này nếu máy tính bạn thiệt sự phù hợp, nếu không bạn sẽ phải sửa thêm lỗi điều phối nguồn điện hoặc sửa thêm chế độ sleep (có khả năng cao gặp lỗi) nếu phần cứng của bạn không phải loại máy tính mà SMBIOS trên yêu cầu (VD: HEDT (Máy tính bàn cao cấp)/Server (Máy chủ)/Máy tính bàn AMD). [Sửa lỗi điều phối nguồn điện](https://dortania.github.io/OpenCore-Post-Install/universal/pm.html)
+  * Lưu ý rằng SMBIOS này yêu cầu máy phải có card màn hình AMD kiến trúc Polaris, Vega hoặc Navi để chạy mượt.
+* iMac20,2 là SMBIOS "dành riêng" cho con CPU i9-10910 do Apple tùy chỉnh, trừ khi bạn có i9-10900K, còn không thì cứ sử dụng iMac20,1 cho lành.
+* Hạn chế sử dụng SMBIOS Mac Mini trừ khi bạn đang chạy macOS trên các phần cứng di động tương tự (mobile hardware) nhưng mà không có màn hình đi kèm. Tức là phải là NUC PC thì mới nên xài SMBIOS này.
+  * Các dòng Intel NUC chính là "ứng cử viên" sáng giá nhất cho loại SMBIOS này.
+* Với các dòng CPU không có iGPU (card màn hình onboard), bạn phải **CỰC KỲ CẨN THẬN** khi chọn SMBIOS, lý do là vì Apple luôn mặc định rằng trong cấu hình của các dòng máy iMac "phải có" iGPU bên trong. Nếu bạn cố tình dùng SMBIOS iMac cho một con CPU không có card màn hình onboard (như dòng Intel đuôi F), hệ thống sẽ rất dễ bị lỗi hoặc chạy không ổn định.
+  * Quy tắc này cũng áp dụng luôn cho các bác đang xài CPU AMD nha.
 
-## macOS SMBIOS list
+## Danh sách SMBIOS của macOS
 
-This is a full list of all of the SMBIOS Apple has ever supported in macOS with extra information like CPU and GPU types.
+Dưới đây là danh sách đầy đủ các SMBIOS mà Apple từng hỗ trợ trong macOS, kèm theo loại CPU và GPU.
 
 [[toc]]
 
 Info pulled from [AppleDB](https://appledb.dev), [EveryMac](https://everymac.com) and [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg)
 
-**Special Note**:
+**Lưu ý đặc biệt**:
 
-* The letter beside each CPU Family is the tier of CPU, see below table for more info:
+* Chữ cái bên cạnh mỗi dòng CPU thể hiện phân cấp độ sức mạnh của CPU, xem bảng bên dưới để biết thêm thông tin:
 
-| Letter | Type |
+| Ký tự | Loại |
 | :--- | :--- |
-| Y | Mobile (Low end) |
-| U, M | Mobile (Mid tier) |
-| H, QM, HQ | Mobile (High End) |
-| S | Desktop |
-| EP, SP, W, X | HEDT/Server |
+| Y | Di động (Cấp thấp - Low end) |
+| U, M | Di động (Tầm trung bình - Mid tier) |
+| H, QM, HQ | Di động (Hiệu năng cao - High End) |
+| S | Máy tính bàn |
+| EP, SP, W, X | HEDT (Máy tính bàn cao cấp)/Server (Máy chủ) |
 
 ### MacBook
 
-| SMBIOS | CPU Family | GPU | board-id | Initial Support | Last Supported Version |
+| SMBIOS | Kiến trúc CPU | Card màn hình | Mã định danh bo mạch (board-id) | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | MacBook1,1     | Yonah(M)        | GMA 950                       | Mac-F4208CC8       | 10.4.6 (8I2025) | 10.6.8 |
 | MacBook2,1     | Merom(M)        | GMA 950                       | Mac-F4208CA9   | 10.4.8 (8N1108) | 10.7.5 |
@@ -93,11 +95,11 @@ Info pulled from [AppleDB](https://appledb.dev), [EveryMac](https://everymac.com
 | MacBook7,1     | Penryn(M)       | GeForce 320M                  | Mac-F22C89C8   | 10.6.3 (10D2162) | ^^ |
 | MacBook8,1     | Broadwell(Y)    | HD 5300                       | Mac-BE0E8AC46FE800CC | 10.10.2 (14C2061) | 11.7.10 |
 | MacBook9,1     | Skylake(Y)      | HD 515                        | Mac-9AE82516C7C6B903 | 10.11.4 (15E2066) | 12.7.6 |
-| MacBook10,1    | Kaby Lake(Y)    | HD 615                        | Mac-EE2EBD4B90B839A8 | 10.12.5 (16F207) | 13.6.x |
+| MacBook10,1    | Kaby Lake(Y)    | HD 615                        | Mac-EE2EBD4B90B839A8 | 10.12.5 (16F207) | 13.7.8 |
 
 ### MacBook Air
 
-| SMBIOS | CPU Family | GPU | board-id | Initial Support | Last Supported Version |
+| SMBIOS | Kiến trúc CPU | Card màn hình | Mã định danh bo mạch (board-id) | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | MacBookAir1,1  | Merom(M)        | GMA X3100     (11")                | Mac-F42C8CC8 | 10.5.1 (9B2324) | 10.7.5 |
 | MacBookAir2,1  | Penryn(M)       | GeForce 9400M (13")                | Mac-F42D88C8 | 10.5.5 | 10.11.6 |
@@ -113,11 +115,11 @@ Info pulled from [AppleDB](https://appledb.dev), [EveryMac](https://everymac.com
 | MacBookAir7,2  | Broadwell(U)    | HD 6000 (13")                      | Mac-937CB26E2E02BB01 | 10.10.2 (14C2507) | ^^ |
 | MacBookAir8,1  | Amber Lake(Y)   | UHD 617 (13")                      | Mac-827FAC58A8FDFA22 | 10.14.1 (18B2084) | 14.7.x |
 | MacBookAir8,2  | Amber Lake(Y)   | UHD 617 (13")                      | Mac-226CB3C6A851A671 | 10.14.5 (18F2058) | ^^ |
-| MacBookAir9,1  | Ice Lake(Y)     | Iris Plus G4/G7 (13")              | Mac-0CFF9C7C2B63DF8D | 10.15.4 (19E287) | Current |
+| MacBookAir9,1  | Ice Lake(Y)     | Iris Plus G4/G7 (13")              | Mac-0CFF9C7C2B63DF8D | 10.15.4 (19E287) | 15.7.x |
 
 ### MacBook Pro
 
-| SMBIOS | CPU Family | GPU | board-id | Initial Support | Last Supported Version |
+| SMBIOS | Kiến trúc CPU | Card màn hình | Mã định danh bo mạch (board-id) | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | MacBookPro1,1  | Yonah(M)        | Radeon X1600 (15")                 | Mac-F425BEC8 | 10.4.5 (8G1453) | 10.6.8 |
 | MacBookPro1,2  | Yonah(M)        | Radeon X1600 (17")                 | Mac-F42DBEC8 | 10.4.6 (8I2032) | ^^ |
@@ -149,21 +151,21 @@ Info pulled from [AppleDB](https://appledb.dev), [EveryMac](https://everymac.com
 | MacBookPro13,1 | Skylake(U)      | Iris 540 (13")                     | Mac-473D31EABEB93F9B | 10.12 (16A2323a) | ^^ |
 | MacBookPro13,2 | Skylake(U)      | Iris 550 (13")                     | Mac-66E35819EE2D0D05 | 10.12.1 (16B2657) | ^^ |
 | MacBookPro13,3 | Skylake(H)      | HD 530/Radeon Pro 450 (15")        | Mac-A5C67F76ED83108C | 10.12.1 (16B2659) | ^^ |
-| MacBookPro14,1 | Kaby Lake(U)    | Iris Plus 640 (13")                | Mac-B4831CEBD52A0C4C | 10.12.5 (16F2073) | 13.6.x |
+| MacBookPro14,1 | Kaby Lake(U)    | Iris Plus 640 (13")                | Mac-B4831CEBD52A0C4C | 10.12.5 (16F2073) | 13.7.8 |
 | MacBookPro14,2 | Kaby Lake(U)    | Iris Plus 650 (13")                | Mac-CAD6701F7CEA0921 | 10.12.5 (16F2073) | ^^ |
 | MacBookPro14,3 | Kaby Lake(H)    | HD 630/Radeon Pro 555 (15")        | Mac-551B86E5744E2388 | 10.12.5 (16F2073) | ^^ |
-| MacBookPro15,1 | Coffee Lake(H)  | UHD 630/Radeon Pro 555X (15")      | Mac-937A206F2EE63C01 | 10.13.6 (17G2112) | Current |
+| MacBookPro15,1 | Coffee Lake(H)  | UHD 630/Radeon Pro 555X (15")      | Mac-937A206F2EE63C01 | 10.13.6 (17G2112) | 15.7.x |
 | MacBookPro15,2 | Coffee Lake(U)  | Iris Plus 655 (13")                | Mac-827FB448E656EC26 | 10.13.6 (17G2112) | ^^ |
 | MacBookPro15,3 | Coffee Lake(H)  | UHD 630/Radeon Pro Vega 16 (15")   | Mac-1E7E29AD0135F9BC | 10.14.1 (18B3094) | ^^ |
 | MacBookPro15,4 | Coffee Lake(U)  | Iris Plus 645 (13")                | Mac-53FDB3D8DB8CA971 | 10.14.5 (18F2058) | ^^ |
-| MacBookPro16,1 | Coffee Lake(H)  | UHD 630/Radeon Pro 5300 (16")      | Mac-E1008331FDC96864 | 10.15.1 (19B2093) | ^^ |
+| MacBookPro16,1 | Coffee Lake(H)  | UHD 630/Radeon Pro 5300 (16")      | Mac-E1008331FDC96864 | 10.15.1 (19B2093) | Hiện tại |
 | MacBookPro16,2 | Ice Lake(U)     | Iris Plus G4/G7 (13")              | Mac-5F9802EFE386AA28 | 10.15.4 (19E2269) | ^^ |
-| MacBookPro16,3 | Coffee Lake(U)  | Iris Plus 645 (13")                | Mac-E7203C0F68AA0004 | 10.15.4 (19E2269) | ^^ |
-| MacBookPro16,4 | Coffee Lake(H)  | UHD 630/Radeon Pro 5600M (16")     | Mac-A61BADE1FDAD7B05 | 10.15.1 (19B2093) | ^^ |
+| MacBookPro16,3 | Coffee Lake(U)  | Iris Plus 645 (13")                | Mac-E7203C0F68AA0004 | 10.15.4 (19E2269) | 15.7.x |
+| MacBookPro16,4 | Coffee Lake(H)  | UHD 630/Radeon Pro 5600M (16")     | Mac-A61BADE1FDAD7B05 | 10.15.1 (19B2093) | Hiện tại |
 
 ### Mac Mini
 
-| SMBIOS | CPU Family | GPU | board-id | Initial Support | Last Supported Version |
+| SMBIOS | Kiến trúc CPU | Card màn hình | Mã định danh bo mạch (board-id) | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Macmini1,1     | Yonah(M)        | GMA 950                       | Mac-F4208EC8           | 10.4.5 (8H1619) | 10.6.8 |
 | Macmini2,1     | Merom(M)        | GMA 950                       | Mac-F4208EAA           | 10.4.10 (8R3014) | 10.7.5 |
@@ -175,11 +177,11 @@ Info pulled from [AppleDB](https://appledb.dev), [EveryMac](https://everymac.com
 | Macmini6,1     | Ivy Bridge(M)   | HD 4000                       | Mac-031AEE4D24BFF0B1   | 10.8.1 (12B2080) | 10.15.7 |
 | Macmini6,2     | Ivy Bridge(QM)  | HD 4000                       | Mac-F65AE981FFA204ED   | 10.8.1 (12B2080) | ^^ |
 | Macmini7,1     | Haswell(U)      | HD 5000 or Iris 5100          | Mac-35C5E08120C7EEAF   | 10.10 (14A389) | 12.7.6 |
-| Macmini8,1     | Coffee Lake(H)  | UHD 630                       | Mac-7BA5B2DFE22DDD8C   | 10.14 (18A2063) | Current |
+| Macmini8,1     | Coffee Lake(H)  | UHD 630                       | Mac-7BA5B2DFE22DDD8C   | 10.14 (18A2063) | 15.7.x |
 
 ### iMac
 
-| SMBIOS | CPU Family | GPU | board-id | Initial Support | Last Supported Version |
+| SMBIOS | Kiến trúc CPU | Card màn hình | Mã định danh bo mạch (board-id) | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | iMac4,1        | Yonah(M)        | Radeon X1600                  | Mac-F42786C8   | 10.4.4 (8G1165)      | 10.6.8 |
 | iMac4,2        | Yonah(M)        | GMA 950                       | Mac-F4218EC8   | 10.4.7 (8I2057)      | ^^ |
@@ -208,23 +210,23 @@ Info pulled from [AppleDB](https://appledb.dev), [EveryMac](https://everymac.com
 | iMac16,1       | Broadwell(U)    | HD 6000 or Iris Pro 6200      | Mac-A369DDC4E67F1C45 | 10.11 (15A2301)      | 12.7.6 |
 | iMac16,2       | Broadwell(S)    | Iris Pro 6200                 | Mac-FFE5EF870D7BA81A | 10.11 (15A2301)      | ^^ |
 | iMac17,1       | Skylake(S)      | Radeon R9 M380                | Mac-DB15BD556843C820, Mac-65CE76090165799A, Mac-B809C3757DA9BB8D | 10.11 (15A4310)      | ^^ |
-| iMac18,1       | Kaby Lake(U)    | Iris Plus 640                 | Mac-4B682C642B45593E | 10.12.4 (16E2193)      | 13.6.x |
+| iMac18,1       | Kaby Lake(U)    | Iris Plus 640                 | Mac-4B682C642B45593E | 10.12.4 (16E2193)      | 13.7.8 |
 | iMac18,2       | Kaby Lake(S)    | Radeon Pro 555                | Mac-77F17D7DA9285301 | 10.12.4 (16F2073)      | ^^ |
 | iMac18,3       | ^^              | Radeon Pro 570                | Mac-BE088AF8C5EB4FA2 | 10.12.4 (16F2073)      | ^^ |
-| iMac19,1       | Coffee Lake(S)  | Radeon Pro 570X               | Mac-AA95B1DDAB278B95 | 10.14.4 (18E226)      | Current |
+| iMac19,1       | Coffee Lake(S)  | Radeon Pro 570X               | Mac-AA95B1DDAB278B95 | 10.14.4 (18E226)      | 15.7.x |
 | iMac19,2       | ^^              | Radeon Pro 555X               | Mac-63001698E7A34814 | 10.14.4 (18E226)      | ^^ |
-| iMac20,1       | Comet Lake(S)   | Radeon Pro 5300               | Mac-CFF7D910A743CAAF | 10.15.6 (19G2005)      | ^^ |
+| iMac20,1       | Comet Lake(S)   | Radeon Pro 5300               | Mac-CFF7D910A743CAAF | 10.15.6 (19G2005)      | Hiện tại |
 | iMac20,2       | ^^   | ^^                                       | Mac-AF89B6D9451A490B | 10.15.6 (19G2005)      | ^^ |
 
 ### iMac Pro
 
-| SMBIOS | CPU Family | GPU | board-id | Initial Support | Last Supported Version |
+| SMBIOS | Kiến trúc CPU | Card màn hình | Mã định danh bo mạch (board-id) | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| iMacPro1,1     | Skylake-W    | Vega 56                       | Mac-7BA5B2D9E42DDD94       | 10.13.2 (17C2111) | Current |
+| iMacPro1,1     | Skylake-W    | Vega 56                       | Mac-7BA5B2D9E42DDD94       | 10.13.2 (17C2111) | 15.7.x |
 
 ### Mac Pro
 
-| SMBIOS | CPU Family | GPU | board-id | Initial Support | Last Supported Version |
+| SMBIOS | Kiến trúc CPU | Card màn hình | Mã định danh bo mạch (board-id) | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | MacPro1,1      | Woodcrest     | GeForce 7300 GT               | Mac-F4208DC8           | 10.4.7 (8K1079) | 10.7.5 |
 | MacPro2,1      | Clovertown    | ^^                            | Mac-F4208DA9           | 10.4.9 (8P4037) | ^^ |
@@ -233,22 +235,22 @@ Info pulled from [AppleDB](https://appledb.dev), [EveryMac](https://everymac.com
 | MacPro5,1      | Nehalem       | Radeon HD 5770                | Mac-F221BEC8           | 10.6.4 (10F2521) | 10.14.6 |
 | MacPro5,1      | Westmere EP   | ^^                            | Mac-F221BEC8           | 10.6.4 (10F2521) | ^^ |
 | MacPro6,1      | Ivy Bridge EP | FirePro D300                  | Mac-F60DEB81FF30ACF6   | 10.9.1 (13B4116) | 12.7.6 |
-| MacPro7,1      | Cascade Lake-W| Radeon Pro 580X               | Mac-27AD2F918AE68F61   | 10.15.0 (19A583) | Current |
+| MacPro7,1      | Cascade Lake-W| Radeon Pro 580X               | Mac-27AD2F918AE68F61   | 10.15.0 (19A583) | Hiện tại |
 
 ### Xserve
 
-| SMBIOS | CPU Family | GPU | board-id | Initial Support | Last Supported Version |
+| SMBIOS | Kiến trúc CPU | Card màn hình | Mã định danh bo mạch (board-id) | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Xserve1,1      | Woodcrest    | Radeon X1300                  | Mac-F4208AC8           | Server 10.4.8 (8N1215) | Server 10.7.5 |
 | Xserve2,1      | Harpertown   | ^^                            | Mac-F42289C8           | Server 10.5 (9B2117) | ^^ |
 | Xserve3,1      | Nehalem EP   | GeForce GT 120                | Mac-F223BEC8           | Server 10.5.6 | 10.11.6 |
 
-### Miscellaneous SMBIOS
+### Những loại SMBIOS khác
 
-All models listed below are not supported by OpenCore however are documented here for ease of reference.
+Mặc dù OpenCore không hỗ trợ các dòng này cho Hackintosh (vì chúng không dùng ACPI/UEFI hoặc không chạy trên x86), nhưng mình vẫn liệt kê ở đây để bạn tham khảo cho "đủ bộ".
 
-* Apple Development Platforms
-  * [Developer Transition Kit](#developer-transition-kit)
+* Dòng máy dành cho nhà phát triển từ Apple (Apple Development Platforms)
+  * [Bộ chuyển đổi cho lập trình viên (Developer Transition Kit)](#developer-transition-kit)
 * Apple Silicon
   * [Mac Mini](#mac-mini-apple-silicon)
   * [MacBook Air](#macbook-air-apple-silicon)
@@ -264,41 +266,41 @@ All models listed below are not supported by OpenCore however are documented her
   * [Mac Mini](#mac-mini-powerpc)
   * [Xserve](#xserve-powerpc)
   
-::: details Apple Silicon Notes
+::: details Lưu ý về Apple Silicon
 
-Extra information regarding Apple's CPUs:
+Thông tin bổ sung về CPU của Apple:
 
-* They do not rely on ACPI or UEFI
-* They do not include DeviceProperties in their firmware
-* They use iPad8,6 for iOS/iPadOS applications
-* board-id is only applicable with Intel Macs, PowerPC and ARM do not have this entry
+* Nó không phụ thuộc vào ACPI hay UEFI để khởi động.
+* Nó không chứa thuộc tính thiết bị (DeviceProperties) trong firmware.
+* Nó sử dụng mã định danh iPad8,6 khi chạy ứng dụng được viết cho iOS/iPadOS.
+* Mã định danh bo mạch (board-id) chỉ áp dụng đối với máy Mac sử dụng vi xử lý Intel, với vi xử lý PowerPC và ARM không có khái niệm này (sử dụng mã định danh sản phẩm thay thế).
 
 :::
 
-#### Developer Transition Kit
+#### Bộ chuyển đổi cho lập trình viên (Developer Transition Kit)
 
-| SMBIOS | Year | CPU Family | Product Identifier | Initial Support |
+| SMBIOS | Thời điểm sản xuất | Kiến trúc CPU | Mã định danh sản phẩm | Phiên bản đầu tiên được hỗ trợ 
 | :--- | :--- | :--- | :--- | :--- |
-| ADP2,1 | Mid 2005 | Intel Prescott | N/A | 10.4.1 (8B1025) |
-| ADP3,2 | Mid 2020 | Apple A12Z | J273 | 11.0.0 (20A5299w) |
+| ADP2,1 | Giữa năm 2005 | Intel Prescott | N/A | 10.4.1 (8B1025) |
+| ADP3,2 | Giữa năm 2020 | Apple A12Z | J273 | 11.0.0 (20A5299w) |
 
 #### Mac Mini - Apple Silicon
 
-| SMBIOS | Year | CPU Family | Product Identifier | Initial Support |
+| SMBIOS | Thời điểm sản xuất | Kiến trúc CPU | Mã định danh sản phẩm | Phiên bản đầu tiên được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- |
-| Macmini9,1 | Late 2020 |  Apple M1 | J274 | 11.0.0 (20A2411) |
+| Macmini9,1 | Cuối năm 2020 |  Apple M1 | J274 | 11.0.0 (20A2411) |
 
 #### MacBook Air - Apple Silicon
 
-| SMBIOS | Year | CPU Family | Product Identifier | Initial Support |
+| SMBIOS | Thời điểm sản xuất | Kiến trúc CPU | Mã định danh sản phẩm | Phiên bản đầu tiên được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- |
-| MacBookAir10,1 | Late 2020 |  Apple M1 | J313 | 11.0.0 (20A2411) |
+| MacBookAir10,1 | Cuối năm 2020 |  Apple M1 | J313 | 11.0.0 (20A2411) |
 
 #### MacBook Pro - Apple Silicon
 
-| SMBIOS | Year | CPU Family | Product Identifier | Initial Support |
+| SMBIOS | Thời điểm sản xuất | Kiến trúc CPU | Mã định danh sản phẩm | Phiên bản đầu tiên được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- |
-| MacBookPro17,1 | Late 2020 | Apple M1 | J293 | 11.0.0 (20A2411) |
+| MacBookPro17,1 | Cuối năm 2020 | Apple M1 | J293 | 11.0.0 (20A2411) |
 
 <!-- Needed for VuePress to not break -->
 <!-- | MacBookPro18,1 | Late 2021 | Apple M1X(?) | J314 | Unknown | -->
@@ -306,112 +308,112 @@ Extra information regarding Apple's CPUs:
 
 #### iMac - Apple Silicon
 
-| SMBIOS | Year | CPU Family | Product Identifier | Initial Support |
+| SMBIOS | Thời điểm sản xuất | Kiến trúc CPU | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- |
-| iMac21,1 | Mid 2021 | Apple M1 | J256 | 11.3 (20E232?) |
-| iMac21,2 | Mid 2021 | Apple M1 | J257 | 11.3 (20E232?) |
+| iMac21,1 | Giữa năm 2021 | Apple M1 | J256 | 11.3 (20E232?) |
+| iMac21,2 | Giữa năm 2021 | Apple M1 | J257 | 11.3 (20E232?) |
 
-::: details Power PC SMBIOS Table
+::: details Chi tiết bảng SMBIOS của PowerPC 
 
 <br/>
 
 #### PowerBook - PowerPC
 
-| SMBIOS | Year | CPU Family | Initial Support | Last Supported Version |
+| SMBIOS | Thời điểm sản xuất | Kiến trúc CPU | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- |
-| PowerBook1,1 | Mid-1999 | PowerPC 750 (G3) | 8.6 | 10.3.9 |
-| PowerBook3,1 | Early 2000 | ^^ | 9.0.2 | 10.4.11 |
-| PowerBook3,2 | Early 2001 | PowerPC 7410 (G4) | 9.1 | ^^ |
-| PowerBook3,3 | Late 2001 | PowerPC 7440 (G4) | 9.2.1 | ^^ |
-| PowerBook3,4 | Mid-2002 | PowerPC 7451 (G4) | 9.2.2 | ^^ |
-| PowerBook3,5 | Late 2002 | PowerPC 7455 (G4) | ^^ | 10.5.8 |
-| PowerBook5,1 | Early 2003 | ^^ | 10.2.4 | ^^ |
-| PowerBook5,2 | Late 2003 | PowerPC 7447 (G4) | 10.2.7 | ^^ |
+| PowerBook1,1 | Giữa năm 1999 | PowerPC 750 (G3) | 8.6 | 10.3.9 |
+| PowerBook3,1 | Đầu năm 2000 | ^^ | 9.0.2 | 10.4.11 |
+| PowerBook3,2 | Đầu năm 2001 | PowerPC 7410 (G4) | 9.1 | ^^ |
+| PowerBook3,3 | Cuối năm 2001 | PowerPC 7440 (G4) | 9.2.1 | ^^ |
+| PowerBook3,4 | Giữa năm 2002 | PowerPC 7451 (G4) | 9.2.2 | ^^ |
+| PowerBook3,5 | Cuối năm 2002 | PowerPC 7455 (G4) | ^^ | 10.5.8 |
+| PowerBook5,1 | Đầu năm 2003 | ^^ | 10.2.4 | ^^ |
+| PowerBook5,2 | Cuối năm 2003 | PowerPC 7447 (G4) | 10.2.7 | ^^ |
 | PowerBook5,3 | ^^ | ^^ | ^^ | ^^ |
-| PowerBook5,4 | Mid-2004 | PowerPC 7447a (G4) | 10.3.3 | ^^ |
+| PowerBook5,4 | Giữa năm 2004 | PowerPC 7447a (G4) | 10.3.3 | ^^ |
 | PowerBook5,5 | ^^ | ^^ | ^^ | ^^ |
-| PowerBook5,6 | Early 2005 | 10.3.7 | ^^ | ^^ |
+| PowerBook5,6 | Đầu năm 2005 | 10.3.7 | ^^ | ^^ |
 | PowerBook5,7 | ^^ | ^^ | ^^ | ^^ |
-| PowerBook5,8 | Late 2005 | ^^ | 10.4.2 | ^^ |
+| PowerBook5,8 | Cuối năm 2005 | ^^ | 10.4.2 | ^^ |
 | PowerBook5,9 | ^^ | ^^ | ^^ | ^^ |
-| PowerBook6,1 | Early 2003 | PowerPC 7455 (G4) | 10.2.3 | ^^ |
+| PowerBook6,1 | Đầu năm 2003 | PowerPC 7455 (G4) | 10.2.3 | ^^ |
 | PowerBook6,2 | ^^ | ^^ | ^^ | ^^ |
-| PowerBook6,4 | Mid-2004 | PowerPC 7447a (G4) | 10.2.7 | ^^ |
-| PowerBook6,8 | Early 2005 | ^^ | 10.3.7 | ^^ |
+| PowerBook6,4 | Giữa năm 2004 | PowerPC 7447a (G4) | 10.2.7 | ^^ |
+| PowerBook6,8 | Đầu năm 2005 | ^^ | 10.3.7 | ^^ |
 
 #### iBook - PowerPC
 
-| SMBIOS | Year | CPU Family | Initial Support | Last Supported Version |
+| SMBIOS | Thời điểm sản xuất | Kiến trúc CPU | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- |
-| PowerBook2,1 | Mid-1999 | PowerPC 750 (G3) | 8.6 | 10.3.9 |
-| PowerBook2,2 | Late 2000 | PowerPC 750cx (G3) | 9.0.4 | 10.4.11 |
-| PowerBook4,1 | Late 2002 | PowerPC 7455 (G4) | 9.2.2 | 10.5.8 |
-| PowerBook4,2 | Early 2002 | PowerPC 750cx (G3) | 9.2.1 | 10.4.11 |
-| PowerBook4,3 | Mid-2002 | PowerPC 750fx (G3) | 9.2.2 | ^^ |
-| PowerBook6,3 | Late 2003 | PowerPC 7457 (G4) | 10.3 (7B85) | ^^ |
-| PowerBook6,5 | Mid-2004 | PowerPC 7447a (G4) | 10.3.3 (7G51) | 10.5.8 |
-| PowerBook6,7 | Mid-2005 | ^^ | 10.4.2 (8D37) | ^^ |
+| PowerBook2,1 | Giữa năm 1999 | PowerPC 750 (G3) | 8.6 | 10.3.9 |
+| PowerBook2,2 | Cuối năm 2000 | PowerPC 750cx (G3) | 9.0.4 | 10.4.11 |
+| PowerBook4,1 | Cuối năm 2002 | PowerPC 7455 (G4) | 9.2.2 | 10.5.8 |
+| PowerBook4,2 | Đầu năm 2002 | PowerPC 750cx (G3) | 9.2.1 | 10.4.11 |
+| PowerBook4,3 | Giữa năm 2002 | PowerPC 750fx (G3) | 9.2.2 | ^^ |
+| PowerBook6,3 | Cuối năm 2003 | PowerPC 7457 (G4) | 10.3 (7B85) | ^^ |
+| PowerBook6,5 | Giữa năm 2004 | PowerPC 7447a (G4) | 10.3.3 (7G51) | 10.5.8 |
+| PowerBook6,7 | Giữa năm 2005 | ^^ | 10.4.2 (8D37) | ^^ |
 
 #### PowerMac - PowerPC
 
-| SMBIOS | Year | CPU Family | Initial Support | Last Supported Version |
+| SMBIOS | Thời điểm sản xuất | Kiến trúc CPU | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- |
-| PowerMac1,1 | Early 1999 | PowerPC 750 (G3) | 8.5.1 | 10.4.11 |
-| PowerMac1,2 | Mid 1999 | PowerPC 7400 (G4) | 8.6 | ^^ |
+| PowerMac1,1 | Đầu năm 1999 | PowerPC 750 (G3) | 8.5.1 | 10.4.11 |
+| PowerMac1,2 | Giữa năm 1999 | PowerPC 7400 (G4) | 8.6 | ^^ |
 | PowerMac3,1 | ^^ | ^^ | ^^ | ^^ |
-| PowerMac3,2 | Mid-2001 | PowerPC 7450 (G4) | 9.2 | ^^ |
-| PowerMac3,3 | Mid-2000 | PowerPC 7400 (G4) | 9.0.4 | ^^ |
-| PowerMac3,4 | Early 2001 | PowerPC 7410 (G4) | 9.1 | ^^ |
-| PowerMac3,5 | Mid-2001 | PowerPC 7450 (G4) | 9.2 | 10.5.8 |
-| PowerMac3,6 | Mid-2002 | PowerPC 7455 (G4) | 9.2.2 | ^^ |
-| PowerMac7,2 | Mid-2003 | PowerPC 970 (G5) | 10.2.7 | ^^ |
-| PowerMac7,3 | Early-2005 | PowerPC 970fx (G5) | 10.4 | ^^ |
-| PowerMac9,1 | Late 2004 | ^^ | 10.3.5 (8E90) | ^^ |
-| PowerMac11,2 | Late 2005 | PowerPC 970MP (G5) | 10.4.2 | ^^ |
+| PowerMac3,2 | Giữa năm 2001 | PowerPC 7450 (G4) | 9.2 | ^^ |
+| PowerMac3,3 | Giữa năm 2000 | PowerPC 7400 (G4) | 9.0.4 | ^^ |
+| PowerMac3,4 | Đầu năm 2001 | PowerPC 7410 (G4) | 9.1 | ^^ |
+| PowerMac3,5 | Giữa năm 2001 | PowerPC 7450 (G4) | 9.2 | 10.5.8 |
+| PowerMac3,6 | Giữa năm 2002 | PowerPC 7455 (G4) | 9.2.2 | ^^ |
+| PowerMac7,2 | Giữa năm 2003 | PowerPC 970 (G5) | 10.2.7 | ^^ |
+| PowerMac7,3 | Đầu năm 2005 | PowerPC 970fx (G5) | 10.4 | ^^ |
+| PowerMac9,1 | Cuối năm 2004 | ^^ | 10.3.5 (8E90) | ^^ |
+| PowerMac11,2 | Cuối năm 2005 | PowerPC 970MP (G5) | 10.4.2 | ^^ |
 
 #### iMac - PowerPC
 
-| SMBIOS | Year | CPU Family | Initial Support | Last Supported Version |
+| SMBIOS | Thời điểm sản xuất | Kiến trúc CPU | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- |
-| iMac,1 | Mid 1998 | PowerPC 750 (G3) | 8.1 | 10.3.9 |
-| PowerMac2,1 | Late 1999 | ^^ | 8.6 | 10.4.11 |
-| PowerMac2,2 | Mid 2000 | ^^ | 9.0.4 | 10.3.9 |
-| PowerMac4,1 | Early 2001 | PowerPC 750cx (G3) | 9.1 | 10.4.11 |
-| PowerMac4,2 | Early 2002 | PowerPC 7441 (G4) | 9.2.2 | ^^ |
-| PowerMac4,5 | Mid-2002 | PowerPC 7445 (G4) | 9.2.2 | ^^ |
-| PowerMac6,1 | Early 2003 | ^^ | 10.2.3 | 10.5.8 |
-| PowerMac6,3 | Late 2003 | ^^ | 10.3.1 | ^^ |
-| PowerMac8,1 | Mid-2004 | PowerPC 970 (G5) | 10.3.5 (7P35) | ^^ |
-| PowerMac8,2 | Mid-2005 | ^^ | 10.4 (8A428) | ^^ |
-| PowerMac12,1 | Late 2005 | PowerPC 970fx (G5) | 10.4.2 (8E102) | ^^ |
+| iMac,1 | Giữa năm 1998 | PowerPC 750 (G3) | 8.1 | 10.3.9 |
+| PowerMac2,1 | Cuối năm 1999 | ^^ | 8.6 | 10.4.11 |
+| PowerMac2,2 | Giữa năm 2000 | ^^ | 9.0.4 | 10.3.9 |
+| PowerMac4,1 | Đầu năm 2001 | PowerPC 750cx (G3) | 9.1 | 10.4.11 |
+| PowerMac4,2 | Đầu năm 2002 | PowerPC 7441 (G4) | 9.2.2 | ^^ |
+| PowerMac4,5 | Giữa năm 2002 | PowerPC 7445 (G4) | 9.2.2 | ^^ |
+| PowerMac6,1 | Đầu năm 2003 | ^^ | 10.2.3 | 10.5.8 |
+| PowerMac6,3 | Cuối năm 2003 | ^^ | 10.3.1 | ^^ |
+| PowerMac8,1 | Giữa năm 2004 | PowerPC 970 (G5) | 10.3.5 (7P35) | ^^ |
+| PowerMac8,2 | Giữa năm 2005 | ^^ | 10.4 (8A428) | ^^ |
+| PowerMac12,1 | Cuối năm 2005 | PowerPC 970fx (G5) | 10.4.2 (8E102) | ^^ |
 
 #### eMac - PowerPC
 
-| SMBIOS | Year | CPU Family | Initial Support | Last Supported Version |
+| SMBIOS | Thời điểm sản xuất | Kiến trúc CPU | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- |
-| PowerMac4,4 | Mid-2003 | PowerPC 7445 (G4 | 9.2.2 | 10.5.8 |
-| PowerMac6,4 | Early 2004 | PowerPC 7447a (G4) | 10.3.3 | ^^ |
+| PowerMac4,4 | Giữa năm 2003 | PowerPC 7445 (G4) | 9.2.2 | 10.5.8 |
+| PowerMac6,4 | Đầu năm 2004 | PowerPC 7447a (G4) | 10.3.3 | ^^ |
 
 #### Cube - PowerPC
 
-| SMBIOS | Year | CPU Family | Initial Support | Last Supported Version |
+| SMBIOS | Thời điểm sản xuất | Kiến trúc CPU | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- |
-| PowerMac5,1 | Mid-2000 | PowerPC 7400 (G4) | 9.0.4 | 10.4.11 |
+| PowerMac5,1 | Giữa năm 2000 | PowerPC 7400 (G4) | 9.0.4 | 10.4.11 |
 | PowerMac5,2 | ^^ | ^^ | ^^ | ^^ |
 
 #### Mac Mini - PowerPC
 
-| SMBIOS | Year | CPU Family | Initial Support | Last Supported Version |
+| SMBIOS | Thời điểm sản xuất | Kiến trúc CPU | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- |
-| PowerMac10,1 | Early 2005 | PowerPC 7447a (G4) | 10.3.7 (7T11) | 10.5.8 |
-| PowerMac10,2 | Late 2005 | ^^ | 10.4.2 (8D40) | ^^ |
+| PowerMac10,1 | Đầu năm 2005 | PowerPC 7447a (G4) | 10.3.7 (7T11) | 10.5.8 |
+| PowerMac10,2 | Cuối năm 2005 | ^^ | 10.4.2 (8D40) | ^^ |
 
 #### Xserve - PowerPC
 
-| SMBIOS | Year | CPU Family | Initial Support | Last Supported Version |
+| SMBIOS | Thời điểm sản xuất | Kiến trúc CPU | Phiên bản đầu tiên được hỗ trợ | Phiên bản cuối cùng được hỗ trợ |
 | :--- | :--- | :--- | :--- | :--- |
-| RackMac1,1 | Mid-2002 | PowerPC 7455 (G4) | 10.1.5 (6C115) | Server 10.5.8 |
-| RackMac1,2 | Early 2003 | ^^ | 10.2.4 (6I34) | ^^ |
-| RackMac3,1 | Early 2004 | PowerPC 970fx (G5) | 10.3.0 | ^^ |
+| RackMac1,1 | Giữa năm 2002 | PowerPC 7455 (G4) | 10.1.5 (6C115) | Server 10.5.8 |
+| RackMac1,2 | Đầu năm 2003 | ^^ | 10.2.4 (6I34) | ^^ |
+| RackMac3,1 | Đầu năm 2004 | PowerPC 970fx (G5) | 10.3.0 | ^^ |
 
 :::

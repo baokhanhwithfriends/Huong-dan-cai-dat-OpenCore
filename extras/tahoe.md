@@ -1,47 +1,46 @@
 # macOS 26: Tahoe
 
-## Table of Contents
+## Mục lục
 
 [[toc]]
 
-## Prerequisites
+## Những thay đổi quan trọng (Lưu ý trước khi cài)
 
-### Analog Audio
+### Âm thanh Analog (Loa và Tai nghe)
 
-AppleHDA.kext is no longer present in macOS 26, resulting in AppleALC not working. This means that analog sound through Realtek, Conexant, and similar sound chips will not work through built-in speakers and headphone jacks.
+Kext huyền thoại cứu vớt phần âm thanh Hackintosh, AppleHDA.kext đã chính thức được Apple cho "nghỉ hưu" trong macOS 26, kéo theo đó là AppleALC "văng game luôn". Nói cho dễ hiểu: nếu bạn xài loa tích hợp hay cắm tai nghe qua jack 3.5mm trên mấy con chip Realtek, Conexant... thì giờ đây chỉ còn là sự im lặng đáng sợ. Apple thẳng tay loại bỏ "di sản" là vì các dòng Mac Intel cuối cùng đã chuyển sang dùng bộ giải mã DSP xịn sò tích hợp thẳng trong chip Apple T2 rồi.
 
-If you were previously using audio through a digital source (like HDMI, DP, or a USB adapter), then they will continue to work. No changes need to be made to your configuration.
+Tin vui: Nếu trước đây bạn sử dụng âm thanh kỹ thuật số (xuất qua HDMI, DisplayPort hoặc mấy cái Soundcard USB) thì tụi nó vẫn chạy phà phà. Bạn không cần thay đổi bất kỳ cấu hình nào.
 
-Getting analog audio working again requires the injection of kexts which rely on lowered SIP restrictions.
-It is possible to modify the root volume to reinject AppleHDA, but it has the same caveats that OCLP use on Hackintoshes has. You can also use [VoodooHDA](https://github.com/CloverHackyColor/VoodooHDA/releases), which may have reduced audio quality compared to AppleHDA.
+Để cái loa analog của bạn có tiếng trở lại, bạn cần khôi phục cái kext đó rồi nạp vô, nhưng cái giá phải trả là phải hạ mức bảo mật SIP (System Integrity Protection). Bạn có thể chọn cách can thiệp vô phân vùng root (root volume) để nạp lại AppleHDA, nhưng việc này cũng đi kèm với những rủi ro và hạn chế tương tự như khi bạn sử dụng OCLP (OpenCore Legacy Patcher) trên máy Hackintosh. Ngoài ra, bạn cũng có thể chọn cách "mì ăn liền" [VoodooHDA](https://github.com/CloverHackyColor/VoodooHDA/releases) để thay thế, dù loa nghe hông "đã" bằng nhưng ít ra là nó có tiếng.
 
-#### Installing VoodooHDA
+#### Cách cài đặt VoodooHDA
 
-Set `csr-active-config` in your config.plist to `03000000`. Then, copy VoodooHDA.kext to `/Library/Extensions` and VoodooHDA.prefpane to `$HOME/Library/PreferencePanes` using `cp -R` in Terminal. Make sure that VoodooHDA is allowed to load in System Settings < Security.
+Đặt giá trị `csr-active-config` trong config.plist của bạn thành `03000000`. Sau đó, sao chép VoodooHDA.kext vô `/Library/Extensions` và VoodooHDA.prefpane vô `$HOME/Library/PreferencePanes` bằng cách sử dụng lệnh `cp -R` trong Terminal. Nhớ vô trong System Settings (Cài đặt hệ thống) > Security (Bảo mật) rồi "cấp phép" cho nó chạy nha.
 
-### Supported SMBIOS
+### Danh sách SMBIOS được hỗ trợ (Supported SMBIOS)
 
 * MacBook Pro 16-inch (2019)
 * Mac Pro (2019)
 * MacBook Pro 13-inch, Four Thunderbolt 3 Ports (2020)
 * iMac (2020)
 
-[Click here](./smbios-support.md) for more details on supported SMBIOS models to pick the best one for your machine.
+[Bấm vào đây](./smbios-support.md) để xem thêm chi tiết về các model SMBIOS được hỗ trợ nhằm chọn ra mẫu phù hợp nhất cho máy của bạn.
 
-### Broadcom WiFi
+### Wi-Fi trên card Broadcom đời cũ
 
-As Broadcom support has been removed since macOS Sonoma, root patches were required to bring it back. However, [AppleBCMWLANCompanion](https://github.com/0xFireWolf/AppleBCMWLANCompanion) brings back support for macOS 15 and 26 without needing root patching. It is not fully stable nor feature-complete yet, so use it at your own discretion. A support thread is available [here](https://www.insanelymac.com/forum/topic/361710-broadcom-fullmac-wi-fi-support-on-macos-sonoma-sequoia-and-tahoe-without-root-patches/).
+Vì Apple đã bỏ rơi card Broadcom đời cũ từ bản macOS Sonoma, nên muốn xài được Wi-Fi thì ta cần phải vá Root (root patches) để khôi phục kext quay trở lại. Tuy nhiên, bạn có một "cứu cánh" là kext [AppleBCMWLANCompanion](https://github.com/0xFireWolf/AppleBCMWLANCompanion) giúp khôi phục chức năng Wi-Fi cho macOS 15 và 26 trên những dòng card cũ mà không cần vá root. Hiện tại nó vẫn chưa hoàn toàn ổn định hay đầy đủ tính năng, nên hãy cân nhắc kỹ khi sử dụng. Bạn có thể tham khảo luồng thảo luận hỗ trợ [tại đây](https://www.insanelymac.com/forum/topic/361710-broadcom-fullmac-wi-fi-support-on-macos-sonoma-sequoia-and-tahoe-without-root-patches/).
 
-Note that VT-d must be enabled to use this kext, so AMD machines cannot use this kext.
+Lưu ý rằng VT-d (Virtualization Technology for Directed I/O) phải được bật để sử dụng kext này, do đó các máy chạy CPU AMD sẽ không thể sử dụng được.
 
-### Intel Bluetooth
+### Bluetooth trên Intel 
 
-On macOS 26, use the `-ibtcompatbeta` boot argument to use Intel Bluetooth.
+Trên macOS 26, hãy sử dụng tham số khởi động (boot argument) `-ibtcompatbeta` để có thể sử dụng Bluetooth Intel.
 
-### OTA Updates
+### Cập nhật qua mạng (OTA Updates)
 
-On macOS 14.4 and above, OTA updates are only possible by using [RestrictEvents](https://github.com/acidanthera/RestrictEvents/releases) along with the boot argument `revpatch=sbvmm`. Additionally, `SecureBootModel` must be set to `Disabled` in your config.plist. If you want to keep secure boot enabled, add [iBridged](https://github.com/Carnations-Botanica/iBridged) to your kexts.
+Trên bản macOS 14.4 trở lên, việc cập nhật qua mạng (OTA updates) chỉ có thể thực hiện được bằng cách sử dụng kext [RestrictEvents](https://github.com/acidanthera/RestrictEvents/releases) cùng với tham số khởi động `revpatch=sbvmm`. Bổ sung thêm, cài đặt `SecureBootModel` phải được đặt thành `Disabled` (vô hiệu hóa) trong config.plist của bạn. Nếu bạn muốn giữ tính năng khởi động an toàn ở trạng thái mở, bổ sung thêm [iBridged](https://github.com/Carnations-Botanica/iBridged) vào danh sách kext của mình.
 
 ### WhateverGreen
 
-WhateverGreen has AMD connector patching issues on macOS 26. If you have a kernel panic related to WhateverGreen or AMD GPU kexts, this is likely your problem. As there is no workaround available yet, your only option is to remove WhateverGreen.kext entirely. If you require `agdpmod=pikera` to boot, manually apply this [patch](https://pikeralpha.wordpress.com/2015/11/23/patching-applegraphicsdevicepolicy-kext/) to your configuration. Note that kext patches like this need to go under `Kernel -> Patch` in your config.plist.
+WhateverGreen đang gặp các vấn đề về vá lỗi cổng kết nối (connector patching) cho AMD trên macOS 26. Nếu bạn gặp lỗi treo máy (kernel panic) liên quan đến WhateverGreen hoặc các kext dành cho GPU AMD, thì khả năng cao đây chính là nguyên nhân. Vì hiện tại vẫn chưa có giải pháp khắc phục (workaround), lựa chọn duy nhất của bạn là xóa hoàn toàn WhateverGreen.kext. Nếu bạn bắt buộc phải xài tham số khởi động `agdpmod=pikera` (sửa lỗi màn hình đen) để khởi động, bạn tạm thời xài đỡ [bản vá thủ công](https://pikeralpha.wordpress.com/2015/11/23/patching-applegraphicsdevicepolicy-kext/) này vào trong cấu hình của bạn. Lưu ý rằng các bản vá kext (kext patches) như thế này cần được đưa vào mục Kernel -> Patch trong file config.plist.

@@ -1,95 +1,95 @@
-# Adding The Base OpenCore Files
+# Thêm các tệp OpenCore cơ bản
 
-To setup OpenCore’s folder structure, you’ll want to grab the EFI folder found in [OpenCorePkg's releases](https://github.com/acidanthera/OpenCorePkg/releases/). Note that they will be under either the IA32 or X64 folders, the former for 32-bit Firmwares and the latter for 64-bit Firmwares:
+Để thiết lập cấu trúc thư mục cho OpenCore, bạn cần tải thư mục EFI từ trang [Các bản phát hành của OpenCorePkg](https://github.com/acidanthera/OpenCorePkg/releases/). Lưu ý rằng khi bạn giải nén ra file đã tải về sẽ có 2 thư mục IA32 hoặc X64, loại thứ nhất dành cho firmware 32-bit và loại thứ hai dành cho firmware 64-bit.
 
 ![](../images/installer-guide/opencore-efi-md/ia32-x64.png)
 
-Regarding DEBUG versus RELEASE version:
+Về sự khác nhau giữa phiên bản DEBUG (GỠ LỖI) và RELEASE (CHÍNH THỨC):
 
-* **DEBUG**: Can greatly help with debugging boot issues, however can add some noticeable delay to boot times(ie. 3-5 seconds to get to the picker). Once installed you can easily transition to RELEASE
-* **RELEASE**: Much snappier boot times, however virtually no useful DEBUG info is provided in OpenCore making troubleshooting much more difficult.
+* **DEBUG**: Giúp ích rất nhiều cho việc gỡ lỗi (debug) các vấn đề khi khởi động, tuy nhiên máy tính của bạn sẽ khởi động chậm hơn một chút (tầm 3-5 giây để hiện menu boot). Khi đã cài đặt ổn định, bạn có thể dễ dàng chuyển sang bản RELEASE.
+* **RELEASE**: Thời gian khởi động nhanh hơn nhiều, nhưng hầu như không cung cấp thông tin gỡ lỗi hữu ích nào, khiến quá trình sửa lỗi và khắc phục sự cố khó khăn hơn nhiều.
 
-And once downloaded, place the EFI folder(from OpenCorePkg) on the root of your EFI partition:
+Sau khi tải xong, hãy đặt thư mục EFI (lấy từ OpenCorePkg) vào thư mục gốc của phân vùng EFI của bạn:
 
 ![](../images/installer-guide/opencore-efi-md/efi-moved.png)
 
-**Note**:
+**Lưu ý**:
 
-* **Windows users:** you'll want to place the EFI folder on the root of the USB drive you made earlier
-* **Linux users:** This is the `OPENCORE` partition we created earlier
-  * Note that Method 1 only creates 1 partition, while Method 2 creates 2 partitions
+* **Người sử dụng Windows:** Bạn đặt thư mục EFI vào thư mục gốc của ổ USB mà bạn đã tạo trước đó.
+* **Người sử dụng Linux:** Đây là phân vùng `OPENCORE` chúng ta đã tạo lúc nãy.
+  * Lưu ý là Cách 1 chỉ tạo 1 phân vùng, trong khi Cách 2 tạo 2 phân vùng.
 
-Now lets open up our EFI folder and see what's inside:
+Bây giờ hãy mở thư mục EFI ra xem bên trong có gì:
 
 ![base EFI folder](../images/installer-guide/opencore-efi-md/base-efi.png)
 
-Now something you'll notice is that it comes with a bunch of files in `Drivers` and `Tools` folder, we don't want most of these:
+Bạn sẽ nhận thấy nó đi kèm với một đống file trong thư mục `Drivers` và `Tools`, chúng ta không cần hầu hết số file này:
 
-* **Keep the following from Drivers**(if applicable):
+* **Giữ lại các file sau trong thư mục Drivers** (nếu bạn thấy cần thiết):
 
-| Driver | Status | Description |
+| Trình điều khiển | Yêu cầu | Miêu tả |
 | :--- | :--- | :--- |
-| OpenUsbKbDxe.efi | <span style="color:#30BCD5"> Optional </span> | Required for non-UEFI systems(pre-2012) |
-| OpenPartitionDxe.efi | ^^ | Required to boot macOS 10.7-10.9 recovery |
-| ResetNvramEntry.efi | ^^ | Required to reset the system's NVRAM |
-| OpenRuntime.efi | <span style="color:red"> Required </span> | Required for proper operation |
+| OpenUsbKbDxe.efi | <span style="color:#30BCD5"> Tùy chọn </span> | Cần thiết cho các hệ thống không có UEFI (máy đời trước 2012). |
+| OpenPartitionDxe.efi | ^^ | Cần thiết để khởi động chế độ recovery của macOS 10.7-10.9. |
+| ResetNvramEntry.efi | ^^ | Dùng để reset NVRAM của hệ thống (khuyến khích nên có). |
+| OpenRuntime.efi | <span style="color:red"> Bắt buộc phải có </span> | Cần thiết để OpenCore hoạt động bình thường. |
 
-::: details More info on provided drivers
+::: details Thông tin thêm về các driver khác được cung cấp
 
 * AudioDxe.efi
-  * Unrelated to Audio support in macOS
+  * Driver này để phát âm thanh khởi động chime. Không liên quan đến việc hỗ trợ âm thanh trong macOS.
 * CrScreenshotDxe.efi
-  * Used for taking screenshots in UEFI, not needed by us
+  * Dùng để chụp ảnh màn hình trong UEFI, chúng ta không cần.
 * HiiDatabase.efi
-  * Used for fixing GUI support like OpenShell.efi on Sandy Bridge and older
-  * Not required for booting
+  * Dùng để sửa lỗi hỗ trợ giao diện như OpenShell.efi trên Sandy Bridge và cũ hơn.
+  * Không bắt buộc để boot.
 * NvmExpressDxe.efi
-  * Used for Haswell and older when no NVMe driver is built into the firmware
-  * Don't use unless you know what you're doing
+  * Dùng cho Haswell và máy thế hệ cũ hơn khi firmware không có sẵn driver NVMe.
+  * Đừng xài trừ khi bạn biết mình đang làm gì.
 * OpenCanopy.efi
-  * This is OpenCore's optional GUI, we'll be going over how to set this up in [Post Install](https://dortania.github.io/OpenCore-Post-Install/cosmetic/gui.html) so remove this for now
+  * Đây là giao diện đồ họa (GUI) tùy chọn của OpenCore, chúng ta sẽ xem xét cách thiết lập cái này ở phần [Sau cài đặt](https://dortania.github.io/OpenCore-Post-Install/cosmetic/gui.html) nên hiện tại hãy xóa nó đi.
 * OpenHfsPlus.efi
-  * Open sourced HFS Plus driver, quite slow so we recommend not using unless you know what you're doing.
+  * Driver HFS Plus mã nguồn mở, khá chậm nên chúng tôi khuyên không nên dùng trừ khi bạn biết rõ. (Thay vào đó nên sử dụng driver HfsPlus.efi độc quyền của Apple).
 * OpenPartitionDxe.efi
-  * Required to boot recovery on OS X 10.7 through 10.9
-    * Note: OpenDuet users(ie. without UEFI) will have this driver built-in, not requiring it
+  * Cần để khởi động chế độ recovery trên OS X 10.7 đến 10.9.
+    * Lưu ý: Người dùng OpenDuet (tức là không có UEFI) sẽ có driver này tích hợp sẵn, không cần file rời.
 * OpenUsbKbDxe.efi
-  * Used for OpenCore picker on **legacy systems running DuetPkg**, [not recommended and even harmful on Ivy Bridge and newer](https://applelife.ru/threads/opencore-obsuzhdenie-i-ustanovka.2944066/page-176#post-856653)
+  * Dùng cho menu OpenCore trên các  **hệ thống cũ (legacy) chạy DuetPkg**, [không nên sử dụng và thậm chí gây hại trên Ivy Bridge và mới hơn.](https://applelife.ru/threads/opencore-obsuzhdenie-i-ustanovka.2944066/page-176#post-856653)
 * Ps2KeyboardDxe.efi + Ps2MouseDxe.efi
-  * Pretty obvious when you need this, USB keyboard and mouse users don't need it
-  * Reminder: PS2 ≠ USB
+  * Khá rõ ràng khi nào bạn cần cái này, người dùng bàn phím và chuột USB thì không cần.
+  * Nhắc nhở: PS2 ≠ USB.
 * ResetNvramEntry.efi
-  * Allow resetting NVRAM from the boot picker
+  * Cho phép reset NVRAM từ menu boot.
 * UsbMouseDxe.efi
-  * similar idea to OpenUsbKbDxe, should only be needed on legacy systems using DuetPkg
+  * Tương tự OpenUsbKbDxe, chỉ nên dùng trên các hệ thống legacy sử dụng DuetPkg.
 * XhciDxe.efi
-  * Used for Sandy Bridge and older when no XHCI driver is built into the firmware
-  * Only needed if you're using a USB 3.0 expansion card in an older machine
+  * Dùng cho Sandy Bridge và cũ hơn khi không có driver XHCI (USB 3.0) tích hợp trong firmware.
+  * Chỉ cần thiết nếu bạn dùng card mở rộng USB 3.0 trên máy đời cũ.
 
 :::
 
-* **Keep the following from Tools:**
+* **Giữ lại các file sau trong thư mục Tools:**
 
-| Tool | Status | Description |
+| Công cụ | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
-| OpenShell.efi | <span style="color:#30BCD5"> Optional </span> | Recommended for easier debugging |
+| OpenShell.efi | <span style="color:#30BCD5"> Tùy chọn </span> | Khuyên dùng để dễ dàng gỡ lỗi (debug) hơn. |
 
-A cleaned up EFI:
+Một thư mục EFI đã được dọn dẹp gọn gàng sẽ trông như thế này:
 
 ![Clean EFI](../images/installer-guide/opencore-efi-md/clean-efi.png)
 
-Now you can place **your** necessary firmware drivers(.efi) into the _Drivers_ folder and Kexts/ACPI into their respective folders. See [Gathering Files](../ktext.md) for more info on which files you should be using.
+Bây giờ bạn có thể đặt các driver firmware **cần thiết cho máy của bạn** vào thư mục _Drivers_ và Kexts/ACPI vào các thư mục tương ứng. Đọc thêm mục [Tập hợp các tệp tin](../ktext.md) để biết thêm thông tin về những file nào bạn nên sử dụng.
 
-* Please note that UEFI drivers from Clover are not supported with OpenCore!(EmuVariableUEFI, AptioMemoryFix, OsxAptioFixDrv, etc). Please see the [Clover firmware driver conversion](https://github.com/dortania/OpenCore-Install-Guide/blob/master/clover-conversion/clover-efi.md) for more info on supported drivers and those merged into OpenCore.
+* Vui lòng lưu ý rằng các driver UEFI từ Clover không được hỗ trợ trên OpenCore! (Ví dụ: EmuVariableUEFI, AptioMemoryFix, OsxAptioFixDrv, v.v.). Vui lòng xem phần [Chuyển đổi driver firmware từ Clover](https://github.com/dortania/OpenCore-Install-Guide/blob/master/clover-conversion/clover-efi.md) để biết thêm về các driver được hỗ trợ và các driver đã được gộp vào OpenCore.
 
-Here's what a populated EFI **_can_** look like (yours will be different):
+Dưới đây là ví dụ về một thư mục EFI **_có thể_** trông như thế nào khi đã đầy đủ file (của bạn sẽ khác nhé):
 
 ![Populated EFI folder](../images/installer-guide/opencore-efi-md/populated-efi.png)
 
-**Reminder**:
+**Nhắc nhở**:
 
-* SSDTs and custom DSDTs(`.aml`) go in ACPI folder
-* Kexts(`.kext`) go in Kexts folder
-* Firmware drivers(`.efi`) go in the Drivers folder
+* Các file SSDT và DSDT tùy chỉnh (`.aml`) bỏ vào thư mục ACPI.
+* Các file Kext (`.kext`) bỏ vào thư mục Kexts.
+* Các file trình điều khiển Firmware (`.efi`) bỏ vào thư mục Drivers.
 
-# Now with all this done, head to [Gathering Files](../ktext.md) to get the needed kexts and firmware drivers
+# Giờ xong xuôi phần này rồi, hãy chuyển sang phần [Tập hợp các tệp tin](../ktext.md) để tải các kext và driver firmware cần thiết nha.

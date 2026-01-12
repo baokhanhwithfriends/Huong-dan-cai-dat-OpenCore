@@ -1,227 +1,229 @@
-# Hardware Limitations
+# Giới hạn phần cứng
 
-With macOS, there are numerous hardware limitations you need to be aware of before stepping foot into an installation. This is due to the limited amount of hardware Apple supports, so we're either limited by Apple or what patches the community has created.
+Với macOS, có cả rổ giới hạn phần cứng mà bạn cần phải nắm thuộc lòng trước khi đặt chân vào con đường cài cắm. Chuyện này là do số lượng phần cứng mà Apple hỗ trợ khá là "hẻo", nên chúng ta hoặc là bị Apple trói chân, hoặc là phải chờ xem cộng đồng có chế cháo (patches) được cái gì hay ho không.
 
-The main hardware sections to verify are:
+Các hạng mục phần cứng chính cần kiểm tra bao gồm:
 
 [[toc]]
 
-And for more detailed guides on the subject, see here:
+Và để có hướng dẫn chi tiết hơn về chủ đề này, xem tại đây:
 
-* [GPU Buyers Guide](https://dortania.github.io/GPU-Buyers-Guide/)
-  * Check if your GPU is supported and which macOS version you can run.
-* [Wireless Buyers Guide](https://dortania.github.io/Wireless-Buyers-Guide/)
-  * Check if your WiFi card is supported.
-* [Anti-Hardware Buyers Guide](https://dortania.github.io/Anti-Hackintosh-Buyers-Guide/)
-  * Overall guide on what to avoid and what pitfalls your hardware may hit.
+* [Hướng dẫn chọn mua card màn hình](https://dortania.github.io/GPU-Buyers-Guide/)
+  * Kiểm tra xem GPU (card màn hình) của bạn có được hỗ trợ không và chạy được bản macOS nào.
+* [Hướng dẫn chọn mua card mạng không dây](https://dortania.github.io/Wireless-Buyers-Guide/)
+  * Kiểm tra xem card Wi-Fi của bạn có được hỗ trợ không.
+* [Hướng dẫn tránh mua lầm phần cứng "khắc tinh"](https://dortania.github.io/Anti-Hackintosh-Buyers-Guide/)
+  * Hướng dẫn tổng quan về những thứ cần tránh và những "cái hố" mà phần cứng của bạn có thể sa chân vào.
 
-## CPU Support
+## Hỗ trợ CPU 
 
-For CPU support, we have the following breakdown:
+Về khoản hỗ trợ CPU (bộ vi xử lý trung tâm), chúng ta có danh sách phân loại như sau:
 
-* Both 32 and 64-bit CPUs are supported
-  * This however requires the OS to support your architecture, see CPU Requirements section below
-* Intel's Desktop CPUs are supported.
-  * Yonah through Comet Lake are supported by this guide.
-* Intel's High-End Desktops and Server CPUs.
-  * Nehalem through Cascade Lake X are supported by this guide.
-* Intel's Core "i" and Xeon series laptop CPUs
-  * Arrandale through Ice Lake are supported by this guide.
-  * Note that Mobile Atoms, Celeron and Pentium CPUs are not supported
-* AMD's Desktop Bulldozer (15h), Jaguar (16h) and Ryzen (17h) CPUs
-  * Laptop CPUs are **not** supported
-  * Note not all features of macOS are supported with AMD, see below
+* Cả CPU 32-bit và 64-bit đều được hỗ trợ
+  * Tuy nhiên cái này yêu cầu hệ điều hành phải hỗ trợ kiến trúc của bạn, xem phần Yêu cầu CPU bên dưới
+* Các CPU dành cho máy tính bàn (Desktop) của Intel được hỗ trợ.
+  * Từ đời cổ lai hy Yonah cho tới Comet Lake đều được hướng dẫn này bao trọn gói.
+* Các CPU máy trạm cao cấp (High-End Desktops) và máy chủ (Server) của Intel.
+  * Từ đời Nehalem tới Cascade Lake X đều được hỗ trợ trong hướng dẫn này.
+* Các CPU laptop dòng Core "i" và Xeon của Intel
+  * Từ đời Arrandale tới Ice Lake đều được hỗ trợ. Với Tiger Lake trở lên bạn lưu ý rằng iGPU sẽ không chạy được trong macOS vì không có máy Mac Intel mới nào được sản xuất sử dụng CPU đó nên không có Driver. 
+  * Lưu ý là các dòng CPU laptop như Atom, Celeron và Pentium thì thôi "nghỉ khỏe" đi (tức không được hỗ trợ đó).
+* Các CPU dành máy tính bàn của AMD gồm Bulldozer (15h), Jaguar (16h) và Ryzen (17h)
+  * CPU Laptop của AMD **không được** hỗ trợ trong hướng dẫn này (về mặt kỹ thuật vẫn cài được nha). 
+  * Bạn lưu ý rằng không phải mọi tính năng của macOS đều chạy ngon trên AMD giống Intel, xem bên dưới:
 
-**For more in-depth information, see here: [Anti-Hardware Buyers Guide](https://dortania.github.io/Anti-Hackintosh-Buyers-Guide/)**
+**Để biết thêm thông tin chi tiết, xem tại đây: [Hướng dẫn tránh mua lầm phần cứng "khắc tinh"](https://dortania.github.io/Anti-Hackintosh-Buyers-Guide/)**
 
-::: details CPU Requirements
+::: details Yêu cầu về CPU (CPU Requirements)
 
-Architecture Requirements
+Yêu cầu về Kiến trúc (Architecture)
 
-* 32-bit CPUs are supported from 10.4.1 to 10.6.8
-  * Note that 10.7.x requires 64-bit userspace, limiting 32-bit CPUs to 10.6
-* 64-bit CPUs are supported from 10.4.1 to current
+* CPU 32-bit được hỗ trợ từ phiên bản 10.4.1 đến 10.6.8
+  * Lưu ý rằng 10.7.x yêu cầu userspace (Môi trường ứng dụng) 64-bit dù Kernel vẫn hỗ trợ 32-bit, nên CPU 32-bit chỉ chạy được tối đa bản 10.6 là hết đát.
+* CPU 64-bit được hỗ trợ từ 10.4.1 cho tới phiên bản hiện tại
 
-SSE Requirements:
+Yêu cầu về tập lệnh SSE:
 
-* SSE3 is required for all Intel versions of OS X/macOS
-* SSSE3 is required for all 64-bit versions of OS X/macOS
-  * For CPUs missing SSSE3 (i.e. certain 64-bit Pentiums), we recommend running 32-bit userspace (`i386-user32`)
-* SSE4 is required for macOS 10.12 and newer
-* SSE4.2 is required for macOS 10.14 and newer
-  * SSE4.1 CPUs are supported with [telemetrap.kext](https://forums.macrumors.com/threads/mp3-1-others-sse-4-2-emulation-to-enable-amd-metal-driver.2206682/post-28447707)
-  * Newer AMD drivers also require SSE4.2 for Metal support. To resolve this, see here: [MouSSE: SSE4.2 emulation](https://forums.macrumors.com/threads/mp3-1-others-sse-4-2-emulation-to-enable-amd-metal-driver.2206682/)
-* AVX2 is required for macOS 13 and newer
+* SSE3 là yêu cầu bắt buộc cho tất cả các phiên bản OS X/macOS chạy trên nền tảng Intel (Pentium 3 ngoài cuộc chơi này nha)
+* SSSE3 là yêu cầu bắt buộc cho tất cả các phiên bản 64-bit của OS X/macOS
+  * Với các CPU thiếu SSSE3 (ví dụ một số con Pentium 64-bit), mình khuyên bạn nên chạy userspace 32-bit (`i386-user32`)
+* SSE4 là yêu cầu bắt buộc cho macOS 10.12 và mới hơn
+* SSE4.2 là yêu cầu bắt buộc cho macOS 10.14 và mới hơn
+  * Các CPU chỉ hỗ trợ tập lệnh SSE4.1 vẫn sẽ chạy được nhờ trình điều khiển [telemetrap.kext](https://forums.macrumors.com/threads/mp3-1-others-sse-4-2-emulation-to-enable-amd-metal-driver.2206682/post-28447707)
+  * Driver card màn hình AMD mới hơn cũng yêu cầu SSE4.2 để hỗ trợ Metal (công nghệ đồ họa của Apple). Để xử lý vụ này, xem tại đây: [MouSSE: giả lập (emulation) SSE4.2](https://forums.macrumors.com/threads/mp3-1-others-sse-4-2-emulation-to-enable-amd-metal-driver.2206682/)
+* AVX2 là yêu cầu bắt buộc cho macOS 13 và mới hơn
 
-::: details macOS Ventura and AVX2 Details
+::: details Chi tiết hơn về macOS Ventura và AVX2
 
-macOS Ventura drops support for pre-Haswell CPUs. Much of userspace now requires AVX2 support, along with AMD Polaris GPU drivers and some instances of AVX2 instructions in some kexts. Although the kexts can be [patched](https://forums.macrumors.com/threads/monterand-probably-the-start-of-an-ongoing-saga.2320479/post-31125212) or [downgraded](https://github.com/dortania/OpenCore-Legacy-Patcher/blob/92ff4244ae78de715977d9f8d054cdf9bdce4011/payloads/Kexts/Misc/NoAVXFSCompressionTypeZlib-AVXpel-v12.6.zip), the Polaris GPU drivers and most of userspace rely on AVX2 too much to be able to be patched.
+macOS Ventura đã chính thức "đem con bỏ chợ" các dòng CPU Intel đời trước Haswell. Phần lớn userspace (Môi trường ứng dụng) cùng với driver GPU AMD Polaris và một số kext (driver mở rộng) trong hệ thống giờ đây yêu cầu tập lệnh AVX2 để hoạt động. Mặc dù các kext có vài chiêu "hồi sinh" bằng cách [vá víu (patched)](https://forums.macrumors.com/threads/monterand-probably-the-start-of-an-ongoing-saga.2320479/post-31125212) hoặc [lấy từ bản macOS cũ](https://github.com/dortania/OpenCore-Legacy-Patcher/blob/92ff4244ae78de715977d9f8d054cdf9bdce4011/payloads/Kexts/Misc/NoAVXFSCompressionTypeZlib-AVXpel-v12.6.zip), nhưng driver GPU Polaris và phần lớn userspace quá lệ thuộc vào AVX2 quá nhiều nên khó mà vá víu cho nổi.
 
-Apple has left a dyld cache that does not use AVX2 instructions in Ventura to support Rosetta on Apple Silicon machines, but this cache is not installed by default. You can use [CryptexFixup](https://github.com/acidanthera/CryptexFixup) to force this dyld cache to be installed, but:
+Apple có để lại một dyld cache (Bộ nhớ đệm liên kết thư viện động, giúp nạp ứng dụng nhanh hơn) không sử dụng lệnh AVX2 trong Ventura để hỗ trợ Rosetta trên các máy Apple Silicon, nhưng cái cache này không được cài mặc định. Bạn có thể xài [CryptexFixup](https://github.com/acidanthera/CryptexFixup) để ép cài cái dyld cache này, nhưng mà:
 
-* Apple may remove this cache at any time in the future if they add AVX2 support to Rosetta
-* Delta updates (small 1-3GB updates) will no longer be available and you must install the full update (12GB), as delta updates only contain the non-AVX2 cache on Apple Silicon machines
-* Polaris GPUs remain unsupported on machines without AVX2
+* Apple có thể xóa cái cache này bất cứ lúc nào trong tương lai nếu họ thêm hỗ trợ AVX2 vào Rosetta
+* Delta updates (các bản cập nhật bảo mật bổ sung nhỏ nặng từ 1-3GB) sẽ không khả dụng nữa và bạn bắt buộc phải cài bản cập nhật đầy đủ (full update - 12GB), vì bản cập nhật delta updates chỉ chứa cache không có AVX2 trên các máy Apple Silicon
+* Card màn hình Polaris vẫn sẽ "đắp chiếu" trên các máy tính không có AVX2
 
-Because of these caveats, the Dortania guide will no longer be supporting pre-Haswell CPUs for Ventura and above. The pages for these CPUs will remain updated for Monterey.
-
-:::
-
-Firmware Requirements:
-
-* OS X 10.4.1 through 10.4.7 require EFI32 (i.e. IA32 (32-bit) version of OpenCore)
-  * OS X 10.4.8 through 10.7.5 support both EFI32 and EFI64
-* OS X 10.8 and newer require EFI64 (i.e. x64 (64-bit) version of OpenCore)
-* OS X 10.7 through 10.9 require OpenPartitionDxe.efi to boot the Recovery partition
-
-Kernel Requirements:
-
-* OS X 10.4 and 10.5 require 32-bit kexts due to only supporting 32-bit kernelspace
-  * OS X 10.6 and 10.7 support both 32 and 64-bit kernelspace
-* OS X 10.8 and newer require 64-bit kexts due to only supporting 64-bit kernelspace
-  * Run `lipo -archs` to know what architectures your kext supports (remember to run this on the binary itself and not the .kext bundle)
-
-Core/Thread Count Limits:
-
-* OS X 10.10 and below may not boot with more than 24 threads (evident by a `mp_cpus_call_wait() timeout` panic)
-* OS X 10.11 and newer have a 64 thread limit
-* `cpus=` boot argument can be used as a workaround, or disabling hyperthreading
-
-Special Notes:
-
-* OS X 10.6 and older require RebuildAppleMemoryMap enabled
-  * This is to resolve an early kernel
+Với những lời cảnh báo này, hướng dẫn Dortania sẽ không hỗ trợ các CPU đời trước Haswell cài đặt macOS Ventura trở lên nữa. Các trang hướng dẫn cho mấy con CPU này sẽ vẫn được cập nhật cho bản Monterey.
 
 :::
 
-::: details Intel CPU Support Chart
+Yêu cầu về Firmware (phần mềm vi chương trình cơ sở):
 
-Support based off of Vanilla Kernels (i.e. no modifications):
+* OS X 10.4.1 đến 10.4.7 yêu cầu EFI32 (tức là phiên bản IA32 (dành cho máy 32-bit cũ) của OpenCore)
+  * OS X 10.4.8 đến 10.7.5 hỗ trợ cả EFI32 và EFI64
+* OS X 10.8 và mới hơn yêu cầu EFI64 (tức là phiên bản OpenCore x64 (64-bit))
+* OS X 10.7 đến 10.9 yêu cầu trình điều khiển OpenPartitionDxe.efi (đi kèm trong gói OpenCore) để có thể khởi động vào phân vùng Recovery (Khôi phục). Không bắt buộc với OS X 10.10 trở đi.
 
-| CPU Generation | Initial support | Last supported version | Notes | CPUID |
+Yêu cầu về Kernel (Nhân hệ điều hành):
+
+* OS X 10.4 và 10.5 yêu cầu kext (trình điều khiển) 32-bit do chỉ hỗ trợ kernelspace (Môi trường hệ thống) 32-bit
+  * OS X 10.6 và 10.7 hỗ trợ cả kernelspace 32 và 64-bit
+* OS X 10.8 và mới hơn yêu cầu kext 64-bit do chỉ hỗ trợ kernelspace 64-bit
+  * Chạy lệnh `lipo -archs` để biết kext của bạn hỗ trợ kiến trúc nào (nhớ là chạy lệnh này trên file nhị phân (binary) bên trong chứ không phải cái gói .kext bên ngoài nhé)
+
+Giới hạn số nhân/luồng (Core/Thread Count Limits):
+
+* OS X 10.10 và thấp hơn có thể không khởi động được nếu CPU có hơn 24 luồng (biểu hiện rõ nhất là lỗi panic `mp_cpus_call_wait() timeout`)
+* OS X 10.11 và mới hơn tăng giới hạn lên 64 luồng
+* Có thể xài tham số khởi động (boot argument) `cpus=` để tránh lỗi, hoặc tắt tính năng siêu phân luồng (hyperthreading) đi
+
+Ghi chú đặc biệt:
+
+* OS X 10.6 và cũ hơn yêu cầu bật RebuildAppleMemoryMap
+  * Cái này để giải quyết vấn đề kernel bị lỗi sớm (early kernel issue)
+
+:::
+
+::: details Bảng hỗ trợ CPU Intel
+
+Hỗ trợ dựa trên các Kernel gốc (Vanilla Kernels - tức là bản macOS nguyên bản chưa qua chỉnh sửa):
+
+| Thế hệ CPU | Hỗ trợ ban đầu | Phiên bản cuối cùng được hỗ trợ | Ghi chú | Mã định danh CPU (CPUID) |
 | :--- | :--- | :--- | :--- | :--- |
-| [Pentium 4](https://en.wikipedia.org/wiki/Pentium_4) | 10.4.1 | 10.5.8 | Only used in dev kits | 0x0F41 |
+| [Pentium 4](https://en.wikipedia.org/wiki/Pentium_4) | 10.4.1 | 10.5.8 | Chỉ được xài trong bộ công cụ phát triển (dev kits) | 0x0F41 |
 | [Yonah](https://en.wikipedia.org/wiki/Yonah_(microprocessor)) | 10.4.4 | 10.6.8 | 32-Bit | 0x0006E6 |
-| [Conroe](https://en.wikipedia.org/wiki/Conroe_(microprocessor)), [Merom](https://en.wikipedia.org/wiki/Merom_(microprocessor)) | 10.4.7 | 10.11.6 | No SSE4 | 0x0006F2 |
-| [Penryn](https://en.wikipedia.org/wiki/Penryn_(microarchitecture)) | 10.4.10 | 10.13.6 | No SSE4.2 | 0x010676 |
+| [Conroe](https://en.wikipedia.org/wiki/Conroe_(microprocessor)), [Merom](https://en.wikipedia.org/wiki/Merom_(microprocessor)) | 10.4.7 | 10.11.6 | Không có SSE4 | 0x0006F2 |
+| [Penryn](https://en.wikipedia.org/wiki/Penryn_(microarchitecture)) | 10.4.10 | 10.13.6 | Không có SSE4.2 | 0x010676 |
 | [Nehalem](https://en.wikipedia.org/wiki/Nehalem_(microarchitecture)) | 10.5.6 | 12.7.6 | N/A | 0x0106A2 |
-| [Lynnfield](https://en.wikipedia.org/wiki/Lynnfield_(microprocessor)), [Clarksfield](https://en.wikipedia.org/wiki/Clarksfield_(microprocessor)) | 10.6.3 | ^^ | No iGPU support 10.14+ | 0x0106E0 |
+| [Lynnfield](https://en.wikipedia.org/wiki/Lynnfield_(microprocessor)), [Clarksfield](https://en.wikipedia.org/wiki/Clarksfield_(microprocessor)) | 10.6.3 | ^^ | Không còn hỗ trợ iGPU (card màn hình Onboard) kể từ phiên bản 10.14+ | 0x0106E0 |
 | [Westmere, Clarkdale, Arrandale](https://en.wikipedia.org/wiki/Westmere_(microarchitecture)) | 10.6.4 | ^^ | ^^ | 0x0206C0 |
 | [Sandy Bridge](https://en.wikipedia.org/wiki/Sandy_Bridge) | 10.6.7 | ^^ | ^^ | 0x0206A0(M/H) |
-| [Ivy Bridge](https://en.wikipedia.org/wiki/Ivy_Bridge_(microarchitecture)) | 10.7.3 | ^^ | No iGPU support 12+ | 0x0306A0(M/H/G) |
+| [Ivy Bridge](https://en.wikipedia.org/wiki/Ivy_Bridge_(microarchitecture)) | 10.7.3 | ^^ | Không còn hỗ trợ iGPU (card màn hình Onboard) kể từ phiên bản 12+  | 0x0306A0(M/H/G) |
 | [Ivy Bridge-E5](https://en.wikipedia.org/wiki/Ivy_Bridge_(microarchitecture)) | 10.9.2 | ^^ | N/A | 0x0306E0 |
-| [Haswell](https://en.wikipedia.org/wiki/Haswell_(microarchitecture)) | 10.8.5 | <span style="color:green"> Current </span> | No iGPU support 13+ | 0x0306C0(S) |
+| [Haswell](https://en.wikipedia.org/wiki/Haswell_(microarchitecture)) | 10.8.5 | <span style="color:green"> Hiện tại </span> | Không còn hỗ trợ iGPU (card màn hình Onboard) kể từ phiên bản 13+ | 0x0306C0(S) |
 | [Broadwell](https://en.wikipedia.org/wiki/Broadwell_(microarchitecture)) | 10.10.0 | ^^ | ^^ | 0x0306D4(U/Y) |
-| [Skylake](https://en.wikipedia.org/wiki/Skylake_(microarchitecture)) | 10.11.0 | ^^ | Current | 0x0506e3(H/S) 0x0406E3(U/Y) |
+| [Skylake](https://en.wikipedia.org/wiki/Skylake_(microarchitecture)) | 10.11.0 | ^^ | Hiện tại | 0x0506e3(H/S) 0x0406E3(U/Y) |
 | [Kaby Lake](https://en.wikipedia.org/wiki/Kaby_Lake) | 10.12.4 | ^^ | ^^ | 0x0906E9(H/S/G) 0x0806E9(U/Y) |
 | [Coffee Lake](https://en.wikipedia.org/wiki/Coffee_Lake) | 10.12.6 | ^^ | ^^ | 0x0906EA(S/H/E) 0x0806EA(U)|
 | [Amber](https://en.wikipedia.org/wiki/Kaby_Lake#List_of_8th_generation_Amber_Lake_Y_processors), [Whiskey](https://en.wikipedia.org/wiki/Whiskey_Lake_(microarchitecture)), [Comet Lake](https://en.wikipedia.org/wiki/Comet_Lake_(microprocessor)) | 10.14.1 | ^^ | ^^ | 0x0806E0(U/Y) |
 | [Comet Lake](https://en.wikipedia.org/wiki/Comet_Lake_(microprocessor)) | 10.15.4 | ^^ | ^^ | 0x0906E0(S/H)|
 | [Ice Lake](https://en.wikipedia.org/wiki/Ice_Lake_(microprocessor)) | ^^ | ^^ | ^^ | 0x0706E5(U) |
-| [Rocket Lake](https://en.wikipedia.org/wiki/Rocket_Lake) | ^^ | ^^ | Requires Comet Lake CPUID | 0x0A0671 |
-| Newer CPUs | <span style="color:red"> N/A </span> | ^^ | ^^ | N/A |
+| [Rocket Lake](https://en.wikipedia.org/wiki/Rocket_Lake) | ^^ | ^^ | Yêu cầu giả danh mã định danh (CPUID) của Comet Lake | 0x0A0671 |
+| Các CPU mới hơn | <span style="color:red"> N/A </span> | ^^ | ^^ | N/A |
+
+Giải thích thêm: Việc CPU được liệt kê hỗ trợ ở đây không đồng nghĩa với việc SMBIOS của nó vẫn còn được macOS hỗ trợ. 
+* Hiểu đơn giản là: Nhân hệ điều hành (Kernel) vẫn còn giữ lại các driver cần thiết cho chipset và CPU đó, dù cho SMBIOS và driver của các thành phần khác (như card màn hình tích hợp) đã bị Apple gỡ bỏ khỏi hệ điều hành rồi.
+:::
+
+::: details Giới hạn của CPU AMD trên macOS
+
+Tiếc thay là nhiều tính năng trong macOS không thể xài được với AMD và nhiều cái khác thì bị hư một phần. Tụi nó bao gồm:
+
+* Phần mềm máy ảo lệ thuộc trình giám sát máy ảo (hypervisor) AppleHV 
+  * Bao gồm VirtualBox, VMWare, Parallels, Docker, Android Studio, v.v
+  * VirtualBox 6, VMware 10 và Parallels 13.1.0 có hypervisor riêng, tuy nhiên dùng phần mềm máy ảo lỗi thời như vậy là cả một bầu trời rủi ro bảo mật.
+* Hỗ trợ thư viện Adobe và Intel MKL/OneAPI
+  * Hầu hết bộ phần mềm của Adobe dựa vào tập lệnh Memfast của Intel, dẫn đến việc crash (văng) trên CPU AMD.
+  * Các ứng dụng khác sử dụng thư viện MKL/OneAPI của Intel cũng không chạy đàng hoàng trên AMD vì tụi nó được viết mặc định cho rằng macOS chỉ chạy độc quyền trên CPU Intel.
+  * Bạn có thể dùng các công cụ vá (patch) như [AMDFriend](https://github.com/NyaomiDEV/AMDFriend) để lách lỗi này.
+* Hỗ trợ 32-Bit
+  * Với các bác vẫn còn dựa dẫm vào phần mềm 32-Bit trên Mojave trở xuống, lưu ý rằng các bản vá Vanilla (nguyên gốc) không hỗ trợ tập lệnh 32-bit.
+  * Cách giải quyết là cài một [custom kernel (nhân tùy chỉnh)](https://files.amd-osx.com/?dir=Kernels), tuy nhiên bạn sẽ mất iMessage và không ai hỗ trợ gì cho mấy cái kernel này đâu (cân nhắc khi sử dụng).
+* Vấn đề ổn định trên nhiều ứng dụng
+  * Các ứng dụng thiên về Âm thanh là dễ "dính chấu" nhất, ví dụ: Logic Pro.
+  * DaVinci Resolve cũng nổi tiếng là hay dở chứng chập chờn.
 
 :::
 
-::: details AMD CPU Limitations in macOS
+## Hỗ trợ GPU (Card màn hình)
 
-Unfortunately many features in macOS are outright unsupported with AMD and many others being partially broken. These include:
+::: tip MẸO
 
-* Virtual Machines relying on AppleHV
-  * This includes VirtualBox, VMWare, Parallels, Docker, Android Studio, etc
-  * VirtualBox 6, VMware 10, and Parallels 13.1.0 do support their own hypervisor, however using such outdated VM software poses a large security threat
-* Adobe and Intel MKL/OneAPI Library Support
-  * Most of Adobe's suite relies on Intel's Memfast instruction set, resulting in crashes with AMD CPUs
-  * Other apps make use of Intel's MKL/OneAPI library, which does not work properly with AMD as they assume macOS exclusively runs on Intel CPUs
-  * You can use patchers such as [AMDFriend](https://github.com/NyaomiDEV/AMDFriend) to work around this
-* 32-Bit support
-  * For those still relying on 32-Bit software in Mojave and below, note that the Vanilla patches do not support 32-bit instructions
-  * A work-around is to install a [custom kernel](https://files.amd-osx.com/?dir=Kernels), however you lose iMessage support and no support is provided for these kernels
-* Stability issues on many apps
-  * Audio-based apps are the most prone to issues, ie. Logic Pro
-  * DaVinci Resolve has been known to have sporadic issues as well
+Vui lòng đọc [Hướng dẫn chọn mua card màn hình](https://dortania.github.io/GPU-Buyers-Guide/) để biết thông tin về các GPU tương thích.
 
 :::
 
-## GPU Support
+Và một lưu ý quan trọng cho **Laptop có card màn hình rời (discrete GPUs)**:
 
-::: tip
+* 90% card rời sẽ "cúp điện" vì tụi nó được đi dây theo cấu hình mà macOS không hỗ trợ (switchable graphics - chuyển đổi card màn hình khi cần thiết). Với card rời NVIDIA, cái này thường gọi là Optimus (giải pháp phần mềm). Với MacBook có card màn hình rời, nó sử dụng chip MUX là giải pháp cao cấp hơn để chuyển đổi đồ họa, do đó macOS không hiểu cách chuyển đổi đồ họa của laptop PC bằng giải pháp phần mềm (tiết kiệm tiền hơn). Ta không thể nào tận dụng mấy cái card rời này cho màn hình trong (internal display) của máy được, nên tốt nhất là tắt (disable) và cúp cầu dao điện nó đi (sẽ được hướng dẫn sau). Để biết thêm thông tin vui lòng đọc [Card màn hình rời trên laptop](https://dortania.github.io/GPU-Buyers-Guide/misc/discrete-laptops.html#understanding-what-discrete-laptop-gpus-work)
+* Tuy nhiên, trong một vài trường hợp, card rời lại cấp điện cho các cổng xuất hình ngoài (HDMI, mini DisplayPort, v.v.), cái này thì hên xui có thể chạy hoặc không; nếu mà chạy được thì bạn buộc phải để card bật và chạy liên tục.
+* Tuy nhiên, cũng có một số ít laptop hiếm hoi không có tính năng chuyển đổi card màn hình (nghĩa là chỉ có card rời và không có card onboard), thì card rời có thể xài được (nếu được macOS hỗ trợ), nhưng việc đi dây và thiết lập của các hãng sản xuất thường gây ra lắm rắc rối.
 
-Please see the [GPU Buyers Guide](https://dortania.github.io/GPU-Buyers-Guide/) for information about compatible GPUs.
+## Hỗ trợ Motherboard (Bo mạch chủ)
 
-:::
+Về cơ bản thì, tất cả bo mạch chủ đều được hỗ trợ miễn là CPU chạy ngon.
 
-And an important note for **Laptops with discrete GPUs**:
+::: details Lưu ý về bo mạch chủ MSI 500-series chạy AMD
 
-* 90% of discrete GPUs will not work because they are wired in a configuration that macOS doesn't support (switchable graphics). With NVIDIA discrete GPUs, this is usually called Optimus. It is not possible to utilize these discrete GPUs for the internal display, so it is generally advised to disable them and power them off (will be covered later in this guide).
-* However, in some cases, the discrete GPU powers any external outputs (HDMI, mini DisplayPort, etc.), which may or may not work; in the case that it will work, you will have to keep the card on and running.
-* However, there are some laptops that rarely do not have switchable graphics, so the discrete card can be used (if supported by macOS), but the wiring and setup usually cause issues.
+~~Ngoại lệ là các bo mạch chủ MSI 500-series chạy AMD (A520, B550, và X570). Mấy con main này gặp vấn đề với macOS Monterey trở lên:~~
 
-## Motherboard Support
+* ~~Thiết bị PCIe không phải lúc nào cũng được liệt kê đúng~~
+* ~~Cập nhật BIOS để hỗ trợ Zen 3 làm hư luôn khả năng boot vào macOS~~
 
-For the most part, all motherboards are supported as long as the CPU is.
+~~Khuyên dùng macOS Big Sur hoặc cũ hơn cho mấy con main này..~~
 
-::: details MSI 500-series AMD motherboards note
-
-~~The exception is MSI 500-series AMD motherboards (A520, B550, and X570). These motherboards have issues with macOS Monterey and above:~~
-
-* ~~PCIe devices are not always enumerated properly~~
-* ~~The BIOS update for Zen 3 support breaks boot~~
-
-~~macOS Big Sur or earlier is recommended for these motherboards.~~
-
-Thanks to CaseySJ, this has been fixed in the latest version of the AMD vanilla patches!
+Cảm ơn bác CaseySJ, mấy cái lỗi này đã được sửa trong phiên bản mới nhất của bản vá AMD vanilla rồi nhé!
 
 :::
 
-## Storage Support
+## Hỗ trợ về mặt Lưu trữ
 
-For the most part, all SATA based drives are supported and the majority of NVMe drives as well. There are only a few exceptions:
+Đa phần thì, tất cả các ổ cứng chạy SATA đều được hỗ trợ và đại đa số ổ NVMe cũng vậy. Chỉ có vài ngoại lệ "cá biệt":
 
-* **Samsung PM981, PM991 and Micron 2200S NVMe SSDs**
-  * These SSDs are not compatible out of the box (causing kernel panics) and therefore require [NVMeFix.kext](https://github.com/acidanthera/NVMeFix/releases) to fix these kernel panics. Note that these drives may still cause boot issues even with NVMeFix.kext.
-  * On a related note, Samsung 970 EVO Plus NVMe SSDs also had the same problem but it was fixed in a firmware update; get the update (Windows via Samsung Magician or bootable ISO) [here](https://www.samsung.com/semiconductor/minisite/ssd/download/tools/).
-  * Also to note, laptops that use [Intel Optane Memory](https://www.intel.com/content/www/us/en/architecture-and-technology/optane-memory.html) or [Micron 3D XPoint](https://www.micron.com/products/advanced-solutions/3d-xpoint-technology) for HDD acceleration are unsupported in macOS. Some users have reported success in Catalina with even read and write support but we highly recommend removing the drive to prevent any potential boot issues.
-    * Note that Intel Optane Memory H10/H20 models are compatible if the Optane part is disabled in macOS. More information can be found [here](https://blog.csdn.net/weixin_46341175/article/details/126626808) ([original Chinese source](https://zhuanlan.zhihu.com/p/429073173)).
+* **Ổ cứng SSD NVMe Samsung PM981, PM991 và Micron 2200S**
+  * Mấy ổ SSD này không tương thích "ngay từ khi bóc hộp" (gây ra kernel panic - lỗi sập hệ thống) và do đó cần trình điều khiển [NVMeFix.kext](https://github.com/acidanthera/NVMeFix/releases) để sửa mấy lỗi này. Lưu ý rằng mấy ổ này vẫn có thể gây lỗi khởi động ngay cả khi đã có NVMeFix.kext và đa số trường hợp chỉ có thể đọc/ghi dữ liệu chứ không thể cài hệ điều hành lên ổ này vì sẽ bị treo khi khởi động. Một số diễn đàn Hackintosh trên mạng có những bài viết khoe cài thành công macOS lên các ổ này nhờ sử dụng các bản vá SSDT tùy chỉnh nhưng mình khuyên bạn nên tránh sử dụng các ổ này khi có thể.
+  * Nhân tiện nói luôn, ổ SSD Samsung 970 EVO Plus NVMe cũng từng bị y chang nhưng đã được sửa trong bản cập nhật firmware; tải bản cập nhật (chạy trên Windows qua Samsung Magician hoặc file ISO boot được) [tại đây](https://www.samsung.com/semiconductor/minisite/ssd/download/tools/).
+  * Cũng cần lưu ý, laptop xài [bộ nhớ Intel Optane](https://www.intel.com/content/www/us/en/architecture-and-technology/optane-memory.html) hoặc [Micron 3D XPoint](https://www.micron.com/products/advanced-solutions/3d-xpoint-technology) để tăng tốc ổ cứng HDD cũng không được hỗ trợ trong macOS. Một số người dùng báo là cài thành công trên Catalina, thậm chí đọc/ghi được nhưng mình cực lực khuyên bạn nên tháo cái ổ đó ra để tránh mọi rắc rối khi boot.
+    * Lưu ý rằng các mẫu Intel Optane Memory H10/H20 vẫn tương thích nếu phần Optane được tắt (disabled) trong macOS. Thông tin thêm xem [tại đây](https://blog.csdn.net/weixin_46341175/article/details/126626808) ([nguồn gốc tiếng Trung Của](https://zhuanlan.zhihu.com/p/429073173)).
   
 * **Intel 600p**
-  * While not unbootable, please be aware this model can cause numerous problems. [Any fix for Intel 600p NVMe Drive? #1286](https://github.com/acidanthera/bugtracker/issues/1286)
-  * The 660p model is fine
+  * Tuy không phải là không boot được, nhưng hãy coi chừng vì model này có thể gây ra vô số vấn đề (lỗi bug) [Any fix for Intel 600p NVMe Drive? #1286](https://github.com/acidanthera/bugtracker/issues/1286)
+  * Model 660p thì vẫn ngon lành cành đào.
 
-## Wired Networking
+## Mạng dây
 
-Virtually all wired network adapters have some form of support in macOS, either by the built-in drivers or community made kexts. The main exceptions:
+Hầu như tất cả các card mạng dây đều có cửa hỗ trợ trên macOS, hoặc là bằng driver có sẵn hoặc là kext do cộng đồng phát triển mà không cần chỉnh chọt gì nhiều. Các ngoại lệ chính:
 
-* Intel I225-V 2.5Gb NIC
-  * Found on high-end Desktop Comet Lake boards
-  * Requires device properties: [Source](https://www.hackintosh-forum.de/forum/thread/48568-i9-10900k-gigabyte-z490-vision-d-er-läuft/?postID=606059#post606059) and [Example](config.plist/comet-lake.md#deviceproperties)
-* Intel I350 1Gb server NIC
-  * Normally found on Intel and Supermicro server boards of various generations
-  * [Requires device properties](config-HEDT/ivy-bridge-e.md#deviceproperties)
-* Intel 10Gb server NICs
-  * Workarounds are possible for [X520 and X540 chipsets](https://www.tonymacx86.com/threads/how-to-build-your-own-imac-pro-successful-build-extended-guide.229353/)
-* Mellanox and Qlogic server NICs
+* Card mạng Intel I225-V 2.5Gb NIC
+  * Hay thấy trên các bo mạch Desktop Comet Lake cao cấp
+  * Yêu cầu chỉnh device properties (thuộc tính thiết bị): [Nguồn](https://www.hackintosh-forum.de/forum/thread/48568-i9-10900k-gigabyte-z490-vision-d-er-läuft/?postID=606059#post606059) và [Ví dụ](config.plist/comet-lake.md#phan-deviceproperties-đieu-chinh-thuoc-tinh-cua-cac-phan-cung-thiet-bi-trong-may-ban)
+* Card mạng Intel I350 1Gb server NIC
+  * Thường thấy trên các bo mạch máy chủ của Intel và Supermicro qua nhiều thế hệ
+  * [Yêu cầu chỉnh device properties](config-HEDT/ivy-bridge-e.md#phan-deviceproperties-đieu-chinh-thuoc-tinh-cua-cac-phan-cung-thiet-bi-trong-may-ban)
+* Card mạgn Intel 10Gb server NICs
+  * Các giải pháp cho [X520 và X540 chipset](https://www.tonymacx86.com/threads/how-to-build-your-own-imac-pro-successful-build-extended-guide.229353/)
+* Card mạng dành cho máy chủ (Server) Mellanox và Qlogic 
 
-## Wireless Networking
+## Mạng không dây
 
-Most WiFi cards that come with laptops are not supported as they are usually Intel/Qualcomm. If you are lucky, you may have a supported Atheros card, but support only runs up to High Sierra.
+Hầu hết card Wi-Fi đi kèm theo laptop đều không được hỗ trợ vì tụi nó thường là hàng Intel/Qualcomm (không có driver trong macOS). Nếu bạn may mắn (nhân phẩm tốt), bạn có thể vớ được một con card Atheros, nhưng chỉ hỗ trợ tới High Sierra là hết đát.
 
-The best option is getting a supported Broadcom card; see the [WiFi Buyer's Guide](https://dortania.github.io/Wireless-Buyers-Guide/) for recommendations.
+Phương án ngon nhất là kiếm một con card Broadcom được hỗ trợ; đọc [Hướng dẫn chọn mua card mạng không dây](https://dortania.github.io/Wireless-Buyers-Guide/) để được tư vấn.
 
-Note: Intel WiFi is unofficially (3rd party driver) supported on macOS, check [WiFi Buyer's Guide](https://dortania.github.io/Wireless-Buyers-Guide/) for more information about the drivers and supported cards.
+Lưu ý: Wi-Fi Intel hiện đã được hỗ trợ "không chính thức" (nhờ vào driver bên thứ 3) trên macOS, đọc [Hướng dẫn chọn mua card mạng không dây](https://dortania.github.io/Wireless-Buyers-Guide/) để biết thêm thông tin về driver và các card được hỗ trợ.
 
-## Miscellaneous
+## Lặt vặt khác
 
-* **Fingerprint sensors**
-  * There is currently no way to emulate the Touch ID sensor, so fingerprint sensors will not work.
+* **Cảm biến vân tay**
+  * Hiện tại bó tay toàn tập, không có cách nào giả lập cảm biến Touch ID, nên cảm biến vân tay coi như bỏ.
 * **Windows Hello Face Recognition**
-  * Some laptops come with WHFR that is I2C connected (and used through your iGPU), those will not work.
-  * Some laptops come with WHFR that is USB connected, if you're lucky, you may get camera functionality, but nothing else.
+  * Một số laptop có tính năng này kết nối qua giao tiếp I2C (và kết nối qua iGPU của bạn), mấy cái đó sẽ không chạy được đâu.
+  * Một số laptop có tính năng này kết nối qua USB; nếu bạn may mắn, bạn có thể xài được chức năng camera (webcam), còn lại thì nghỉ.
 * **Intel Smart Sound Technology**
-  * Laptops with Intel SST will not have anything connected through them (usually internal mic) work, as it is not supported. You can check with Device Manager on Windows.
-* **Headphone Jack Combo**
-  * Some laptops with a combo headphone jack may not get audio input through them and will have to either use the built-in microphone or an external audio input device through USB.
-* **Thunderbolt USB-C ports**
-  * (Hackintosh) Thunderbolt support is currently still iffy in macOS, even more so with Alpine Ridge controllers, which most current laptops have. There have been attempts to keep the controller powered on, which allows Thunderbolt and USB-C hotplug to work, but it comes at the cost of kernel panics and/or USB-C breaking after sleep. If you want to use the USB-C side of the port and be able to sleep, you must plug it in at boot and keep it plugged in.
-  * Note: This does not apply to USB-C only ports - only Thunderbolt 3 and USB-C combined ports.
-  * Disabling Thunderbolt in the BIOS will also resolve this.
+  * Laptop có Intel SST sẽ không sử dụng được bất cứ thứ gì kết nối qua nó (thường là mic nội bộ - internal mic), vì nó không được hỗ trợ. Bạn có thể kiểm tra bằng Device Manager (Trình quản lý thiết bị) trên Windows.
+* **Giắc tai nghe gộp (đường âm thanh và đường microphone)**
+  * Một số laptop có giắc tai nghe combo có thể sẽ không nhận âm thanh đầu vào (mic) qua giắc đó và sẽ phải dùng mic có sẵn của máy hoặc thiết bị thu âm ngoài qua cổng USB.
+* **Cổng Thunderbolt USB-C**
+  * Hỗ trợ Thunderbolt (trên Hackintosh) hiện tại vẫn còn chập chờn trên macOS, đặc biệt là với bộ điều khiển Alpine Ridge vốn có trên hầu hết laptop hiện nay. Đã có những nỗ lực giữ cho bộ điều khiển luôn bật nguồn (vì máy Mac thật có cổng luôn mở khác với những máy này chỉ chạy khi có kết nối), cho phép Thunderbolt và cắm nóng USB-C (hotplug) hoạt động, nhưng cái giá phải trả là kernel panics (sập hệ thống) và/hoặc USB-C bị tèo sau khi ngủ (sleep). Nếu bạn muốn dùng phần USB-C của cổng này và muốn sleep được, bạn phải cắm thiết bị vào từ lúc khởi động và giữ nguyên đó (tức là mất khả năng cắm nóng á).
+  * Lưu ý: Cái này không áp dụng cho cổng chỉ có USB-C (USB-C only ports) - chỉ bị với cổng lai Thunderbolt 3 và USB-C thôi.
+  * Tắt Thunderbolt trong BIOS cũng sẽ giải quyết êm đẹp vụ này (Dù không nhiều người thích vậy).

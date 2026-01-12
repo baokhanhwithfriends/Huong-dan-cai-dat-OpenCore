@@ -1,116 +1,116 @@
-# config.plist Setup
+# Thiết lập config.plist
 
-Now that we've got all our Kexts(.kext), SSDTs(.aml) and firmware drivers(.efi), your USB should start to look something like this:
+Bây giờ khi bạn đã có đủ Kext (.kext), SSDT (.aml) và trình điều khiển firmware (.efi), USB của bạn sẽ trông giống như thế này:
 
 ![Populated EFI folder](../images/installer-guide/opencore-efi-md/populated-efi.png)
 
-* **Note**: Your USB **will look different**, everyone's system will have different requirements.
+* **Lưu ý**: USB của bạn **sẽ nhìn thấy khác**, vì hệ thống của mỗi người đều có yêu cầu khác nhau.
 
-## Creating your config.plist
+## Tạo tệp config.plist
 
-First we'll want to grab the `Sample.plist` from the [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg/releases), this will be located under the `Docs` folder:
+Đầu tiên, chúng ta cần lấy file `Sample.plist` từ [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg/releases), nó nằm trong thư mục `Docs`:
 
 ![](../images/config/config-universal/sample-location.png)
 
-Next lets move it onto our USB's EFI partition(will be called BOOT on Windows) under `EFI/OC/`, and rename it to config.plist:
+Tiếp theo, hãy di chuyển nó vào phân vùng EFI của USB (trên Windows phân vùng này thường tên là BOOT) theo đường dẫn `EFI/OC/`, sau đó đổi tên nó thành config.plist:
 
 ![](../images/config/config-universal/renamed.png)
 
-## Adding your SSDTs, Kexts and Firmware Drivers
+## Bổ sung SSDTs, Kexts và Firmware Drivers
 
-For the rest of this guide, you're gonna need some form of plist editing. And for our guide, we'll be using ProperTree and GenSMBIOS to help automate some of the tedious work:
+Trong phần còn lại của hướng dẫn này, bạn sẽ cần chỉnh sửa file plist. Và trong hướng dẫn này, mình sẽ sử dụng ProperTree và GenSMBIOS để giúp tự động hóa một số công việc nhàm chán:
 
 * [ProperTree](https://github.com/corpnewt/ProperTree)
-  * Universal plist editor
+  * Trình chỉnh sửa plist đa năng (Universal plist editor).
 * [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS)
-  * For generating our SMBIOS data
+  * Để tạo dữ liệu SMBIOS giả mạo.
 
-Next, let's open ProperTree and edit our config.plist:
+Tiếp theo, hãy mở ProperTree và chỉnh sửa file config.plist của bạn:
 
 * `ProperTree.command`
-  * For macOS
-  * Pro tip: there's a `buildapp.command` utility in the `Scripts` folder that lets you turn ProperTree into a dedicated app in macOS
+  * Chạy cái này khi đang sử dụng macOS
+  * Mẹo chuyên nghiệp: có một tiện ích `buildapp.command` trong thư mục `Scripts` cho phép bạn biến ProperTree thành một ứng dụng (app) chuyên dụng trên macOS.
 * `ProperTree.bat`
-  * For Windows
+  * Chạy cái này khi đang sử dụng Windows
 
-Once ProperTree is running, open your config.plist by pressing **Cmd/Ctrl + O** and selecting the `config.plist` file on your USB.
+Khi ProperTree đang chạy, mở file config.plist của bạn bằng cách nhấn Cmd/Ctrl + O và chọn file `config.plist` có trong USB.
 
-After the config is opened, press **Cmd/Ctrl + Shift + R** and point it at your EFI/OC folder to perform a "Clean Snapshot":
+Sau khi mở config, nhấn **Cmd/Ctrl + Shift + R** và trỏ nó vào thư mục EFI/OC của bạn để thực hiện "Clean Snapshot" (Snapshot sạch):
 
-* This will remove all the entries from the config.plist and then adds all your SSDTs, Kexts and Firmware drivers to the config
-* **Cmd/Ctrl + R** is another option that will add all your files as well but will leave entries disabled if they were set like that before, useful for when you're troubleshooting but for us not needed right now
+* Thao tác này sẽ dọn sạch sẽ tất cả các mục mẫu trong config.plist và sau đó thêm tất cả SSDTs, Kexts và Firmware drivers của bạn mới sao chép hồi nãy vào trong config. Config phải chứa những cái này thì khi chạy OpenCore nó mới thực thi những cái file bạn đã sao chép (nếu không việc sao chép là không có tác dụng).
+* **Cmd/Ctrl + R** là một tùy chọn khác, nó cũng thêm tất cả các file của bạn nhưng sẽ giữ nguyên trạng thái bị vô hiệu hóa (disabled) nếu trước đó chúng được thiết lập như vậy. Cách này hữu ích khi bạn đang khắc phục sự cố (troubleshooting), nhưng với chúng ta hiện tại thì không cần thiết.
 
 ![](../images/config/config-universal/before-snapshot.png)
 
-Once done, you'll see your SSDTs, Kexts and firmware drivers populated in the config.plist:
+Sau khi hoàn tất, bạn sẽ thấy các SSDTs, Kexts và firmware drivers đã được điền vào trong config.plist:
 
 ![](../images/config/config-universal/after-snapshot.png)
 
-* **Note:** If you get a pop up "Disable the following kexts with Duplicate CFBundleIdentifiers?", press "Yes". This is to ensure you don't have duplicate kexts being injected, as some kexts may have some of the same plugins(ie. VoodooInput is in both VoodooPS2 and VoodooI2C's plugin folder)
+* **Lưu ý:** Nếu bạn nhận được thông báo "Disable the following kexts with Duplicate CFBundleIdentifiers?" (Vô hiệu hóa các kext sau bị trùng CFBundleIdentifiers?), hãy nhấn "Yes". Điều này để đảm bảo bạn không inject trùng lặp các kext, vì một số kext có thể chứa giống nhau các plugin (ví dụ: VoodooInput có trong cả thư mục plugin của VoodooPS2 và VoodooI2C).
 
 ![](../images/config/config-universal/duplicate.png)
 
-If you wish to clean up the file a bit, you can remove the `#WARNING` entries. Though they cause no issues staying there, so up to personal preference.
+Nếu bạn muốn làm sạch file một chút, bạn có thể xóa các mục `#WARNING`. Mặc dù để đó cũng không gây lỗi gì, nên tùy sở thích cá nhân của bạn.
 
-::: danger
-The config.plist **must** match the contents of the EFI folder. If you delete a file but leave it listed in the Config.plist, OpenCore will error and stop booting.
+::: danger CẢNH BÁO NGUY HIỂM
+Tệp config.plist **bắt buộc** phải khớp với nội dung của thư mục EFI. Nếu bạn xóa một file trong thư mục nhưng vẫn để nó liệt kê trong Config.plist, OpenCore sẽ báo lỗi và ngừng khởi động.
 
-If you make any modifications, you can use the OC snapshot tool (**Cmd/Ctrl + R**) in ProperTree to update the config.plist.
+Nếu bạn thực hiện bất kỳ sửa đổi nào (thêm/bớt file), bạn có thể sử dụng công cụ OC snapshot (**Cmd/Ctrl + R**) trong ProperTree để cập nhật lại config.plist.
 :::
 
-## Selecting your platform
+## Chọn nền tảng (Platform) của bạn
 
-Now comes the important part, selecting the configuration path. Each platform has their own unique quirks that you need to account for so knowing your hardware is super important. See below for what to follow:
+Bây giờ đến phần quan trọng, chọn hướng dẫn cấu hình phù hợp. Mỗi nền tảng phần cứng đều có những đặc điểm riêng mà bạn cần lưu ý, vì vậy việc hiểu rõ phần cứng của mình là cực kỳ quan trọng. Xem bên dưới để biết bạn cần theo dõi phần nào:
 
-### Intel Desktop
+### Máy tính bàn Intel
 
-* Note: Intel's NUC series are considered mobile hardware, for these situations we recommend following the [Intel Laptop Section](#intel-laptop)
+* Lưu ý: Dòng Intel NUC được coi là phần cứng di động (mobile hardware) tương tự Laptop, trong trường hợp này mình khuyên bạn nên cấu hình theo phần hướng dẫn [Máy tính xách tay Intel](#may-tinh-xach-tay-intel)
 
-| Code Name | Series | Release |
+| Tên mã (Code Name) | Dòng (Series) | Năm phát hành |
 | :--- | :--- | :--- |
-| [Yonah, Conroe and Penryn](../config.plist/penryn.md) | E8XXX, Q9XXX, [etc 1](https://en.wikipedia.org/wiki/Yonah_(microprocessor)), [etc 2](https://en.wikipedia.org/wiki/Penryn_(microarchitecture)) | 2006-2009 era |
-| [Lynnfield and Clarkdale](../config.plist/clarkdale.md) | 5XX-8XX | 2010 era |
-| [Sandy Bridge](../config.plist/sandy-bridge.md) | 2XXX | 2011 era |
-| [Ivy Bridge](../config.plist/ivy-bridge.md) | 3XXX | 2012 era |
-| [Haswell](../config.plist/haswell.md) | 4XXX | 2013-2014 era |
-| [Skylake](../config.plist/skylake.md) | 6XXX | 2015-2016 era |
-| [Kaby Lake](../config.plist/kaby-lake.md) | 7XXX | 2017 era |
-| [Coffee Lake](../config.plist/coffee-lake.md) | 8XXX-9XXX | 2017-2019 era |
-| [Comet Lake](../config.plist/comet-lake.md) | 10XXX | 2020 era |
+| [Yonah, Conroe hoặc Penryn](../config.plist/penryn.md) | E8XXX, Q9XXX, [VD Kiến trúc 1](https://en.wikipedia.org/wiki/Yonah_(microprocessor)), [VD Kiến trúc 2](https://en.wikipedia.org/wiki/Penryn_(microarchitecture)) | Kỷ nguyên 2006-2009 |
+| [Lynnfield hoặc Clarkdale](../config.plist/clarkdale.md) | 5XX-8XX | Kỷ nguyên 2010 |
+| [Sandy Bridge](../config.plist/sandy-bridge.md) | 2XXX | Kỷ nguyên 2011 |
+| [Ivy Bridge](../config.plist/ivy-bridge.md) | 3XXX | Kỷ nguyên 2012 |
+| [Haswell](../config.plist/haswell.md) | 4XXX | Kỷ nguyên 2013-2014 |
+| [Skylake](../config.plist/skylake.md) | 6XXX | Kỷ nguyên 2015-2016 |
+| [Kaby Lake](../config.plist/kaby-lake.md) | 7XXX | Kỷ nguyên 2017 |
+| [Coffee Lake](../config.plist/coffee-lake.md) | 8XXX-9XXX | Kỷ nguyên 2017-2019 |
+| [Comet Lake](../config.plist/comet-lake.md) | 10XXX | Kỷ nguyên 2020 |
 
-### Intel Laptop
+### Máy tính xách tay Intel
 
-| Code Name | Series | Release |
+| Tên mã (Code Name) | Dòng (Series) | Năm phát hành |
 | :--- | :--- | :--- |
-| [Clarksfield and Arrandale](../config-laptop.plist/arrandale.md) | 3XX-9XX | 2010 era |
-| [Sandy Bridge](../config-laptop.plist/sandy-bridge.md) | 2XXX | 2011 era |
-| [Ivy Bridge](../config-laptop.plist/ivy-bridge.md) | 3XXX | 2012 era |
-| [Haswell](../config-laptop.plist/haswell.md) | 4XXX | 2013-2014 era |
-| [Broadwell](../config-laptop.plist/broadwell.md) | 5XXX | 2014-2015 era |
-| [Skylake](../config-laptop.plist/skylake.md) | 6XXX | 2015-2016 era |
-| [Kaby Lake and Amber Lake](../config-laptop.plist/kaby-lake.md) | 7XXX | 2017 era |
-| [Coffee Lake and Whiskey Lake](../config-laptop.plist/coffee-lake.md) | 8XXX | 2017-2018 era |
-| [Coffee Lake Plus and Comet Lake](../config-laptop.plist/coffee-lake-plus.md) | 9XXX-10XXX | 2019-2020 era |
-| [Ice Lake](../config-laptop.plist/icelake.md) | 10XXX | 2019-2020 era |
+| [Clarksfield hoặc Arrandale](../config-laptop.plist/arrandale.md) | 3XX-9XX | Kỷ nguyên 2010|
+| [Sandy Bridge](../config-laptop.plist/sandy-bridge.md) | 2XXX | Kỷ nguyên 2011|
+| [Ivy Bridge](../config-laptop.plist/ivy-bridge.md) | 3XXX | Kỷ nguyên 2012 |
+| [Haswell](../config-laptop.plist/haswell.md) | 4XXX | Kỷ nguyên 2013-2014 |
+| [Broadwell](../config-laptop.plist/broadwell.md) | 5XXX | Kỷ nguyên 2014-2015 |
+| [Skylake](../config-laptop.plist/skylake.md) | 6XXX | Kỷ nguyên 2015-2016 |
+| [Kaby Lake hoặc Amber Lake](../config-laptop.plist/kaby-lake.md) | 7XXX | Kỷ nguyên 2017 |
+| [Coffee Lake hoặc Whiskey Lake](../config-laptop.plist/coffee-lake.md) | 8XXX | Kỷ nguyên 2017-2018 |
+| [Coffee Lake Plus hoặc Comet Lake](../config-laptop.plist/coffee-lake-plus.md) | 9XXX-10XXX | Kỷ nguyên 2019-2020 |
+| [Ice Lake](../config-laptop.plist/icelake.md) | 10XXX | Kỷ nguyên 2019-2020 |
 
-### Intel HEDT
+### Máy trạm (HEDT)/máy chủ cao cấp Intel 
 
-This section includes both enthusiast and server based hardware.
+Phần này bao gồm cả phần cứng dành cho người dùng đam mê và máy chủ (server).
 
-| Code Name | Series | Release |
+| Tên mã (Code Name) | Dòng (Series) | Năm phát hành |
 | :--- | :--- | :--- |
-| [Nehalem and Westmere](../config-HEDT/nehalem.md) | 9XX, X3XXX, X5XXX, [etc 1](https://en.wikipedia.org/wiki/Nehalem_(microarchitecture)), [2](https://en.wikipedia.org/wiki/Westmere_(microarchitecture)) | 2008-2010 era |
-| [Sandy/Ivy Bridge-E](../config-HEDT/ivy-bridge-e.md) | 3XXX, 4XXX | 2011-2013 era |
-| [Haswell-E](../config-HEDT/haswell-e.md) | 5XXX | 2014 era |
-| [Broadwell-E](../config-HEDT/broadwell-e.md) | 6XXX | 2016 era |
-| [Skylake/Cascade Lake-X/W](../config-HEDT/skylake-x.md) | 7XXX, 9XXX, 10XXX | 2017-2019 era |
+| [Nehalem hoặc Westmere](../config-HEDT/nehalem.md) | 9XX, X3XXX, X5XXX, [etc 1](https://en.wikipedia.org/wiki/Nehalem_(microarchitecture)), [2](https://en.wikipedia.org/wiki/Westmere_(microarchitecture)) | Kỷ nguyên 2008-2010 |
+| [Sandy hoặc Ivy Bridge-E](../config-HEDT/ivy-bridge-e.md) | 3XXX, 4XXX | Kỷ nguyên 2011-2013 |
+| [Haswell-E](../config-HEDT/haswell-e.md) | 5XXX | Kỷ nguyên 2014 |
+| [Broadwell-E](../config-HEDT/broadwell-e.md) | 6XXX | Kỷ nguyên 2016 |
+| [Skylake hoặc Cascade Lake-X/W](../config-HEDT/skylake-x.md) | 7XXX, 9XXX, 10XXX | Kỷ nguyên 2017-2019 |
 
-### AMD
+### Máy tính bàn AMD
 
-| Code Name | Series | Release |
+| Tên mã (Code Name) | Dòng (Series) | Năm phát hành |
 | :--- | :--- | :--- |
-| [Bulldozer/Jaguar](../AMD/fx.md) | [It's weird](https://en.wikipedia.org/wiki/List_of_AMD_processors#Bulldozer_architecture;_Bulldozer,_Piledriver,_Steamroller,_Excavator_(2011%E2%80%932017)) | [AMD was really bad with naming back then](https://en.wikipedia.org/wiki/List_of_AMD_processors#Bulldozer_architecture;_Bulldozer,_Piledriver,_Steamroller,_Excavator_(2011%E2%80%932017)) |
-| [Zen](../AMD/zen.md) | 1XXX, 2XXX, 3XXX, 5XXX | 2017-2020 era |
+| [Bulldozer/Jaguar](../AMD/fx.md) | [Thiệt là kì lạ](https://en.wikipedia.org/wiki/List_of_AMD_processors#Bulldozer_architecture;_Bulldozer,_Piledriver,_Steamroller,_Excavator_(2011%E2%80%932017)) | [Cách đặt tên của AMD hồi đó khá tệ](https://en.wikipedia.org/wiki/List_of_AMD_processors#Bulldozer_architecture;_Bulldozer,_Piledriver,_Steamroller,_Excavator_(2011%E2%80%932017)) |
+| [Zen](../AMD/zen.md) | 1XXX, 2XXX, 3XXX, 5XXX | Kỷ nguyên 2017-2020 |
 
-* Note: ~~Threadripper 3rd gen(39XX) are not supported, 1st and 2nd gen however are supported~~
-  * Latest BIOS and OpenCore version has resolved this issue, all Threadripper platforms are now supported
+* Lưu ý: ~~Threadripper thế hệ 3 (39XX) không được hỗ trợ, tuy nhiên thế hệ 1 và 2 được hỗ trợ.~~
+  * Các phiên bản BIOS và OpenCore mới nhất đã giải quyết vấn đề này, tất cả các nền tảng Threadripper hiện đã được hỗ trợ

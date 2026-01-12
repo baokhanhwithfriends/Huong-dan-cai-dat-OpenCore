@@ -1,69 +1,69 @@
-# Legacy macOS: Disk Images
+# Tải bộ cài macOS cũ: Phương pháp tạo File ảnh đĩa
 
-This method instead relies on hosted images either from Apple or Acidanthera, and restoring onto your drive.
+Phương pháp này dựa vào các file ảnh đĩa (disk images) được lưu trữ bởi Apple hoặc Acidanthera, sau đó khôi phục (restore) chúng lên ổ đĩa của bạn.
 
-#### Acidanthera Images
+#### Các bộ cài từ Acidanthera
 
-The below installers were pulled from genuine Mac restore disks with their SMBIOS lock removed, contents of OS X itself have not been modified in any way.
+Các bộ cài dưới đây được trích xuất từ đĩa khôi phục máy Mac chính hãng (genuine Mac restore disks) đã được gỡ bỏ khóa SMBIOS, nội dung của bản thân hệ điều hành OS X không bị chỉnh sửa dưới bất kỳ hình thức nào.
 
-* [OS X 10.4.10(8R4088)](https://archive.org/details/10.4.10-8-r-4088-acdt)[MEGA Mirror](https://mega.nz/folder/D3ASzLzA#7sjYXE2X09f6aGjol_C7dg)
+* [OS X 10.4.10(8R4088)](https://archive.org/details/10.4.10-8-r-4088-acdt)[Link dự phòng MEGA](https://mega.nz/folder/D3ASzLzA#7sjYXE2X09f6aGjol_C7dg)
 
-* [OS X 10.5.7(9J3050)](https://archive.org/details/10.5.7-9-j-3050)[MEGA Mirror](https://mega.nz/folder/inRBTarD#zanf7fUbviwz3WHBU5xpCg)
+* [OS X 10.5.7(9J3050)](https://archive.org/details/10.5.7-9-j-3050)[Link dự phòng MEGA](https://mega.nz/folder/inRBTarD#zanf7fUbviwz3WHBU5xpCg)
 
-* [OS X 10.6.7(10J4139)](https://archive.org/details/10.6.7-10j3250-disk-images)[MEGA Mirror](https://mega.nz/folder/z5YUhYTb#gA_IRY5KMuYpnNCg7kR3ug/file/ioQkTagI)
+* [OS X 10.6.7(10J4139)](https://archive.org/details/10.6.7-10j3250-disk-images)[Link dự phòng MEGA](https://mega.nz/folder/z5YUhYTb#gA_IRY5KMuYpnNCg7kR3ug/file/ioQkTagI)
 
-#### Apple Images
+#### Các bộ cài từ Apple
 
-Note that these images require you to have an Apple Developer account to access.
+Lưu ý rằng các file ảnh đĩa này yêu cầu bạn phải có tài khoản Apple Developer (Nhà phát triển Apple) mới truy cập được.
 
 * [OS X 10.5.0 Golden Master(9a581)](https://download.developer.apple.com/Mac_OS_X/mac_os_x_v10.5_leopard_9a581/leopard_9a581_userdvd.dmg)
 
 * [OS X 10.6.0 Golden Master(10a432)](https://download.developer.apple.com/Mac_OS_X/mac_os_x_version_10.6_snow_leopard_build_10a432/mac_os_x_v10.6_build_10a432_user_dvd.dmg)
 
-### Restoring the drive
+### Khôi phục (Restore) vào ổ đĩa
 
-Now comes the fun part, you'll first want to open the dmg you just downloaded and have it mounted. Now open Disk Utility and format your drive as macOS Extended(HFS+) with a GUID partition map:
+Bây giờ đến phần thú vị đây. Đầu tiên bạn mở file dmg vừa tải về để nó mount (gắn) vào máy. Sau đó mở Disk Utility và format (định dạng) ổ đĩa của bạn ở chuẩn macOS Extended (HFS+) với bản đồ phân vùng GUID Partition Map:
 
 ![Formatting the USB](../images/installer-guide/mac-install-md/format-usb.png)
 
-Next we have 2 options to follow:
+Tiếp theo chúng ta có 2 cách để thực hiện:
 
-* [ASR Restore](#asr)(Apple Software Restore)
-  * Terminal based, works with SIP enabled
-* [Disk Utility Restore](#disk-utility)
-  * May require SIP disabled in newer OSes
+* [Khôi phục bằng ASR](#khoi-phuc-bang-asr) (Tiện ích khôi phục phần mềm Apple - Apple Software Restore)
+  * Dựa trên giao diện dòng lệnh Terminal, hoạt động ngay cả khi bật SIP.
+* [Khôi phục bằng Disk Utility](#khoi-phuc-bang-disk-utility-tien-ich-o-đia)
+  * Có thể yêu cầu phải tắt SIP trên các hệ điều hành mới hơn.
   
-#### ASR
+#### Khôi phục bằng ASR
 
-Here you'll simply want to open terminal and run the following:
+Ở đây bạn chỉ cần đơn giản mở Terminal và chạy lệnh sau:
 
 ```sh
 sudo asr restore -source /Volumes/Mac\ OS\ X\ Install\ DVD  -target /Volumes/MyVolume -erase -noverify
 ```
 
-* **Note**: This may not align with your setup, please change accordingly:
-  * Change `/Volumes/Mac\ OS\ X\ Install\ DVD` to what your mounted Disk Image is called
-  * Change `/Volumes/MyVolume` to what your USB is called
+* **Lưu ý**: Lệnh này có thể không khớp hoàn toàn với thiết lập của bạn, hãy thay đổi cho phù hợp:
+  * Sửa lại `/Volumes/Mac\ OS\ X\ Install\ DVD` thành tên File ảnh đĩa (Disk Image) bạn đã gắn (mount).
+  * Sửa lại `/Volumes/MyVolume` thành tên USB của bạn.
 
-### Once you're finished, you can head to [Setting up OpenCore's EFI environment](./mac-install.md#setting-up-opencore-s-efi-environment)
+### Sau khi hoàn tất, bạn có thể quay lại phần [Thiết lập môi trường EFI cho OpenCore](./mac-install.md#thiet-lap-moi-truong-efi-cho-opencore)
   
-#### Disk Utility
+#### Khôi phục bằng Disk Utility (Tiện ích ổ đĩa)
 
-Due to some pesky issues with Disk Utility, many restores can fail if SIP is enabled. If you have issues we recommend either using the [ASR Method](#asr) or disable SIP.
+Do một số vấn đề phiền toái với Disk Utility, nhiều quá trình khôi phục có thể bị lỗi nếu SIP đang được bật. Nếu gặp lỗi, mình khuyên bạn nên sử dụng [phương pháp ASR](#khoi-phuc-bang-asr) hoặc tạm thời tắt SIP đi.
 
-To start, open Disk Utility and you should see both your USB drive and the Disk Image in the sidebar. From here, select restore
+Để bắt đầu, mở Tiện ích ổ đĩa, bạn sẽ thấy cả USB và File ảnh đĩa ở thanh bên trái. Từ đây, chọn Restore (Khôi phục).
 
 ![](../images/installer-guide/legacy-mac-install-md/pre-restore.png)
 ![](../images/installer-guide/legacy-mac-install-md/restore.png)
 
-::: details Troubleshooting
+::: details Khắc phục sự cố (Troubleshooting)
 
-If you get an error such as this one during restore:
+Nếu bạn gặp lỗi như thế này trong quá trình khôi phục:
 
 ![](../images/installer-guide/legacy-mac-install-md/sip-fail.png)
 
-This likely means SIP needs to be disabled, however we recommend using [ASR Method](#asr) instead.
+Cái này có nghĩa là SIP cần được tắt, tuy nhiên mình khuyên bạn nên sử dụng [phương pháp ASR](#khoi-phuc-bang-asr) thay thế.
 
 :::
 
-### Once you're finished, you can head to [Setting up OpenCore's EFI environment](./mac-install.md#setting-up-opencore-s-efi-environment)
+### Sau khi hoàn tất, bạn có thể quay lại phần [Thiết lập môi trường EFI cho OpenCore](./mac-install.md#thiet-lap-moi-truong-efi-cho-opencore)

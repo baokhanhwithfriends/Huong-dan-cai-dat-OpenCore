@@ -1,61 +1,62 @@
-# Installation Process
+# Quy trình Cài đặt
 
-Now that you've finished setting up OpenCore, you're finally able to boot, main things to keep in mind:
+Bây giờ bạn đã hoàn tất việc thiết lập OpenCore, cuối cùng bạn cũng có thể khởi động máy. Những điều chính cần ghi nhớ:
 
-* Enable BIOS settings optimal for macOS
-* Read up on the [OpenCore Multiboot Guide](https://dortania.github.io/OpenCore-Multiboot/) as well as [Setting up LauncherOption](https://dortania.github.io/OpenCore-Post-Install/multiboot/bootstrap)
-  * Mainly relevant for those running a single drive for multiple OSes
-* And a copy of the [General Troubleshooting](../troubleshooting/troubleshooting.md) page
-* Read up on the [macOS Boot Process](../troubleshooting/boot.md)
-  * Can help first time installers better understand where they may be getting stuck
-* And a ton of patience
+* Thiết lập BIOS tối ưu cho macOS.
+* Đọc qua [Hướng dẫn đa khởi động trên OpenCore](https://dortania.github.io/OpenCore-Multiboot/) cũng như thiết lập [Thiết lập LauncherOption](https://dortania.github.io/OpenCore-Post-Install/multiboot/bootstrap)(Thiết lập tùy chọn trình khởi chạy).
+  * Hướng dẫn này dành cho những bạn cài nhiều hệ điều hành trên một ổ cứng.
+* Chuẩn bị mở sẵn trang [Khắc phục sự cố chung](../troubleshooting/troubleshooting.md) để gỡ lỗi khi cần thiết vì không phải lúc nào việc cài đặt cũng trơn tru và khởi động được vào macOS ngay lập tức.
+* Đọc trước [Quy trình khởi động của macOS](../troubleshooting/boot.md).
+  * Có thể giúp người mới cài lần đầu hiểu rõ hơn họ đang bị kẹt ở đâu.
+* Và **thật nhiều sự kiên nhẫn.**
 
-## Double checking your work
+## Kiểm tra lại những gì bạn đã thực hiện
 
-One last thing we should go over before booting is how your EFI is setup:
+Một điều cuối cùng chúng ta nên xem qua trước khi khởi chạy (boot) là cách thiết lập EFI của bạn:
 
-Good EFI          |  Bad EFI
+Một EFI tốt          |  Một EFI chưa đạt 
 :-------------------------:|:-------------------------:
 ![](../images/installation/install-md/good-efi.png)  |  ![](../images/installation/install-md/bad-efi.png)
-EFI folder found on EFI partition | EFI folder missing
-ACPI Files are compiled(.aml) | ACPI Files are not compiled(.dsl)
-DSDT is not included |* DSDT is included
-Removed unneeded Drivers(.efi) | Leaves default Drivers
-Removed unneeded Tools(.efi) | Leaves default Tools
-All files in the Kexts folder end in .kext | Includes source code and folders
-config.plist found under EFI/OC | Neither renamed or placed the .plist in right location
-Only uses kexts that are needed | Downloaded every kext listed
+Thư mục EFI nằm trong phân vùng EFI | Thiếu thư mục EFI
+Các tệp ACPI đã được biên dịch (.aml) | Các tệp ACPI chưa được biên dịch (.dsl)
+Không chứa DSDT gốc (DSDT.aml) |* Có chứa DSDT gốc (DSDT.aml)
+Đã xóa các Driver không cần thiết (.efi) | Giữ nguyên toàn bộ Driver mặc định 
+Đã xóa các Tool không cần thiết (.efi) | Để lại toàn bộ Tool mặc định
+Tất cả file trong thư mục Kexts đều có đuôi .kext | Bao gồm cả mã nguồn và các thư mục lạ như .dSYM
+config.plist nằm đúng trong EFI/OC | Không đổi tên (để tên mặc định là sample.plist) hoặc đặt file .plist sai chỗ
+Chỉ sử dụng các kext thực sự cần thiết | Tải về hết mọi kext được liệt kê, cái gì cũng nhét vô trong EFI hết, thà dư hơn thiếu
 
-## Booting the OpenCore USB
+## Khởi động USB OpenCore
 
-So you're now ready to finally put the USB stick into your computer and boot off of it. Remember that most laptops and some desktops will still default to the internal drive with Windows, and you'll need to manually select OpenCore in the BIOS boot options. You'll need to check in the user manual or use a bit of google to find out what Fn key accesses the BIOS and boot menu(ie. Esc, F2, F10 or F12)
+Vậy là bạn đã sẵn sàng để cắm USB vào máy tính và chọn boot từ nó. Hãy nhớ rằng hầu hết laptop và một số máy bàn vẫn sẽ mặc định boot vào ổ cứng nội bộ (chạy Windows), nên bạn cần chọn OpenCore thủ công trong tùy chọn boot của BIOS (Boot Menu). Bạn cần xem hướng dẫn sử dụng hoặc Google để biết phím Fn nào truy cập vào BIOS và Boot Menu (ví dụ: Esc, F2, F10 hoặc F12).
 
-Once you boot the USB, you'll likely be greeted to the following boot options:
+Khi bạn đã boot vào USB, bạn có thể sẽ được chào đón bởi các tùy chọn khởi động sau:
 
 1. Windows
-2. macOS Base System (External) / Install macOS Big Sur (External) / *USB drive name* (External)
+2. macOS Base System (External) / Install macOS Big Sur (External) / *Tên ổ USB của bạn* (External)
 3. OpenShell.efi
 4. Reset NVRAM
 
-::: warning
+::: warning CẢNH BÁO
 
-You might need to press space in order to see the installer, as in later versions of OpenCore `HideAuxiliary` is enabled by default.
+Bạn có thể cần nhấn phím Space (Dấu cách) để nhìn thấy bộ cài, vì trong các phiên bản OpenCore mới hơn, tính năng `HideAuxiliary` (Ẩn mục phụ không cần thiết) được bật theo mặc định.
 
 :::
 
-For us, **Option 2.** is the one we want. Depending how the installer was made, it may report as either **"macOS Base System (External)"**, **"Install macOS Big Sur (External)"** or **"*Your USB drive's name* (External)"**
+Với chúng ta, **Tùy chọn số 2.** là cái chúng ta cần chọn. ùy thuộc vào cách tạo bộ cài, nó có thể hiện tên là **"macOS Base System (External)"**, **"Install macOS Big Sur (External)"** hoặc **"*Tên ổ USB của bạn* (External)"**
 
-## macOS Installer
+## Trình cài đặt macOS
 
-So you've finally got the installer booted, got through the verbose and hit the installer! Now that you've gotten this far,  the main things to keep in mind:
+Phần này được viết với giả dụ rằng bạn đã boot thành công vào giao diện cài đặt macOS. Vậy là cuối cùng bạn đã boot được vào bộ cài, vượt qua được dòng lệnh chạy chữ (verbose) và vào đến giao diện cài đặt! Giờ bạn đã đến được đây, những điều chính cần nhớ là:
 
-* Drives you wish to install macOS on **must** be both of GUID partition Scheme **and** APFS
-  * High Sierra on HDD and all Sierra users will need to use macOS Journaled(HFS+)
-* The drive **must** also have a 200MB partition
-  * By default, macOS will setup freshly formatted drives with 200MB
-  * See the [Multiboot Guide](https://dortania.github.io/OpenCore-Multiboot/) for more info on partitioning a Windows Drive
+* Ổ cứng bạn muốn cài macOS lên **cần phải** có bảng phân vùng GUID partition Scheme (GPT) **và** định dạng ổ đĩa là APFS.
+  * Người sử dụng High Sierra trên ổ cứng HDD và tất cả người sử dụng Sierra trở về trước sẽ cần định dạng ổ đĩa là macOS Journaled (HFS+).
+* Ổ cứng **bắt buộc** phải có 1 phân vùng EFI 200MB.
+  * Theo mặc định, macOS sẽ tự động tạo 1 phân vùng EFI có dung lượng 200MB khi ổ cứng của bạn được format mới.
+  * Đọc thêm [Hướng dẫn đa khởi động trên OpenCore](https://dortania.github.io/OpenCore-Multiboot/) để biết thêm thông tin về việc phân vùng ổ đĩa đang chứa Windows.
 
-Once you start the installation, you will want to wait until the system restarts. You will once again want to boot into OpenCore, but rather than selecting your USB installer/recovery - you will want to select the macOS installer on the hard drive to continue installation. You should get an apple logo, and after a few minutes you should get a timer at the bottom saying "x minutes remaining". This may be a good time to get a drink or snack as this will take a while. It may restart a couple more times, but if all goes well, it should finally plop you at the "Setup your Mac screen"
+Khi bạn bắt đầu cài đặt, bạn sẽ cần đợi cho đến khi hệ thống khởi động lại. Lúc này bạn sẽ boot vào OpenCore một lần nữa, nhưng thay vì chọn USB cài đặt/recovery - bạn sẽ cần chọn bộ cài macOS trên ổ cứng (thường có tên là macOS Installer) để tiếp tục quá trình cài đặt.
+Bạn sẽ thấy logo trái táo cắn dở, và sau vài phút sẽ có đồng hồ đếm ngược ở phía dưới báo "x minutes remaining" (còn x phút). Đây là thời điểm tốt để đi uống nước hoặc ăn nhẹ vì quá trình này sẽ tốn chút thời gian. Máy có thể khởi động lại thêm vài lần nữa, nhưng nếu mọi việc suôn sẻ, cuối cùng nó sẽ đưa bạn đến màn hình "Setup your Mac" (Thiết lập máy Mac của bạn).
 
-You're in! 🎉
-You will want to go through the Post-Installation pages to finish setting up your system.
+Bạn đã thành công! 🎉
+Bây giờ bạn sẽ cần qua tiếp trang Sau cài đặt (Post-Installation) để hoàn tất việc thiết lập hệ thống của mình (khắc phục những chức năng chưa sử dụng được, bổ sung thêm tính năng v.v) để hoàn thành công trình Hackintosh của bạn.

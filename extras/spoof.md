@@ -1,51 +1,54 @@
-# Disabling GPU
+# Vô hiệu hóa card màn hình không được hỗ trợ
 
-So you need to hide your unsupported GPU? Well with OpenCore things are slightly different, specifically that we need to specify to which exact device we want to spoof. There are 3 ways we can do this:
+Vậy là bạn cần phải cho "tàn hình" cái card màn hình (GPU) không được hỗ trợ đúng hông? Với OpenCore thì hơi khác một xíu, cụ thể là bạn phải chỉ định chính xác thiết bị nào mà mình muốn giả danh (spoof) để vô hiệu hóa. Có 3 cách để làm việc này:
 
-* Boot Flag
-  * Disables all GPUs except the iGPU
-* DeviceProperties
-  * Disables GPU on a per-slot basis
-* SSDT
-  * Disables GPU on a per-slot basis
+* Thêm tham số khởi động (Boot Flag)
+  * Bạn có thể vô hiệu hóa tất cả các loại GPU rời ngoại trừ iGPU (card màn hình onboard).
+* Bơm thuộc tính thiết bị (DeviceProperties)
+  * Bạn có thể vô hiệu hóa GPU theo từng khe cắm (per-slot).
+* Sử dụng SSDT
+  * Bạn có thể vô hiệu hóa GPU theo từng khe cắm (per-slot).
 
-**CSM must be off in the BIOS for the spoofing to work correctly, especially on AMD CPU based systems.**
+**CSM (Compatibility Support Module) phải được tắt trong BIOS để việc gửi lệnh tắt nguồn hoạt động chính xác, đặc biệt là trên các hệ thống sử dụng CPU AMD**
 
-### Boot Flag
+Hướng dẫn này chủ yếu dành cho những bạn đang có hệ thống vừa có card màn hình NVIDIA (để sử dụng với Windows) và card màn hình AMD (để sử dụng với macOS).
 
-By far the simplest way, all you need to do is add the following boot-arg:
+### Phương pháp thêm Tham số khởi động (Boot Flag Method)
+
+Đây là cách đơn giản nhất quả đất, tất cả những gì bạn cần làm là thêm tham số khởi động (boot-arg) sau đây:
 
 `-wegnoegpu`
 
-Do note that this will disable all GPUs excluding the iGPU.
+Lưu ý rằng lệnh này sẽ vô hiệu hóa (disable) tất cả các GPU rời, ngoại trừ card màn hình tích hợp (iGPU).
 
-### DeviceProperties Method
+### Phương pháp Bơm thuộc tính thiết bị (DeviceProperties Method)
 
-Here is quite simple, find the PCI route with [gfxutil](https://github.com/acidanthera/gfxutil/releases) and then create a new DeviceProperties section with your spoof:
+Cách này cũng khá đơn giản, hãy tìm đường dẫn PCI bằng cách gõ lệnh [gfxutil](https://github.com/acidanthera/gfxutil/releases) Cách này cũng khá đơn giản và sau đó tạo một mục DeviceProperties mới với thông số giả danh (spoof) của bạn:
 
 ```
-path/to/gfxutil -f GFX0
+đường dẫn/thực thi/gfxutil -f GFX0 
+Trong đó, GFX0 là tên định danh của card đồ họa trong bảng ACPI của máy tính bạn.
 ```
 
-And the output will result in something similar:
+Kết quả đầu ra sẽ tương tự như thế này:
 
 ```
 DevicePath = PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)
 ```
 
-With this, navigate towards `Root -> DeviceProperties -> Add` and add your PCI route with the following properties:
+Với đường dẫn này, bạn hãy tìm đến mục `Root -> DeviceProperties -> Add`trong file cấu hình (config.plist) và thêm đường dẫn PCI của bạn với các thuộc tính (properties) sau:
 
-| Key | Type | Value |
+| Khóa | Type | Value |
 | :--- | :--- | :--- |
 | disable-gpu | Boolean | `True` |
 
 ![](../images/extras/spoof-md/config-gpu.png)
 
-### SSDT Method
+### Phương pháp Sử dụng SSDT (SSDT Method)
 
-There are many ways to find the path but generally, the easiest way is to get into Device Manager under windows and find the PCI path.
+Có nhiều cách để tìm đường dẫn thiết bị, nhưng cách dễ nhất là vô Trình quản lý thiết bị (Device Manager) trong Windows và tìm đường dẫn PCI (PCI path).
 
-Example of device path for `\_SB.PCI0.PEG0.PEGP`:
+Ví dụ về đường dẫn thiết bị của `\_SB.PCI0.PEG0.PEGP`:
 
 ```
 
@@ -84,28 +87,28 @@ Example of device path for `\_SB.PCI0.PEG0.PEGP`:
 
 ```
 
-A copy of this SSDT can be found here: [Spoof-SSDT.dsl](https://github.com/dortania/OpenCore-Install-Guide/blob/master/extra-files/Spoof-SSDT.dsl). You will need [MaciASL](https://github.com/acidanthera/MaciASL/releases) to compile this. Remember that `.aml` is assembled and `.dsl` is source code. You can compile with MaciASL by selecting File -> Save As -> ACPI Machine Language.
+Bạn tải bản sao của SSDT này tại đây [Spoof-SSDT.dsl](https://github.com/dortania/OpenCore-Install-Guide/blob/master/extra-files/Spoof-SSDT.dsl). Bạn sẽ cần công cụ [MaciASL](https://github.com/acidanthera/MaciASL/releases) tđể biên dịch (compile) file này. Hãy nhớ rằng `.aml` là tệp đã được biên dịch còn `.dsl` là mã nguồn. Bạn có thể biên dịch bằng MaciASL bằng cách chọn File -> Save As -> ACPI Machine Language.
 
-Source: CorpNewt
+Nguồn: CorpNewt
 
-## Windows GPU Selection
+## Lựa chọn GPU trên Windows
 
-Depending on your setup, you may find that Windows renders games or applications using an undesired GPU.
+Tùy thuộc vào thiết lập của bạn, bạn có thể thấy Windows thực hiện việc xử lý (render) game hoặc ứng dụng bằng một con GPU không mong muốn.
 
-Many users only have two GPUs. NVIDIA and the Intel HD/UHD IGPU. Since NVIDIA no longer works on macOS, they may have the monitor plugged into the motherboards HDMI/DP connection for convenience. As a result, Windows will render all games and applications through the IGPU. You can reroute a specific game or application to a different GPU by going to: Settings > System > Display > Graphics settings
+Nhiều người dùng chỉ có hai GPU: NVIDIA và iGPU Intel HD/UHD. Vì card NVIDIA không còn hoạt động trên macOS, họ có thể cắm màn hình trực tiếp vào cổng HDMI/DP trên bo mạch chủ (motherboard) cho tiện. Kết quả là, Windows sẽ xử lý tất cả game và ứng dụng thông qua iGPU. Bạn có thể điều hướng một game hoặc ứng dụng cụ thể sang một GPU khác bằng cách vào: Settings (Cài đặt) > System (Hệ thống) > Display (Hiển thị) > Graphics settings (Cài đặt đồ họa).
 
 ![Credit to CorpNewt for image](../images/extras/spoof-md/corp-windows.png)
 
-The rendered game or application will have its buffer copied to the IGPU. Which is then displayed to you. This does come with a few downsides:
+Game hoặc ứng dụng được xử lý sẽ có vùng đệm (buffer) được sao chép sang iGPU, sau đó hiển thị cho bạn. Tuy nhiên, việc này đi kèm với một vài nhược điểm (downsides):
 
-* GSync will no longer work.
-* NVIDIA settings can no longer be opened. This requires the display to be connected to the GPU
-* Decreased frame rate.
-* Increased input latency.
-* Refresh rate cap.
+* GSync sẽ không còn hoạt động.
+* Không thể mở bảng cài đặt NVIDIA (NVIDIA Control Panel). Phần mềm đó yêu cầu màn hình phải được kết nối trực tiếp với card.
+* Tốc độ khung hình bị giảm (Decreased frame rate).
+* Độ trễ đầu vào tăng lên (Increased input latency).
+* Giới hạn tần số quét (Refresh rate cap).
 
-If your motherboard only has an HDMI connector for the iGPU, the maximum refresh rate for spec 2.1 is [120Hz](https://www.hdmi.org/spec21Sub/EightK60_FourK120). This assumes your board and monitor are of the same spec. This means your 144Hz monitor is only seeing a maximum of 120Hz as determined by the hardware. This limitation *does not* apply if your board has a DP connector for the IGPU.
+Nếu bo mạch chủ của bạn chỉ có đầu nối HDMI cho iGPU, tần suất quét tối đa cho chuẩn 2.1 là [120Hz](https://www.hdmi.org/spec21Sub/EightK60_FourK120). Điều này giả định rằng bo mạch và màn hình của bạn có cùng thông số kỹ thuật. Nghĩa là chiếc màn hình 144Hz của bạn sẽ chỉ đạt tối đa 120Hz do giới hạn phần cứng. Giới hạn này *không áp dụng* nếu bo mạch chủ của bạn có cổng DP (DisplayPort) cho iGPU.
 
-If you have more than two GPUs (AMD, NVIDIA and Intel), this setting is limited. A monitor connected to the AMD GPU means Windows will only allow you to select the AMD GPU or the Intel IGPU. The NVIDIA GPU will not show. In a future version of Windows, this [limitation is removed](https://pureinfotech.com/windows-10-21h1-new-features/#:~:text=Graphics%20settings).
+Nếu bạn có nhiều hơn hai GPU (AMD, NVIDIA và Intel), cài đặt này sẽ bị hạn chế. Nếu màn hình kết nối với GPU AMD, Windows sẽ chỉ cho phép bạn chọn GPU AMD hoặc iGPU Intel. GPU NVIDIA sẽ không hiển thị. Trong một phiên bản Windows tương lai, [giới hạn này sẽ được xóa](https://pureinfotech.com/windows-10-21h1-new-features/#:~:text=Graphics%20settings).
 
-As a recommendation, if you use both operating systems equally and prefer no downsides, your best option is an HDMI or DP switch.
+Lời khuyên của mình là, nếu bạn sử dụng cả hai hệ điều hành như nhau và không muốn gặp bất kỳ nhược điểm nào, lựa chọn tốt nhất của bạn là sử dụng một bộ chuyển mạch (switch) HDMI hoặc DP.

@@ -1,88 +1,88 @@
-# Why OpenCore over Clover and others
+# Tại sao bạn nên chọn OpenCore thay vì Clover và mấy cái khác
 
-This section contains a brief rundown as to why the community has been transitioning over to OpenCore, and aims to dispel a few common myths in the community. Those who just want a macOS machine can skip this page.
+Phần này tóm tắt sơ lược lý do tại sao cộng đồng đang lần lượt rủ nhau chuyển sang OpenCore và nhằm mục đích dẹp loạn vài lời đồn thổi trong giới. Bác nào chỉ muốn có cái máy chạy macOS cho xong chuyện thì có thể bỏ qua trang này.
 
 [[toc]]
 
-## OpenCore features
+## Các tính năng của OpenCore
 
-* More OS Support!
-  * OpenCore now supports more versions of OS X and macOS natively without painful hacks Clover and Chameleon had to implement
-  * This includes support for OS X 10.4 until 26!
-* On average, OpenCore systems boot faster than those using Clover as less unnecessary patching is done
-* Better overall stability as patches can be much more precise:
-  * [macOS 10.15.4 update](https://www.reddit.com/r/hackintosh/comments/fo9bfv/macos_10154_update/)
-  * AMD OSX patches not needing to update with every minor security update
-* Better overall security in many forms:
-  * No need to disable System Integrity Protection (SIP)
-  * Built-in FileVault 2 support
-  * [Vaulting](https://dortania.github.io/OpenCore-Post-Install/universal/security.html#Vault) allowing to create EFI snapshots preventing unwanted modifications
-  * True secure-boot support
-    * Both UEFI and Apple's variant
-* BootCamp switching and boot device selection are supported by reading NVRAM variables set by Startup Disk, just like a real Mac.
-* Supports boot hotkey via `boot.efi` - hold `Option` or `ESC` at startup to choose a boot device, `Cmd+R` to enter Recovery or `Cmd+Opt+P+R` to reset NVRAM.
+* Hỗ trợ nhiều hệ điều hành!
+  * OpenCore giờ đây hỗ trợ nhiều phiên bản OS X và macOS một cách "native" (tự nhiên/trực tiếp) mà không cần mấy cái thủ thuật "hack" củ chuối, chắp vá mà Clover và Chameleon phải xài.
+  * Bao gồm hỗ trợ từ Mac OS X 10.4 cho đến tận bản 26!
+* Xét trung bình thì, hệ thống chạy OpenCore khởi động nhanh hơn so với chạy Clover vì bớt phải làm mấy trò vá víu không cần thiết.
+* Độ ổn định tổng thể ngon hơn vì các bản vá (patches) chính xác hơn nhiều:
+  * [Bản cập nhật macOS 10.15.4](https://www.reddit.com/r/hackintosh/comments/fo9bfv/macos_10154_update/)
+  * Các bản vá cho AMD OSX không cần phải cập nhật lại mỗi khi Apple tung ra bản vá bảo mật nhỏ lẻ.
+* Bảo mật tổng thể xịn hơn dưới nhiều hình thức:
+  * Không cần phải tắt System Integrity Protection (SIP) (Bảo vệ toàn vẹn hệ thống).
+  * Hỗ trợ FileVault 2 (Mã hóa ổ đĩa).
+  * [Vaulting](https://dortania.github.io/OpenCore-Post-Install/universal/security.html#Vault) cho phép tạo các bản chụp EFI (EFI snapshots) ngăn chặn các sửa đổi không mong muốn. 
+  * Hỗ trợ secure-boot (khởi động an toàn) tự nhiên thực sự giống như Mac thiệt.
+    * Cả chuẩn UEFI và chuẩn riêng của Apple.
+* Chuyển đổi Boot Camp và chọn thiết bị khởi động được hỗ trợ bằng cách đọc biến NVRAM được thiết lập bởi Startup Disk (Ổ đĩa khởi động), y chang như máy Mac thiệt. Đại loại là bạn có thể chọn khởi động hệ điều hành nào ngay trong chính macOS (trước đây không làm được mà chỉ có thể chọn hệ điều hành trong bootloader thôi).
+* Hỗ trợ phím tắt khởi động qua `boot.efi` y chang Mac thiệt - giữ nút `Option` hoặc `ESC` lúc khởi động để chọn thiết bị boot, `Cmd+R` để vào chế độ Recovery (Khôi phục) hoặc `Cmd+Opt+P+R` để reset NVRAM. Tuy nhiên lưu ý rằng OpenCore không hỗ trợ Reset SMC, chế độ Diagnostic, hay kết nối Wi-Fi tương tự Startup Manager của Mac vì chỉ có firmware của máy Mac thiệt mới làm được.
 
-### Software Support
+### Hỗ trợ Phần mềm
 
-The biggest reason someone may want to switch from other boot loaders is actually software support:
+Lý do to bự nhất khiến người ta muốn chuyển từ các boot loader khác sang chính là sự hỗ trợ phần mềm lâu dài:
 
-* Kexts no longer testing for Clover:
-  * Got a bug with a kext? Many developers including the organization [Acidanthera](https://github.com/acidanthera) (maker of most of your favorite kexts) won't provide support unless on OpenCore
-* Many firmware drivers being merged into OpenCore:
-  * [APFS Support](https://github.com/acidanthera/AppleSupportPkg)
-  * [FileVault support](https://github.com/acidanthera/AppleSupportPkg)
-  * [Firmware patches](https://github.com/acidanthera/AptioFixPkg)
+* Các Kexts (Phần Mở rộng Hệ thống) không còn được test trên Clover nữa.
+  * Gặp lỗi với kext hả? Nhiều lập trình viên bao gồm cả tổ chức [Acidanthera](https://github.com/acidanthera) (cha đẻ của hầu hết các kext yêu thích của bạn) sẽ không hỗ trợ trừ khi bạn xài OpenCore.
+* Nhiều driver firmware đang được gộp vào OpenCore:
+  * [Hỗ trợ cho APFS](https://github.com/acidanthera/AppleSupportPkg)
+  * [Hỗ trợ cho FileVault](https://github.com/acidanthera/AppleSupportPkg)
+  * [Bản vá Firmware](https://github.com/acidanthera/AptioFixPkg)
 
-## OpenCore's shortcomings
+## Những điểm thiếu sót của OpenCore
 
-The majority of Clover's functionality is actually supported in OpenCore in the form of some quirk, however when transitioning you should pay close attention to OpenCore's missing features as this may or may not affect yourself:
+Đa số các chức năng của Clover thiệt ra đều được OpenCore hỗ trợ dưới dạng các quirk (cài đặt nâng cao), tuy nhiên khi chuyển nhà sang đây bạn nên soi cho kỹ các tính năng còn thiếu của OpenCore vì biết đâu nó ảnh hưởng tới bạn:
 
-* Does not support booting MBR-based operating systems
-  * Work around is to chain-load rEFInd once in OpenCore
-* Does not support UEFI-based VBIOS patching
-  * This can be done in macOS however
-* Does not support automatic DeviceProperty injection for legacy GPUs
-  * ie. InjectIntel, InjectNVIDIA and InjectAti
-  * This can be done manually however: [GPU patching](https://dortania.github.io/OpenCore-Post-Install/gpu-patching/)
-* Does not support IRQ conflict patching
-  * Can be resolved with [SSDTTime](https://github.com/corpnewt/SSDTTime)
-* Does not support P and C state generation for older CPUs
-* Does not support Hardware UUID Injection
-* Does not support many of Clover's XCPM patches
-  * ie. Ivy Bridge XCPM patches
-* Does not support hiding specific drives
-* Does not support changing settings within OpenCore's menu
-* Does not patch PCIRoot UID value
-* Does not support macOS-only ACPI patching
+* Không hỗ trợ boot các hệ điều hành chuẩn MBR (Master Boot Record)
+  * Cách lách vấn đề này là thiết lập để chạy cùng lúc (chain-load) rEFInd khi đã chạy OpenCore. Google thêm về thuật ngữ chain-load nhé.
+* Không hỗ trợ vá VBIOS dựa trên UEFI
+  * Tuy nhiên cái này thực hiện được trong macOS. Cụ thể đây là trò thay đổi thông tin của card màn hình ngay từ lúc khởi động (Clover cho làm), nhưng với OpenCore không làm trò này vì nó muốn giữ mọi thứ "sạch" nhất có thể.
+* Không hỗ trợ tự động bơm (inject) DeviceProperty (Thuộc tính thiết bị) cho các card màn hình đời Tống (legacy GPUs)
+  * VD như InjectIntel, InjectNVIDIA and InjectAti
+  * Tuy nhiên cái này làm thủ công được: [Vá GPU](https://dortania.github.io/OpenCore-Post-Install/gpu-patching/)
+* Không hỗ trợ vá xung đột IRQ
+  * Có thể giải quyết bằng [SSDTTime](https://github.com/corpnewt/SSDTTime)
+* Không hỗ trợ tạo trạng thái P và C (điều phối điện năng CPU) cho các CPU đời cũ.
+* Không hỗ trợ bơm Hardware UUID (Mã định danh phần cứng).
+* Không hỗ trợ nhiều bản vá XCPM (điều phối điện năng) dành cho Clover.
+  * Ví dụ: các bản vá XCPM cho Ivy Bridge.
+* Không hỗ trợ ẩn các ổ đĩa cụ thể.
+* Không hỗ trợ thay đổi cài đặt ngay trong menu của OpenCore.
+* Không hỗ trợ vá giá trị UID PCIRoot.
+* Không hỗ trợ vá ACPI chỉ dành riêng cho macOS (macOS-only ACPI patching). Xem thêm ở dưới để biết thêm chi tiết.
 
-## Common Myths
+## Những lời đồn đoán phổ biến
 
-### Does OpenCore always inject SMBIOS and ACPI data into other OSes?
+### Có phải OpenCore lúc nào cũng bơm dữ liệu SMBIOS và ACPI vào các hệ điều hành khác không?
 
-By default, OpenCore will assume that all OSes should be treated equally in regards to ACPI and SMBIOS information. The reason for this thinking consists of three parts:
+Theo mặc định, OpenCore sẽ coi tất cả các hệ điều hành là bình đẳng như nhau trong việc nhận thông tin ACPI và SMBIOS. Lý do cho tư duy thiết kế này bao gồm 3 phần:
 
-* This allows for proper multiboot support, like with [BootCamp](https://dortania.github.io/OpenCore-Post-Install/multiboot/bootcamp.html)
-* Avoids poorly made DSDTs and encourages proper ACPI practices
-* Avoids edge cases where info is injected several times, commonly seen with Clover
-  * i.e. How would you handle SMBIOS and ACPI data injection once you booted boot.efi, but then get kicked out? The changes are already in memory and so trying to undo them can be quite dangerous. This is why Clover's method is frowned upon.
+* Điều này cho phép hỗ trợ multiboot (khởi động nhiều hệ điều hành) trực tiếp, như với [BootCamp](https://dortania.github.io/OpenCore-Post-Install/multiboot/bootcamp.html)
+* Tránh mấy cái DSDT làm ăn bát nháo và khuyến khích các thực hành ACPI chuẩn mực (Tức là hướng dẫn muốn bạn phải học cách vá SSDT cần thiết, thay vì chỉnh sửa nguyên 1 cục DSDT theo phương pháp ngày xưa, đã không hiệu quả còn dễ lỗi).
+* Tránh mấy ca khó đỡ nơi mà thông tin bị bơm vào nhiều lần, thường thấy ở Clover.
+  * Ví dụ: Bạn tính xử lý việc bơm dữ liệu SMBIOS và ACPI kiểu gì một khi bạn đã chạy boot.efi nhưng sau đó bị đá ra (exit)? Các thay đổi đã nằm trong bộ nhớ rồi nên cố hoàn tác (undo) chúng khá là nguy hiểm. Đây là lý do tại sao phương pháp của Clover bị chê bai. <br>Đại loại là khi đã bổ sung thay đổi vào trong bộ nhớ mà macOS vì một lý do gì đó bị văng ra không khởi động nữa; cố gắng hoàn tác sẽ rất dễ gây treo máy.
 
-However, there are quirks in OpenCore that allow for SMBIOS injection to be macOS-limited by patching where macOS reads SMBIOS info from. The `CustomSMIOSGuid` quirk with `CustomSMBIOSMode` set to `Custom` can break in the future and so we only recommend this option in the event of certain software breaking in other OSes. For best stability, please disable these quirks.
+Tuy nhiên, có các quirks trong OpenCore cho phép bạn giới hạn việc bơm SMBIOS chỉ trên macOS bằng cách vá nơi mà macOS đọc thông tin SMBIOS. Quirk `CustomSMIOSGuid` với `CustomSMBIOSMode` đặt là `Custom (Tùy chỉnh)` có thể bị hư hỏng trong tương lai nên mình chỉ khuyên dùng tùy chọn này trong trường hợp phần mềm nào đó bị lỗi trên các hệ điều hành khác. Để ổn định nhất, làm ơn tắt mấy cái quirks này đi.
 
-### Does OpenCore require a fresh install?
+### OpenCore có yêu cầu cài mới lại từ đầu (fresh install) không?
 
-Not at all in the event you have a "Vanilla" installation – what this refers to is whether the OS has tampered in any way, such as installing 3rd party kexts into the system volume or other unsupported modifications by Apple. When your system has been heavily tampered with, either by you or 3rd party utilities like Hackintool, we recommend a fresh install to avoid any potential issues.
+Hoàn toàn không cần nếu bạn đang có một bản cài đặt "Vanilla" (nguyên bản/sạch) – ý là hệ điều hành chưa bị chọc ngoáy tí nào, dạng như cài kexts của bên thứ 3 thẳng vào ổ hệ thống hay các sửa đổi vào tệp hệ thống không được Apple hỗ trợ. Khi hệ thống của bạn đã bị chọc ngoáy nát bét, hoặc do bạn hoặc do các tiện ích bên thứ 3 như Hackintool, mình khuyên bạn nên cài mới (fresh install) để tránh những lỗi tiềm ẩn có thể xảy ra.
 
-Special note for Clover users: please reset your NVRAM when installing with OpenCore. Many of Clover variables can conflict with OpenCore and macOS.
+Lưu ý đặc biệt cho dân chơi Clover: làm ơn reset NVRAM khi cài đặt với OpenCore. Nhiều biến (variables) của Clover có thể đánh nhau chan chát với OpenCore và macOS.
 
-* Note: Thinkpad laptops are known to be semi-bricked after an NVRAM reset in OpenCore, we recommend resetting NVRAM by updating the BIOS on these machines.
+* Lưu ý: Laptop Thinkpad nổi tiếng với việc biến thành cục gạch nửa mùa (treo máy) sau khi reset NVRAM trong OpenCore, mình khuyên bạn nên cập nhật BIOS trên mấy con máy này trước khi reset NVRAM.
 
-### Does OpenCore only support limited versions of macOS?
+### OpenCore chỉ hỗ trợ hạn chế vài phiên bản macOS thôi hả?
 
-As of OpenCore 0.6.2, you can now boot every Intel version of macOS going all the way back to OS X 10.4! Proper support however will depend on your hardware, so please verify yourself: [Hardware Limitations](macos-limits.md)
+Kể từ OpenCore phiên bản 0.6.2, bạn giờ đây có thể chạy mọi phiên bản macOS trên chip Intel; cho phép lội ngược dòng về tận OS X 10.4! Tuy nhiên hỗ trợ ngon nghẻ hay không còn tùy thuộc vào phần cứng của bạn, nên bạn tự kiểm tra nghen: [Giới hạn phần cứng](macos-limits.md)
 
-::: details macOS Install Gallery
+::: details Bộ sưu tập hành trình thử nghiệm cài đặt macOS 
 
-Acidanthera has tested many versions, and I myself have run many versions of OS X on my old HP DC 7900 (Core2 Quad Q8300). Here's just a small gallery of what I've tested:
+Acidanthera đã test rất nhiều phiên bản và bản thân tôi cũng đã chạy nhiều bản OS X trên con HP DC 7900 cũ rích (Core 2 Quad Q8300). Đây là một thư viện ảnh nhỏ về những gì mình đã test:
 
 ![](./images/installer-guide/legacy-mac-install-md/dumpster/10.4-Tiger.png)
 
@@ -108,32 +108,33 @@ Acidanthera has tested many versions, and I myself have run many versions of OS 
 
 :::
 
-### Does OpenCore support older hardware?
+### OpenCore có hỗ trợ phần cứng cũ không?
 
-As of right now, the majority of Intel hardware is supported so long as the OS itself does! However please refer to the [Hardware Limitations page](macos-limits.md) for more info on what hardware is supported in what versions of OS X/macOS.
+Tính đến thời điểm hiện tại, đa số phần cứng Intel đều được hỗ trợ (nhưng đừng cũ quá cũ như ông cụ Pentium 3 thì cho ổng đắp chiếu được rồi, khổ lắm) miễn là bản thân hệ điều hành còn hỗ trợ nó! Tuy nhiên vui lòng đọc [Giới hạn phần cứng](macos-limits.md) để biết thêm thông tin; cụ thể  phần cứng nào hỗ trợ bản OS X/macOS nào.
 
-Currently, Intel's Yonah and newer series CPUs have been tested properly with OpenCore.
+Hiện tại, thế hệ CPU Yonah của Intel và mới hơn đã được kiểm tra và xác nhận chạy ngon lành với OpenCore.
 
-### Does OpenCore support Windows/Linux booting?
+### OpenCore có hỗ trợ khởi động Windows/Linux không?
 
-OpenCore will automatically detect Windows without any additional configuration. With OpenCore 0.7.3, OpenLinuxBoot was added to OpenCore as an EFI driver, which will automatically detect Linux partitions. This requires either [ext4_x64.efi](https://github.com/acidanthera/OcBinaryData/blob/master/Drivers/ext4_x64.efi) or [btrfs_x64.efi](https://github.com/acidanthera/OcBinaryData/blob/master/Drivers/btrfs_x64.efi) depending on which format it used in your distro. For any OSes where their bootloader has an irregular path or name, you can simply add it to the BlessOverride section.
+OpenCore sẽ tự động phát hiện Windows mà không cần cấu hình thêm gì cả. Với OpenCore 0.7.3, OpenLinuxBoot đã được thêm vào OpenCore dưới dạng một trình điều khiển EFI (EFI driver), giúp tự động phát hiện các phân vùng Linux. Cái này yêu cầu trình điều khiển UEFI [ext4_x64.efi](https://github.com/acidanthera/OcBinaryData/blob/master/Drivers/ext4_x64.efi) hoặc [btrfs_x64.efi](https://github.com/acidanthera/OcBinaryData/blob/master/Drivers/btrfs_x64.efi) tùy thuộc vào định dạng ổ cứng mà bản phân phối (distro) của bạn đang xài. Với bất kỳ hệ điều hành nào có đường dẫn hoặc tên bộ nạp khởi động (bootloader) không theo quy chuẩn, bạn chỉ cần thêm nó vào mục BlessOverride là xong.
 
-### Legality of Hackintoshing
+### Tính pháp lý của Hackintosh
 
-Where hackintoshing sits is in a legal grey area, mainly that while this is not illegal we are in fact breaking the EULA. The reason this is not illegal:
+Về Hackintosh, nó nằm trong một vùng xám (grey area) về pháp lý, thiệt ra việc bạn làm không bất hợp pháp nhưng phải biết một thực tế là chúng ta đang vi phạm EULA (Thỏa thuận cấp phép người dùng cuối) của Apple. Tuy nhiên những lý do nó không bất hợp pháp bao gồm như sau:
 
-* We are downloading macOS from [Apple's servers directly](https://github.com/acidanthera/OpenCorePkg/blob/0.6.9/Utilities/macrecovery/macrecovery.py#L125)
-* We are doing this as a non-profit organization for teaching and personal use
-  * People who plan to use their Hackintosh for work or want to resell them should refer to the [Psystar case](https://en.wikipedia.org/wiki/Psystar_Corporation) and their regional laws
+* Chúng ta tải macOS trực tiếp từ [máy chủ của Apple](https://github.com/acidanthera/OpenCorePkg/blob/0.6.9/Utilities/macrecovery/macrecovery.py#L125) chứ không từ bất kỳ một nguồn nào khác
+* Chúng ta làm việc này dưới dạng tổ chức phi lợi nhuận nhằm mục đích học hỏi, nghiên cứu và sử dụng cho mục đích cá nhân, không ảnh hưởng lớn tới doanh thu của hãng. Đây là một trong những lý do chính khiến Apple không thèm kiện bạn (dù họ dư sức kiện bạn) vì kiện = tự phóng hỏa lực vào doanh thu + hệ sinh thái của họ vì cả cộng đồng sẽ lên án Apple ăn hiếp một cá nhân hay một tổ chức có tinh thần học hỏi. Mấy chục cái đầu ở Cupertino cũng hiểu: Không ai nhẫn tâm chặn đường hiếu học của những tâm hồn yêu công nghệ cả.  Kiện vừa tốn tiền còn mang tiếng, người dùng người ta tẩy chay Apple hết, thiệt hại từ doanh thu và chi phí tái thiết hệ sinh thái còn gấp mấy lần tiền thắng kiện thì kiện để làm gì. 
+* Thay vào đó, họ chọn nhắm mắt làm ngơ vì Hackintosh là một kênh quảng bá hệ sinh thái của họ tuy gián tiếp, không tốn tiền mà vô cùng hiệu quả. Nhưng nói vậy không có nghĩa là các kỹ sư để cho mình làm loạn, họ cũng cố tình thử thách team Dortania bằng cách làm cho macOS ngày càng bảo mật chặt (khó bẻ khóa) hơn. Tuy nhiên họ thừa biết chúng ta rồi sẽ tìm ra cách bẻ khóa, nên họ cứ để mình 'vọc' thỏa thích, miễn là đừng đem đi bán lấy tiền là họ còn nể tình cho 'vượt rào' dài dài. Nếu bạn nghĩ có thể sử dụng Hackintosh để kinh doanh thì lầm to, đọc thêm bên dưới:
+  * Những ai định kiếm cơm bằng cách Hackintosh bằng cách mở dịch vụ cài máy dạo để kiếm tiền hoặc muốn bán lại những cái máy tính Hackintosh thì nên tham khảo [vụ kiện Psystar của Apple](https://en.wikipedia.org/wiki/Psystar_Corporation) và luật pháp sở tại. Nếu Apple phát hiện bạn lấy hệ điều hành của họ để kiếm lợi nhuận bằng việc Hackintosh thì người ta sẽ kiện bạn thiệt đó.
 
-While the EULA states that macOS should only be installed on real Macs or virtual machines running on genuine Macs ([sections 2B-i and 2B-iii](https://www.apple.com/legal/sla/docs/macOSBigSur.pdf)), there is no enforceable law that outright bans this. However, sites that repackage and modify macOS installers do potentially risk the issue of [DMCA takedowns](https://en.wikipedia.org/wiki/Digital_Millennium_Copyright_Act) and such.
+Mặc dù EULA quy định rằng macOS chỉ nên được cài đặt trên máy Mac thật hoặc máy ảo chạy trên máy Mac thật ([mục 2B-i và 2B-iii](https://www.apple.com/legal/sla/docs/macOSBigSur.pdf)), nhưng không có luật thực thi nào cấm tiệt việc này cả. Tuy nhiên, các trang web đóng gói lại và sửa đổi bộ cài macOS thì có nguy cơ bị sờ gáy bởi [DMCA takedowns](https://en.wikipedia.org/wiki/Digital_Millennium_Copyright_Act) (Đạo luật bản quyền thiên niên kỷ kỹ thuật số) và các thứ tương tự.
 
-* **Note**: This is not legal advice, so please make the proper assessments yourself and discuss with your lawyers if you have any concerns.
+* **Lưu ý**: Đây không phải là lời khuyên pháp lý, nên tự đánh giá và thảo luận với luật sư của bạn nếu có thắc mắc nha.
 
-### Does macOS support NVIDIA GPUs?
+### macOS có hỗ trợ card màn hình NVIDIA không?
 
-Due to issues revolving around NVIDIA support in newer versions of macOS, many users come to the conclusion that macOS never supported NVIDIA GPUs. Apple supported Macs with NVIDIA GPUs (such as the 2013 MacBook Pro with a Kepler dGPU) until the release of Monterey Beta 7. While there are community-made patches to bring back support, they require SIP (System Integrity Protection) to be disabled, disabling important security features in macOS.
+Vì những lùm xùm quanh việc hỗ trợ NVIDIA trên các bản macOS mới, nhiều bạn đọc vội vàng kết luận rằng Apple đã "nghỉ chơi" với NVIDIA từ thuở nào rồi. Thực tế hông phải vậy, Apple từng hỗ trợ card NVIDIA rất ngon lành (điển hình là dòng MacBook Pro 2013 chạy kiến trúc Kepler) cho đến tận bản Monterey Beta 7. Dù hiện tại cộng đồng đã phát triển những bản vá để "hồi sinh" driver cho mấy con card này chạy được trên những bản macOS mới hơn, nhưng cái giá phải trả là bạn phải tắt SIP (Bảo vệ toàn vẹn hệ thống), làm hổng một lỗ lớn trong hàng rào bảo mật của macOS.
 
-The other issue has to do with any newer NVIDIA GPUs, as Apple stopped shipping machines with them and thus they never had official OS support from Apple. Instead, users had to rely on NVIDIA for 3rd party drivers. Due to issues with Apple's newly introduced Secure Boot, they could no longer support the Web Drivers and thus NVIDIA couldn't publish them for newer platforms limiting them to mac OS 10.13, High Sierra.
+Còn với mấy dòng card NVIDIA đời mới thì đúng là "vô phương cứu chữa". Vì Apple không còn bán máy nào đi kèm card màn hình NVIDIA nữa, nên kỹ sư cũng hong rảnh hơi đâu mà viết driver chính thức. Chúng ta chỉ còn biết bám víu vào Web Drivers do chính NVIDIA viết. Nhưng xui cái là từ khi Apple ra mắt tính năng Secure Boot mới cho Mojave, cộng thêm việc hai "ông lớn" này chính thức tuyệt giao do mâu thuẫn nhiều năm không tìm được tiếng nói chung, NVIDIA hông còn đường nào để phát hành driver cho các bản macOS đời sau nữa. Kết cục là mấy con card đời mới chỉ có thể "dừng chân" tại macOS 10.13 High Sierra mà thôi. Lưu ý rằng "đời mới" mà mình đề cập giới hạn ở kiến trúc Maxwell và Pascal (Tức là dòng GeForce 10 Series thôi, VD: GTX 1080).
 
-For more info on OS support, see here: [GPU Buyers Guide](https://dortania.github.io/GPU-Buyers-Guide/)
+Để biết thêm thông tin về card màn hình nào hỗ trợ hệ điều hành macOS, xem tại đây: [Hướng dẫn chọn mua card màn hình](https://dortania.github.io/GPU-Buyers-Guide/)

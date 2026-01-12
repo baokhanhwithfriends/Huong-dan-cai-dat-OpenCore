@@ -1,244 +1,246 @@
-# Finding your hardware
+# Tìm hiểu phần cứng của bạn
 
-This section is mostly a mini-guide on how to find what hardware you're currently running; this is mainly relevant for laptop and prebuilt users as hardware specs are a bit more difficult to obtain. You can skip this page and head to [Creating the USB](./installer-guide/) if you already know what hardware you have.
+Phần này chủ yếu là một cái mini-guide (hướng dẫn bỏ túi) để giúp bạn "soi" xem máy mình đang chạy phần cứng gì; cái này chủ yếu cho mấy bác sử dụng laptop hoặc máy tính bộ (prebuilt) vì thông số phần cứng thường bị giấu kỹ hơn. Bạn có thể bỏ qua trang này và nhảy cóc tới trang [Quy trình tạo USB cài đặt](./installer-guide/) nếu bạn đã thuộc làu làu phần cứng của mình rồi.
 
-For this, we'll assume you have Windows or Linux installed:
+Về vụ này thì mình giả định là bạn đã cài sẵn Windows hoặc Linux nhé:
 
 [[toc]]
 
-## Finding Hardware using Windows
+## Tìm thông tin phần cứng bằng Windows
 
-For this we mainly have 2 options:
+Để bắt đầu, chúng ta có 2 cách chính:
 
-* Windows' built-in Device Manager
+* Device Manager (Trình quản lý thiết bị) có sẵn của Windows
 * [AIDA64](https://www.aida64.com/downloads)
 
-Due to the easier to use GUI, we recommend downloading AIDA64 and running this as it's much easier to grab specs. However we'll show you both methods for obtaining hardware specs.
+Vì cái giao diện GUI (Giao diện đồ họa) dễ sử dụng hơn, mình khuyên bạn nên tải AIDA64 về và chạy nó vì việc moi móc thông số kỹ thuật dễ hơn nhiều. Tuy nhiên, mình vẫn sẽ show (trình bày) cả hai cách cho bạn biết cách lấy thông tin phần cứng.
 
-### CPU Model
+### Loại CPU 
 
 | AIDA64                                                 | Device Manager                                                |
 |:-------------------------------------------------------|:--------------------------------------------------------------|
 | ![](./images/finding-hardware-md/cpu-model-aida64.png) | ![](./images/finding-hardware-md/cpu-model-devicemanager.png) |
 
-### GPU Model
+### Loại Card màn hình
 
-| AIDA64                                                 | DeviceManager                                                 |
+| AIDA64                                                 | Device Manager                                                 |
 |:-------------------------------------------------------|:--------------------------------------------------------------|
 | ![](./images/finding-hardware-md/GPU-model-aida64.png) | ![](./images/finding-hardware-md/GPU-model-devicemanager.png) |
 
-### Chipset Model
+### Loại Chipset
 
-| AIDA64                                                     | DeviceManager                                                     |
+| AIDA64                                                     | Device Manager                                                     |
 |:-----------------------------------------------------------|:------------------------------------------------------------------|
 | ![](./images/finding-hardware-md/chipset-model-aida64.png) | ![](./images/finding-hardware-md/chipset-model-devicemanager.png) |
 
-* Note: Intel SOC based CPUs will have the chipset and other features already on the same die instead of being dedicated chips. This means trying to detect the exact chipset is a bit more difficult
+* Lưu ý: Các CPU dựa trên nền tảng SoC (System on Chip - Hệ thống trên vi mạch) của Intel sẽ có chipset và các tính năng khác nằm chung trên một đế silicon thay vì là các chip riêng biệt. Nghĩa là việc cố dò ra cái chipset chính xác sẽ hơi "khoai" hơn một chút.
 
-### Keyboard, Trackpad and Touchscreen Connection Type
+### Chuẩn kết nối Bàn phím, Trackpad (Bàn rê chuột) và Màn hình cảm ứng
 
-| DeviceManager                                                      |
+| Device Manager                                                      |
 |:-------------------------------------------------------------------|
 | ![](./images/finding-hardware-md/trackpad-model-devicemanager.png) |
 
-AIDA64 unfortunately doesn't provide any useful info regarding pointer devices, so we recommend using DeviceManager for this.
+Tiếc là AIDA64 không đưa ra thông tin hữu ích nào về các thiết bị con trỏ (pointer devices), nên vụ này mình khuyên dùng Device Manager (Trình quản lý thiết bị).
 
-* You can find these devices under the following:
-  * `Human Interface Devices`
-  * `Keyboards`
-  * `Mice and other Pointer Devices`
+Thiết bị con trỏ là thiết bị mà bạn có thể sử dụng nó để điều khiển con trỏ trên màn hình thì được gọi chung là thiết bị con trỏ.
 
-* To view the exact connection type of the device, select the pointer device then enter `View -> Device by Connection`. This will clarify whether it's over PS2, I2C, SMBus, USB, etc
+* Bạn có thể tìm thấy mấy món này dưới các mục sau:
+  * `Human Interface Devices` (Thiết bị giao diện người dùng)
+  * `Keyboards` (Bàn phím)
+  * `Mice and other Pointer Devices` (Chuột và các thiết bị trỏ khác)
 
-Depending on the device, it may show up under multiple names and connections. The main ones to keep an eye on:
+* Để xem chính xác kiểu kết nối của thiết bị, chọn thiết bị trỏ đó rồi vào `View -> Device by Connection` (Xem -> Thiết bị theo kết nối). Cái này sẽ làm rõ xem nó chạy qua giao thức PS2, I2C, SMBus, hay USB, v.v.
+
+Tùy thuộc vào thiết bị, nó có thể hiển thị dưới nhiều tên và kết nối khác nhau. Mấy cái chính cần để mắt tới là:
   
 ::: details SMBus
   
-These will show up as a straight PCI device such as `Synaptics SMBus Driver` or `ELAN SMBus Driver`
+Mấy cái này sẽ hiện ra như một thiết bị PCI (khe cắm mở rộng) thẳng đuột ví dụ như `Synaptics SMBus Driver` hoặc `ELAN SMBus Driver`
 
-* Synaptics devices will show up under both PS2 under `Synaptics PS2 device`/`Synaptics Pointing Device` and PCI as `Synaptics SMBus Driver`
+* Thiết bị Synaptics sẽ hiển thị ở cả phần PS2 dưới tên `Synaptics PS2 device`/`Synaptics Pointing Device` và phần PCI dưới tên `Synaptics SMBus Driver`
 
 ![](./images/finding-hardware-md/Windows-SMBus-Device.png)
 
-As you can see, we get 2 Synaptics devices in the left image, however if we take a closer look we'll see the top device is PS2, while the bottom one is SMBus. While you can use the trackpad in either mode, SMBus generally provides better gesture support and accuracy.
+Như bạn thấy đó, trong hình bên trái chúng ta có 2 thiết bị Synaptics, tuy nhiên nếu soi kỹ hơn chúng ta sẽ thấy thiết bị bên trên là PS2, trong khi cái dưới là SMBus. Mặc dù bạn xài kiểu nào thì trackpad cũng chạy, nhưng SMBus thường hỗ trợ cử chỉ (gestures) ngon hơn và chính xác hơn. (Ưu tiên sử dụng Kext SMBus, sẽ được đề cập rõ hơn trong phần sau).
 
 :::
 
 ::: details USB
 
-| Device by Type | Device by Connection |
+| Thiết bị theo loại | Thiết bị theo chuẩn kết nối |
 | :--- | :--- |
 | ![](./images/finding-hardware-md/USB-trackpad-normal.png) | ![](./images/finding-hardware-md/USB-trackpad-by-connection.png)
 
-These will show up as a `PS2 Compliant Trackpad`, as well under USB when we switch our connection view to `Device by Connection`
+Mấy cái này sẽ hiện là `PS2 Compliant Trackpad`, cũng như nằm dưới mục USB khi chúng ta chuyển chế độ xem sang `Device by Connection` (Thiết bị theo kết nối).
 
 :::
 
 ::: details I2C
 
 ![](./images/finding-hardware-md/i2c-trackpad.png)
-These will almost always show up as a Microsoft HID device, though can appear as other trackpads as well. They will always show up under I2C though.
+Mấy cái này gần như luôn luôn hiện ra là thiết bị Microsoft HID, mặc dù đôi khi cũng hiện tên trackpad khác. Nhưng kiểu gì thì kiểu nó cũng sẽ nằm dưới mục I2C.
 
 :::
   
-### Audio Codec
+### Loại Bộ giải mã âm thanh (Audio Codec)
 
-| AIDA64                                                        | DeviceManager                                                     |
+| AIDA64                                                        | Device Manager                                                     |
 |:--------------------------------------------------------------|:------------------------------------------------------------------|
 | ![](./images/finding-hardware-md/audio-controller-aida64.png) | ![](./images/finding-hardware-md/audio-controller-aida64.png.png) |
 
-Due to how certain OEMs present device names, the most accurate info you can get with DeviceManager is via the PCI ID(ie. pci 14F1,50F4). This means you'll need to google the ID and figure out the exact device ID, however AIDA64 can present the name properly which is quite a bit easier on the end user.
+Do cách mà một số OEM (Nhà sản xuất thiết bị gốc) đặt tên thiết bị, thông tin chính xác nhất bạn có thể lấy được từ Device Manager (trình quản lý thiết bị) là thông qua PCI ID (Mã định danh PCI) (ví dụ: pci 14F1,50F4). Điều này có nghĩa là bạn sẽ phải Google cái ID đó để tìm ra ID thiết bị chính xác, tuy nhiên AIDA64 có thể hiển thị tên tuổi đàng hoàng, dễ thở hơn nhiều cho người dùng cuối.
 
-### Network Controller models
+### Loại card mạng
 
 | AIDA64                                                 | Device Manager                                                |
 |:-------------------------------------------------------|:--------------------------------------------------------------|
 | ![](./images/finding-hardware-md/nic-model-aida64.png) | ![](./images/finding-hardware-md/nic-model-devicemanager.png) |
 
-Due to how certain OEMs present device names, the most accurate info you can get with Device Manager is via the PCI ID (ie. `PCI\VEN_14E4&DEV_43A0` corresponds to a vendor ID of `14E4` and a device ID of `43A0`). This means you'll need to Google the ID and figure out the exact device ID; however, AIDA64 can present the name properly which can be quite a bit easier.
+Do cách mà một số OEM đặt tên thiết bị, thông tin chính xác nhất bạn có thể lấy từ Device Manager (trình quản lý thiết bị) là thông qua PCI ID (ví dụ: `PCI\VEN_14E4&DEV_43A0` tương ứng với mã nhà sản xuất là `14E4` và mã thiết bị là `43A0`). Điều này có nghĩa là bạn sẽ phải Google cái ID đó để tìm ra ID thiết bị chuẩn; tuy nhiên, AIDA64 có thể hiển thị tên đàng hoàng nên sẽ dễ dàng hơn khá nhiều.
 
-### Drive Model
+### Loại ổ cứng
 
 | AIDA64                                                  | Device Manager                                                 |
 |:--------------------------------------------------------|:---------------------------------------------------------------|
 | ![](./images/finding-hardware-md/disk-model-aida64.png) | ![](./images/finding-hardware-md/disk-model-devicemanager.png) |
 
-Due to OEMs not providing much details about the drive, you'll need to Google a bit which drive matches up with the displayed name.
+Do các hãng OEM thường "kiệm lời" không cung cấp nhiều chi tiết về ổ cứng, bạn sẽ cần Google một chút xem ổ nào khớp với cái tên được hiển thị.
 
-## Finding Hardware using Linux
+## Tìm thông tin phần cứng bằng Linux
 
-For finding hardware using Linux, we'll be using a few tools:
+Để tìm phần cứng trên Linux, chúng ta sẽ dùng vài món đồ chơi sau:
 
 * `pciutils`
 * `dmidecode`
 
-Below you'll find a list of commands to run in the terminal, thankfully most Linux distros will come with these tools already installed. If not, you will likely find them in your distro's package manager.
+Dưới đây là danh sách các lệnh để chạy trong terminal (cửa sổ dòng lệnh), ơn giời là hầu hết các bản phân phối Linux (distros) đều cài sẵn mấy công cụ này rồi. Nếu chưa, bạn có thể tìm tụi nó trong trình quản lý gói (package manager) của distro bạn đang dùng.
 
-### CPU Model
+### Loại CPU
 
 ```sh
-grep -i "model name" /proc/cpuinfo
+grep -i "tên model" /proc/cpuinfo
 ```
 
-### GPU Model
+### Loại Card màn hình
 
 ```sh
 lspci | grep -i --color "vga\|3d\|2d"
 ```
 
-### Chipset Model
+### Loại Chipset
 
 ```sh
 dmidecode -t baseboard
 ```
 
-### Keyboard, Trackpad and  Touchscreen Connection Type
+### Chuẩn kết nối Bàn phím, Trackpad (Bàn rê chuột) và Màn hình cảm ứng
 
 ```sh
 dmesg | grep -i input
 ```
 
-### Audio Codec
+### Loại Bộ giải mã âm thanh (Audio Codec)
 
 ```sh
 aplay -l
 ```
 
-### Network Controller models
+### Loại card mạng
 
-Basic info:
+Thông tin cơ bản:
 
 ```sh
 lspci | grep -i network
 ```
 
-More in-depth info:
+Thông tin chuyên sâu hơn:
 
 ```sh
 lshw -class network
 ```
 
-### Drive Model
+### Loại ổ cứng
 
 ```sh
 lshw -class disk -class storage
 ```
 
-## Finding Hardware using OCSysInfo
+## Tìm thông tin Phần cứng bằng OCSysInfo
 
-There are 2 methods of obtaining and running OCSysInfo:
+Có 2 cách để tải và chạy OCSysInfo:
 
-* [Precompiled binaries](https://github.com/KernelWanderers/OCSysInfo/releases)
-* Manually cloning the [repository](https://github.com/KernelWanderers/OCSysInfo)
+* [(File chạy đã biên dịch sẵn)](https://github.com/KernelWanderers/OCSysInfo/releases)
+* Tự tay sao chép [kho lưu trữ](https://github.com/KernelWanderers/OCSysInfo) mã nguồn
 
-::: tip
-We recommend you download [the binaries](https://github.com/KernelWanderers/OCSysInfo/releases), as it is the simplest and easiest method.
+::: tip MẸO
+Mình khuyên bạn tải [File chạy đã biên dịch sẵn](https://github.com/KernelWanderers/OCSysInfo/releases) về, vì cách này đơn giản và dễ nhất.
 
-If you want to learn more about manually cloning the repository, you can check out the OCSysInfo [mini-guide](https://github.com/KernelWanderers/OCSysInfo/tree/main/mini-guide).
+Nếu bạn muốn tìm hiểu thêm về việc tự tay clone (sao chép) kho lưu trữ, bạn có thể đọc [hướng dẫn bỏ túi](https://github.com/KernelWanderers/OCSysInfo/tree/main/mini-guide).
 :::
 
-### Discovering hardware
+### Khám phá phần cứng
 
-::: warning
-Laptop users: before we start, we advise you to disconnect any external USB devices, as this may lead to ambiguous or unnecessary information collected which may confuse you.
+::: warning CẢNH BÁO
+Dành cho bạn đọc đang sử dụng Laptop: trước khi bắt đầu, mình khuyên bạn rút hết các thiết bị USB đang cắm trong máy, vì nó có thể dẫn đến việc thu thập thông tin sai lệch hoặc không cần thiết khiến bạn bị rối não.
 :::
 
-After you've successfully installed and ran the application, you should be greeted with the following screen:
+Sau khi cài và chạy ứng dụng ngon lành, bạn sẽ được chào đón bằng cái màn hình như sau:
 
 ![](./images/finding-hardware-md/ocsysinfo-example.png)
 
-From here, you can type in `d` and press `ENTER`/`RETURN`, after, you should be greeted with a similar-looking screen:
+Tại đây, bạn gõ chữ `d` và nhấn nút `ENTER`/`RETURN`, sau đó bạn sẽ thấy một màn hình trông na ná thế này:
 
 ![](./images/finding-hardware-md/ocsysinfo-hwdisc.png)
 
-### CPU Model
+### Loại CPU
 
 ![](./images/finding-hardware-md/cpu-model-ocsysinfo.png)
 
-Besides the CPU model, it also lists the CPU's codename, highest SSE version supported and SSSE3 availability.
+Bên cạnh model CPU, nó còn liệt kê codename (tên mã) của CPU, phiên bản tập lệnh SSE cao nhất được hỗ trợ và trạng thái SSSE3.
 
-### GPU Model
+### Loại Card màn hình
 
 ![](./images/finding-hardware-md/gpu-model-ocsysinfo.png)
 
-In this case, the machine has two GPUs:
+Trong trường hợp này, máy có 2 card màn hình:
 
-* iGPU (Intel UHD Graphics 630)
-* dGPU (AMD Radeon R9 390X)
+* iGPU (Intel UHD Graphics 630) - Card onboard
+* dGPU (AMD Radeon R9 390X) - Card rời
 
-Besides the model names, it also lists the GPUs' codename, ACPI & PCI path, which you may soon find useful as you progress in your hackintosh journey.
+Ngoài tên model, nó còn liệt kê codename của GPU, đường dẫn ACPI & PCI, cái này sắp tới sẽ cực kỳ hữu dụng khi bạn dấn thân sâu hơn vào con đường khổ ải hackintosh này đó.
 
-### Keyboard and Trackpad Connection Type
+### Chuẩn kết nối của Bàn phím và Bàn di chuột
 
-::: details SMBus Trackpad
+::: details Bàn rê chuột SMBus
 ![](./images/finding-hardware-md/id-smbus-ocsysinfo.png)
-Trackpad: `SMBus` <br /> Keyboard: `PS/2`
+Bàn rê chuột: `SMBus` <br /> Bàn phím: `PS/2`
 
-Credit for providing image: [ThatCopy](https://github.com/ThatCopy)
+Nguồn của tấm hình: [ThatCopy](https://github.com/ThatCopy)
 :::
 
-::: details I2C Trackpad
+::: details Bàn rê chuột I2C
 ![](./images/finding-hardware-md/id-i2c-ocsysinfo.png)
-Trackpad: `I2C` <br /> Keyboard: `PS/2`
+Bàn rê chuột: `I2C` <br /> Bàn phím: `PS/2`
 
-Credit for providing image: [Mahas](https://github.com/Mahas1)
+Nguồn của tấm hình: [Mahas](https://github.com/Mahas1)
 :::
 
-::: details PS/2 Trackpad
+::: details Bàn rê chuột PS/2
 ![](./images/finding-hardware-md/id-ps2-ocsysinfo.png)
-Trackpad: `PS/2` <br /> Keyboard: `PS/2`
+Bàn rê chuột: `PS/2` <br /> Bàn phím: `PS/2`
 
-Credit for providing image: [Tasty0](https://github.com/Tasty0)
+Nguồn của tấm hình: [Tasty0](https://github.com/Tasty0)
 :::
 
-### Audio codec
+### Audio Codec (Bộ giải mã âm thanh)
 
 ![](./images/finding-hardware-md/audio-codec-ocsysinfo.png)
 
-### Network models
+### Loại card mạng
 
 ![](./images/finding-hardware-md/network-model-ocsysinfo.png)
 
-### Drive model
+### Loại ổ cứng
 
 ![](./images/finding-hardware-md/drive-model-ocsysinfo.png)
