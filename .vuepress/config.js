@@ -62,32 +62,32 @@ module.exports = {
         nav: [{
             text: 'Sách hướng dẫn từ Dortania',
             items: [{
-                text: 'Trang chủ',
+                text: 'Trang chủ Dortania',
                 link: 'https://dortania.github.io/'
             },
             {
                 text: 'Khởi đầu với ACPI',
-                link: 'https://dortania.github.io/Getting-Started-With-ACPI/'
+                link: 'https://baokhanhwithfriends.github.io/Khoi-dau-voi-ACPI/'
             },
             {
                 text: 'Sau khi cài đặt OpenCore',
-                link: 'https://dortania.github.io/OpenCore-Post-Install/'
+                link: 'https://baokhanhwithfriends.github.io/Sau-khi-cai-dat-OpenCore/'
             },
             {
                 text: 'Đa khởi động OpenCore',
-                link: 'https://dortania.github.io/OpenCore-Multiboot/'
+                link: 'https://baokhanhwithfriends.github.io/Da-khoi-dong-OpenCore/'
             },
             {
                 text: 'Hướng dẫn chọn mua card màn hình',
-                link: 'https://dortania.github.io/GPU-Buyers-Guide/'
+                link: 'https://baokhanhwithfriends.github.io/Huong-dan-chon-mua-card-man-hinh/'
             },
             {
                 text: 'Hướng dẫn chọn mua card mạng không dây',
-                link: 'https://dortania.github.io/Wireless-Buyers-Guide/'
+                link: 'https://baokhanhwithfriends.github.io/Huong-dan-chon-mua-card-mang-khong-day/'
             },
             {
                 text: 'Hướng dẫn tránh mua lầm phần cứng "khắc tinh"',
-                link: 'https://dortania.github.io/Anti-Hackintosh-Buyers-Guide/'
+                link: 'https://baokhanhwithfriends.github.io/Huong-dan-tranh-mua-lam-phan-cung-khac-tinh-voi-Hackintosh/'
             },
             ]
         },

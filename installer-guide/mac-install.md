@@ -1,7 +1,7 @@
 
 # Tạo bộ cài trên macOS
 
-Mặc dù bạn không nhất thiết phải cài lại macOS mới để sử dụng OpenCore, nhưng một số người dùng thích làm mới hệ thống hoàn toàn khi nâng cấp boot manager (trình quản lý khởi động).
+Mặc dù bạn không nhất thiết phải cài lại mới macOS để sử dụng OpenCore, nhưng một số người dùng thích làm mới hệ thống hoàn toàn khi nâng cấp boot manager (trình quản lý khởi động).
 
 Để bắt đầu, chúng ta cần tải một bản sao của macOS. Bạn có thể bỏ qua bước này và đi thẳng đến phần format USB nếu bạn chỉ định tạo một USB mồi OpenCore (bootable stick) chứ không phải bộ cài đặt. Với những trường hợp còn lại, bạn có thể tải macOS từ App Store hoặc dùng script của Munki.
 
@@ -9,7 +9,7 @@ Mặc dù bạn không nhất thiết phải cài lại macOS mới để sử d
 
 Phương pháp này cho phép bạn tải macOS 10.13 và mới hơn. Với 10.12 trở về trước, hãy xem phần [Tải macOS: Các hệ điều hành cũ](#tai-macos-cac-he-đieu-hanh-cu).
 
-* **Lưu ý cho macOS 12 trở lên**: Vì các phiên bản macOS gần đây có thay đổi về Hệ thống quản lý USB của hệ điều hành (USB stack), bạn rất nên lập sơ đồ (map) các cổng USB (sử dụng USBToolBox) trước khi cài đặt macOS.
+* **Lưu ý cho macOS 12 trở lên**: Vì các phiên bản macOS gần đây có thay đổi về Hệ thống quản lý USB của hệ điều hành (USB stack), bạn rất nên lập sơ đồ (map) cho mấy cái cổng USB (sử dụng USBToolBox) trước khi cài đặt macOS.
   * <span style="color:red"> CẢNH BÁO: </span> Với macOS 11.3 và mới hơn, [XhciPortLimit gây lỗi dẫn đến treo logo (boot loop).](https://github.com/dortania/bugtracker/issues/162).
     * Nếu bạn đã [map cổng USB](https://dortania.github.io/OpenCore-Post-Install/usb/) và tắt `XhciPortLimit`, bạn có thể boot vào macOS 11.3+ mà không gặp vấn đề gì.
 

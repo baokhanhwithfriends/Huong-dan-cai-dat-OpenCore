@@ -14,19 +14,19 @@ Trước khi chúng ta lao đầu vào cuộc chơi dựng một hệ thống ch
    * Chipset mạng **Ethernet (mạng dây)** của bạn
    * Chipset mạng không dây (WLAN) và Bluetooth của bạn
 3. <span style="color:red">_**[QUAN TRỌNG]**_</span> **NẮM KIẾN THỨC CƠ BẢN VỀ GIAO DIỆN DÒNG LỆNH VÀ CÁCH SỬ DỤNG TERMINAL/COMMAND PROMPT**
-   * Cái này không chỉ là [QUAN TRỌNG] đâu, mà nó là cái móng nhà của toàn bộ hướng dẫn này đó. Mình sẽ thốt lên "bó tay" và không giúp được bạn nếu bạn không biết cách sử dụng lệnh `cd` (đi từ thư mục này tới một thư mục khác) hay xóa một cái file. Chưa biết xài thì học ngay nhé. YouTube có nhiều lắm, 5 phút là rành rồi quay lại đây.
+   * Cái này không chỉ là [QUAN TRỌNG] đâu, mà nó là cái móng nhà của toàn bộ hướng dẫn này đó. Mình sẽ thốt lên "bó tay" và không giúp được bạn nếu bạn không biết cách sử dụng lệnh `cd` (đi từ thư mục này tới một thư mục khác) hay xóa một cái file đơn giản. Chưa biết xài thì học ngay nhé. YouTube có nhiều lắm, 5 phút là rành rồi quay lại đây.
 4. <span style="color:red">_**[QUAN TRỌNG]**_</span> Một cái máy tính tương thích như được mô tả trong phần _**Compatibility**_ (Tương thích). Laptop chip ARM như Snapdragon X Elite thì thôi nghỉ khỏe luôn nha.
    * [Trang giới hạn phần cứng](macos-limits.md)
 5. <span style="color:red">_**[QUAN TRỌNG]**_</span> Tối thiểu phải có:
    * Một cái USB 16GB nếu bạn định dùng macOS để tạo bộ cài USB (Riêng macOS Tahoe thì cần 32GB nha)
    * Một cái USB 4GB nếu bạn định dùng Windows hoặc Linux để tạo bộ cài USB
-6. <span style="color:red">_**[QUAN TRỌNG]**_</span> Máy tính của bạn phải có **kết nối Ethernet (mạng dây)** (không chơi USB Wi-Fi nhé, adapter (bộ chuyển đổi) mạng Ethernet chạy hay không chạy tùy thuộc vào việc macOS có hỗ trợ nó hay không; nên mua cái nào mà có chứng nhận hỗ trợ macOS ngoài hộp nha) và bạn phải biết model card mạng LAN (mạng có dây) của mình là gì
-   * Máy tính của bạn bắt buộc phải có cổng Ethernet (cổng cắm mạng có dây) vật lý, hoặc một cục/adapter (bộ chuyển đổi) Ethernet cắm qua USB tương thích với macOS. Trong trường hợp máy bạn có [Card Wi-Fi tương tích](https://dortania.github.io/Wireless-Buyers-Guide/), thì bạn cũng có thể xài nó.
+6. <span style="color:red">_**[QUAN TRỌNG]**_</span> Máy tính của bạn phải có **kết nối Ethernet (mạng dây)**. Không chơi USB Wi-Fi nhé, adapter (bộ chuyển đổi) mạng Ethernet chạy hay không chạy tùy thuộc vào việc macOS có hỗ trợ nó hay không; nên mua cái nào mà có chứng nhận hỗ trợ macOS ngoài hộp nha. Bạn cũng phải biết model card mạng LAN (mạng dây) của mình là gì
+   * Máy tính của bạn bắt buộc phải có cổng Ethernet (cổng cắm mạng có dây) vật lý, hoặc bạn phải có cục/adapter Ethernet cắm qua USB tương thích với macOS. Trong trường hợp máy bạn có [Card Wi-Fi tương tích](https://dortania.github.io/Wireless-Buyers-Guide/), thì bạn có thể bỏ qua khúc này.
      * Lưu ý là đại đa số card Wi-Fi được gắn sẵn không được macOS hỗ trợ đâu đó.
    * Với những bác không xài được mạng dây (Laptop không có cổng) hoặc những trường hợp khác nhưng có điện thoại Android, các bác có thể kết nối điện thoại vào WiFi rồi chia sẻ mạng qua cổng USB của máy tính bằng trình điều khiển [HoRNDIS](https://joshuawise.com/horndis#available_versions).
 7. <span style="color:red">_**[QUAN TRỌNG]**_</span> **Có sẵn hệ điều hành hoặc một cái máy tính sơ cua khác làm nền tảng:**
    * Có thể là:
-     * macOS (bản nào mới mới chút thì tốt hơn nè)
+     * macOS (Bản nào mới mới chút thì tốt hơn nè)
      * Windows (Windows 10, phiên bản 1703 hoặc mới hơn càng tốt)
      * Linux (Sạch sẽ và chạy ngon lành, có cài Python 2.7 hoặc mới hơn)
    * Với trường hợp bạn xài Windows hoặc Linux, cần tối thiểu **15GB** dung lượng trống trên ổ đĩa bạn đang sử dụng để chuẩn bị cho việc cài đặt. Riêng Windows, ổ đĩa chứa hệ điều hành (ổ C:) phải còn trống ít nhất **15GB**.

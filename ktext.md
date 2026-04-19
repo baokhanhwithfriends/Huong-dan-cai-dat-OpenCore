@@ -482,7 +482,7 @@ Tóm tắt nhanh gọn lẹ (TL;DR) về các SSDT cần thiết (Đây là mã 
 | AMD (15/16h) | N/A | ^^ | N/A | ^^ | N/A |
 | AMD (17/19h) | [SSDT-CPUR dành cho B550 và A520](https://github.com/dortania/Getting-Started-With-ACPI/blob/master/extra-files/compiled/SSDT-CPUR.aml) | ^^ | ^^ | ^^ | ^^ |
 
-### Máy tính bàn cao cấp (High End Desktop)
+### Máy trạm, máy chủ (High End Desktop or Server)
 
 | Nền tảng | **CPU** | **EC** | **RTC** | **PCI** |
 | :-------: | :-----: | :----: | :-----: | :-----: |

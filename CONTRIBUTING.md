@@ -62,7 +62,7 @@ Một số công cụ giúp việc đóng góp trở nên dễ dàng hơn:
 
 * [Visual Studio Code](https://code.visualstudio.com)
 * [Typora](https://typora.io) để xem kết quả hiển thị markdown theo thời gian thực.
-* [TextMate](https://macromates.com) để tìm kiếm và thay thế hàng loạt một cách mạnh mẽ.
+* [TextMate](https://macromates.com) để tìm kiếm và thay thế văn bản hàng loạt một cách mạnh mẽ.
 * [GitHub Desktop](https://desktop.github.com) để có giao diện đồ họa (GUI) thân thiện với người dùng hơn.
 
 ## Đóng góp thông qua bản dịch (Contributing via Translations)

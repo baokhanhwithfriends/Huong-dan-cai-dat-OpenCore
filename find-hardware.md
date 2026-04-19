@@ -1,8 +1,8 @@
 # Tìm hiểu phần cứng của bạn
 
-Phần này chủ yếu là một cái mini-guide (hướng dẫn bỏ túi) để giúp bạn "soi" xem máy mình đang chạy phần cứng gì; cái này chủ yếu cho mấy bác sử dụng laptop hoặc máy tính bộ (prebuilt) vì thông số phần cứng thường bị giấu kỹ hơn. Bạn có thể bỏ qua trang này và nhảy cóc tới trang [Quy trình tạo USB cài đặt](./installer-guide/) nếu bạn đã thuộc làu làu phần cứng của mình rồi.
+Phần này là một cái mini-guide (hướng dẫn bỏ túi) để giúp bạn "soi" máy mình đang có phần cứng gì; cái này mấy bác sử dụng laptop hoặc máy tính bộ (prebuilt) sẽ cần vì thông số phần cứng thường bị giấu kỹ hơn. Bạn có thể bỏ qua trang này và nhảy thẳng tới trang [Quy trình tạo USB cài đặt](./installer-guide/) nếu bạn đã thuộc làu làu phần cứng của mình rồi.
 
-Về vụ này thì mình giả định là bạn đã cài sẵn Windows hoặc Linux nhé:
+Để bắt đầu hướng dẫn này thì mình giả định là bạn đã cài sẵn Windows hoặc Linux nhé:
 
 [[toc]]
 
@@ -13,7 +13,7 @@ Về vụ này thì mình giả định là bạn đã cài sẵn Windows hoặc
 * Device Manager (Trình quản lý thiết bị) có sẵn của Windows
 * [AIDA64](https://www.aida64.com/downloads)
 
-Vì cái giao diện GUI (Giao diện đồ họa) dễ sử dụng hơn, mình khuyên bạn nên tải AIDA64 về và chạy nó vì việc moi móc thông số kỹ thuật dễ hơn nhiều. Tuy nhiên, mình vẫn sẽ show (trình bày) cả hai cách cho bạn biết cách lấy thông tin phần cứng.
+Vì cái giao diện GUI (Giao diện đồ họa) dễ sử dụng hơn, mình khuyên bạn nên tải AIDA64 về và mở nó lên vì moi móc thông số kỹ thuật sẽ dễ hơn nhiều. Tuy nhiên, mình vẫn sẽ show (trình bày) cả hai cách cho bạn biết cách lấy thông tin phần cứng.
 
 ### Loại CPU 
 
@@ -33,9 +33,9 @@ Vì cái giao diện GUI (Giao diện đồ họa) dễ sử dụng hơn, mình 
 |:-----------------------------------------------------------|:------------------------------------------------------------------|
 | ![](./images/finding-hardware-md/chipset-model-aida64.png) | ![](./images/finding-hardware-md/chipset-model-devicemanager.png) |
 
-* Lưu ý: Các CPU dựa trên nền tảng SoC (System on Chip - Hệ thống trên vi mạch) của Intel sẽ có chipset và các tính năng khác nằm chung trên một đế silicon thay vì là các chip riêng biệt. Nghĩa là việc cố dò ra cái chipset chính xác sẽ hơi "khoai" hơn một chút.
+* Lưu ý: Mấy cái CPU dạng SoC (System on Chip - Hệ thống trên vi mạch) của Intel sẽ có chipset và các tính năng khác nằm chung trên một đế silicon thay vì là các chip riêng biệt. Nghĩa là chuyện dò ra cái chipset chính xác là gì sẽ hơi "khoai" hơn một chút.
 
-### Chuẩn kết nối Bàn phím, Trackpad (Bàn rê chuột) và Màn hình cảm ứng
+### Chuẩn kết nối Bàn phím, Bàn rê chuột và Màn hình cảm ứng
 
 | Device Manager                                                      |
 |:-------------------------------------------------------------------|
@@ -52,17 +52,17 @@ Thiết bị con trỏ là thiết bị mà bạn có thể sử dụng nó đ�
 
 * Để xem chính xác kiểu kết nối của thiết bị, chọn thiết bị trỏ đó rồi vào `View -> Device by Connection` (Xem -> Thiết bị theo kết nối). Cái này sẽ làm rõ xem nó chạy qua giao thức PS2, I2C, SMBus, hay USB, v.v.
 
-Tùy thuộc vào thiết bị, nó có thể hiển thị dưới nhiều tên và kết nối khác nhau. Mấy cái chính cần để mắt tới là:
+Tùy thuộc vào thiết bị, nó có thể hiển thị dưới nhiều tên và chuẩn kết nối khác nhau. Mấy cái chính bạn cần để mắt tới là:
   
 ::: details SMBus
   
 Mấy cái này sẽ hiện ra như một thiết bị PCI (khe cắm mở rộng) thẳng đuột ví dụ như `Synaptics SMBus Driver` hoặc `ELAN SMBus Driver`
 
-* Thiết bị Synaptics sẽ hiển thị ở cả phần PS2 dưới tên `Synaptics PS2 device`/`Synaptics Pointing Device` và phần PCI dưới tên `Synaptics SMBus Driver`
+* Thiết bị Synaptics sẽ hiển thị ở cả phần PS/2 dưới tên `Synaptics PS2 device`/`Synaptics Pointing Device` và phần PCI dưới tên `Synaptics SMBus Driver`
 
 ![](./images/finding-hardware-md/Windows-SMBus-Device.png)
 
-Như bạn thấy đó, trong hình bên trái chúng ta có 2 thiết bị Synaptics, tuy nhiên nếu soi kỹ hơn chúng ta sẽ thấy thiết bị bên trên là PS2, trong khi cái dưới là SMBus. Mặc dù bạn xài kiểu nào thì trackpad cũng chạy, nhưng SMBus thường hỗ trợ cử chỉ (gestures) ngon hơn và chính xác hơn. (Ưu tiên sử dụng Kext SMBus, sẽ được đề cập rõ hơn trong phần sau).
+Như bạn thấy đó, trong hình bên trái chúng ta có 2 thiết bị Synaptics, tuy nhiên nếu soi kỹ hơn chúng ta sẽ thấy thiết bị bên trên là PS/2, trong khi cái dưới là SMBus. Mấy cái trackpad này thường hỗ trợ cả 2 chế độ hoạt động, PS/2 dành cho chế độ tương tích và cái SMBus là chế độ nâng cao (hỗ trợ nhiều cử chỉ hơn) khi Windows đã nạp driver chuyên dụng của nó. Mặc dù bạn xài kiểu nào thì trackpad cũng chạy, nhưng SMBus thường hỗ trợ cử chỉ (gestures) ngon hơn và chính xác hơn. (Ưu tiên sử dụng Kext SMBus, sẽ được đề cập rõ hơn trong phần sau).
 
 :::
 
@@ -72,7 +72,7 @@ Như bạn thấy đó, trong hình bên trái chúng ta có 2 thiết bị Syna
 | :--- | :--- |
 | ![](./images/finding-hardware-md/USB-trackpad-normal.png) | ![](./images/finding-hardware-md/USB-trackpad-by-connection.png)
 
-Mấy cái này sẽ hiện là `PS2 Compliant Trackpad`, cũng như nằm dưới mục USB khi chúng ta chuyển chế độ xem sang `Device by Connection` (Thiết bị theo kết nối).
+Mấy cái này sẽ hiện là `PS/2 Compliant Trackpad`, cũng như nằm dưới mục USB khi chúng ta chuyển chế độ xem sang `Device by Connection` (Thiết bị theo chuẩn kết nối).
 
 :::
 
@@ -83,7 +83,7 @@ Mấy cái này gần như luôn luôn hiện ra là thiết bị Microsoft HID,
 
 :::
   
-### Loại Bộ giải mã âm thanh (Audio Codec)
+### Loại Bộ giải mã âm thanh
 
 | AIDA64                                                        | Device Manager                                                     |
 |:--------------------------------------------------------------|:------------------------------------------------------------------|
@@ -205,8 +205,8 @@ Bên cạnh model CPU, nó còn liệt kê codename (tên mã) của CPU, phiên
 
 Trong trường hợp này, máy có 2 card màn hình:
 
-* iGPU (Intel UHD Graphics 630) - Card onboard
-* dGPU (AMD Radeon R9 390X) - Card rời
+* iGPU (Intel UHD Graphics 630) - Card màn hình tích hợp 
+* dGPU (AMD Radeon R9 390X) - Card màn hình rời
 
 Ngoài tên model, nó còn liệt kê codename của GPU, đường dẫn ACPI & PCI, cái này sắp tới sẽ cực kỳ hữu dụng khi bạn dấn thân sâu hơn vào con đường khổ ải hackintosh này đó.
 
@@ -233,7 +233,7 @@ Bàn rê chuột: `PS/2` <br /> Bàn phím: `PS/2`
 Nguồn của tấm hình: [Tasty0](https://github.com/Tasty0)
 :::
 
-### Audio Codec (Bộ giải mã âm thanh)
+### Bộ giải mã âm thanh
 
 ![](./images/finding-hardware-md/audio-codec-ocsysinfo.png)
 
